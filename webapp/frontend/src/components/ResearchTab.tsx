@@ -40,6 +40,7 @@ const STATUS_LABEL: Record<string, string> = {
   review: "REVIEW REQUIRED",
   fail: "FAIL",
   error: "NOT RUN",
+  empty: "NOT RUN (NO PROGRAM)",
 };
 
 export const ResearchTab: React.FC<ResearchTabProps> = ({ result }) => {
@@ -126,9 +127,11 @@ export const ResearchTab: React.FC<ResearchTabProps> = ({ result }) => {
                 <span className="spec-name">Declared units:</span>
                 <span className="spec-val">
                   {diag.unit || "unknown"}
-                  {result.part.step_meta?.unit_applied_by_opencascade
-                    ? " (converted to mm by the STEP reader)"
-                    : ""}
+                  {result.part.step_meta?.units_normalised
+                    ? ` (scaled ×${result.part.step_meta?.unit_scale_applied ?? 1} to mm: this OCCT reader keeps the file's own numbers)`
+                    : (result.part.step_meta?.scale_to_mm ?? 1) !== 1
+                    ? ` (converted to mm by the STEP reader: ×${result.part.step_meta?.scale_to_mm})`
+                    : " (used as stored: coordinates are already millimetres)"}
                 </span>
               </div>
               <div className="spec-row">
@@ -306,9 +309,18 @@ export const ResearchTab: React.FC<ResearchTabProps> = ({ result }) => {
                 </span>
               </div>
               <div className="spec-row">
+                <span className="spec-name">Cutting moves in the program:</span>
+                <span className="spec-val">
+                  {ver.cutting_moves ?? 0}
+                  {ver.program_has_cuts === false ? " (none)" : ""}
+                </span>
+              </div>
+              <div className="spec-row">
                 <span className="spec-name">Simulated material removed:</span>
                 <span className="spec-val">
-                  {ver.simulation
+                  {ver.status === "empty"
+                    ? "n/a (no program)"
+                    : ver.simulation
                     ? `${ver.simulation.removed_volume_mm3.toFixed(0)} mm³ over a ${ver.simulation.grid[0]}×${ver.simulation.grid[1]} grid at ${ver.simulation.cell_mm} mm`
                     : "n/a"}
                 </span>
@@ -320,6 +332,13 @@ export const ResearchTab: React.FC<ResearchTabProps> = ({ result }) => {
                 </span>
               </div>
             </div>
+
+            {ver.program_has_cuts === false && (
+              <p className="table-caption">
+                {ver.reason ||
+                  "The program contains no cutting moves, so zero material removal is the expected result of an empty program, not evidence that a cut succeeded."}
+              </p>
+            )}
 
             {(ver.violations?.length || ver.potential_collisions?.length) ? (
               <div className="research-warning-list">

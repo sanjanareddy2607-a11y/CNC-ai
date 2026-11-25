@@ -60,49 +60,144 @@ def _op(n, kind, tool, x, y, depth, label, review):
             "label": label, "review": review}
 
 
-def plan_operations(features, stock):
-    """features come from m4. Returns (operations, list of skipped-feature messages)."""
-    ops, skipped = [], []
+# Why a detected feature did not become an operation. The category is
+# machine-readable so the UI and the research modules can group exclusions
+# without parsing English text; `detail` carries the measured numbers.
+EXCLUSION_LABELS = {
+    "unsupported_setup": "Unsupported setup",
+    "no_approach": "Approach undetermined",
+    "unsupported_feature_type": "Feature type unsupported",
+    "tool_incompatible": "Tool incompatible",
+    "too_deep": "Deeper than tool cutting length",
+    "unmeasurable": "Geometry unmeasurable",
+}
+
+
+def _library_diameters(kind, limit=3):
+    return sorted({float(t["diameter_mm"]) for t in TOOL_LIST if t["type"] == kind})[:limit]
+
+
+def plan_operations_detailed(features, stock):
+    """features come from m4.
+
+    Returns (operations, skipped messages, exclusions) where exclusions maps a
+    feature index to {"feature", "category", "label", "detail"}. Every detected
+    feature is either an operation or an exclusion - nothing is dropped silently.
+
+    A feature is only machined when the measured geometry is complete and a real
+    tool in the library can produce it from the single +Z setup this planner
+    models. Drilling with the nearest diameter instead of the modelled one would
+    produce a hole of the wrong size, so a diameter miss is reported as tool
+    incompatibility rather than worked around.
+    """
+    ops, skipped, exclusions = [], [], {}
     for n, f in enumerate(features):
         name = f"feature {n} - {f['name']}"
         review = ", ".join(f.get("review", []))
-        if f["approach"] != "+Z":
-            skipped.append(f"{name}: tool approach is {f['approach']}, needs another setup (not handled yet)")
+
+        def exclude(category, detail):
+            exclusions[n] = {"feature": n, "category": category,
+                             "label": EXCLUSION_LABELS[category], "detail": detail}
+            skipped.append(f"{name}: {detail}")
+            return False
+
+        approach = f.get("approach")
+        if approach is None:
+            exclude("no_approach",
+                    "the tool approach direction could not be determined: the face "
+                    "group is not bounded by axis-aligned planar and cylindrical "
+                    "faces, so no setup can be assigned to it")
             continue
+        if approach != "+Z":
+            exclude("unsupported_setup",
+                    f"tool approach is {approach}; producing it needs a second "
+                    "fixturing setup, which this single-setup (+Z) planner does "
+                    "not model")
+            continue
+
         bx0, by0, _, bx1, by1, _ = f["bbox"]
         x0, x1 = bx0 - stock["xmin"], bx1 - stock["xmin"]
         y0, y1 = by0 - stock["ymin"], by1 - stock["ymin"]
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-        if f["class"] in HOLE_CLASSES and "diameter" in f:
-            d, depth = f["diameter"], f["depth"]
+
+        if f["class"] in HOLE_CLASSES:
+            if "diameter" not in f:
+                exclude("unmeasurable",
+                        "the group contains no cylindrical face, so its diameter was "
+                        "never measured and no drill can be selected")
+                continue
+            d, depth = f["diameter"], f.get("depth")
+            if depth is None or depth <= 1e-6:
+                exclude("unmeasurable",
+                        "measured depth is 0.0 mm: the face group does not bound the "
+                        "hole along its approach axis, so the hole length is unknown")
+                continue
             if HOLE_CLASSES[f["class"]] == "through":
                 depth += THROUGH_EXTRA
             drill = pick_drill(d)
             if drill is None:
-                skipped.append(f"{name}: no drill of diameter {d:.2f} mm in the tool library")
+                near = ", ".join(f"{x:g}" for x in _library_diameters("drill"))
+                exclude("tool_incompatible",
+                        f"no drill of diameter {d:.2f} mm in the library (available: "
+                        f"{near} mm); drilling with a different diameter would not "
+                        "produce the modelled hole")
                 continue
             if depth > drill["cut_length_mm"]:
-                skipped.append(f"{name}: depth {depth:.1f} mm is more than the drill's cutting length")
+                exclude("too_deep",
+                        f"depth {depth:.1f} mm is more than the {drill['tool_id']} "
+                        f"drill's cutting length of {drill['cut_length_mm']:g} mm")
                 continue
             ops.append(_op(n, "spot", pick_spot(), cx, cy, SPOT_DEPTH,
                            f"{name}: spot drill", review))
             ops.append(_op(n, "drill", drill, cx, cy, depth,
                            f"{name}: drill D{d:.2f} depth {depth:.2f}", review))
-        elif f["class"] in POCKET_CLASSES and "size" in f and "depth" in f:
+        elif f["class"] in POCKET_CLASSES:
+            if "size" not in f or "depth" not in f:
+                exclude("unmeasurable",
+                        "the pocket's depth or floor size could not be measured from its "
+                        "face group")
+                continue
             w, l = f["size"]
+            depth = f["depth"]
+            if depth <= 1e-6:
+                exclude("unmeasurable",
+                        "measured depth is 0.0 mm: the face group does not bound the "
+                        "pocket along its approach axis")
+                continue
+            if min(w, l) <= 1e-6:
+                exclude("unmeasurable",
+                        f"measured pocket floor is {w:.1f} x {l:.1f} mm, which cannot "
+                        "be a real cavity")
+                continue
             em = pick_endmill(0.5 * min(w, l))
             if em is None:
-                skipped.append(f"{name}: pocket is too small for any end mill in the library")
+                smallest = _library_diameters("end_mill", 1)
+                sm = f"{smallest[0]:g}" if smallest else "none"
+                exclude("tool_incompatible",
+                        f"pocket is {w:.1f} x {l:.1f} mm, so it needs an end mill no "
+                        f"larger than {0.5 * min(w, l):.1f} mm; the smallest available "
+                        f"is {sm} mm")
                 continue
-            if f["depth"] > em["cut_length_mm"]:
-                skipped.append(f"{name}: depth {f['depth']:.1f} mm is more than the end mill's cutting length")
+            if depth > em["cut_length_mm"]:
+                exclude("too_deep",
+                        f"depth {depth:.1f} mm is more than the {em['tool_id']} end "
+                        f"mill's cutting length of {em['cut_length_mm']:g} mm")
                 continue
-            op = _op(n, "pocket", em, cx, cy, f["depth"],
-                     f"{name}: pocket {w:.1f} x {l:.1f} depth {f['depth']:.1f}, end mill D{em['diameter_mm']}", review)
+            op = _op(n, "pocket", em, cx, cy, depth,
+                     f"{name}: pocket {w:.1f} x {l:.1f} depth {depth:.1f}, "
+                     f"end mill D{em['diameter_mm']}", review)
             op["bbox2d"] = (x0, y0, x1, y1)
             ops.append(op)
         else:
-            skipped.append(f"{name}: this feature type is not supported by the G-code stage yet")
+            exclude("unsupported_feature_type",
+                    f"'{f['name']}' is not a hole or a rectangular pocket, so the "
+                    "G-code stage has no strategy for it")
+    return ops, skipped, exclusions
+
+
+def plan_operations(features, stock):
+    """Backwards-compatible wrapper: (operations, skipped messages)."""
+    ops, skipped, _ = plan_operations_detailed(features, stock)
     return ops, skipped
 
 

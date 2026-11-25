@@ -77,9 +77,14 @@ def find_approach(infos):
     cyls = [i for i in infos if i["type"] == 1]
     if cyls and not planes:                      # e.g. a through hole: just a cylinder
         d = cyls[0]["dir"]
+        # A vertical through hole is entered from +Z whatever sign its stored axis
+        # carries: the sign only says how the face was built, not which side of the
+        # part the tool can reach.
+        if abs(_dot(d, (0.0, 0.0, 1.0))) > 0.99:
+            return "+Z"
         for key, v in AXES:
-            if abs(_dot(d, v)) > 0.99:
-                return "+Z" if key[1] == "Z" else key
+            if key in ("+X", "-X", "+Y", "-Y") and abs(_dot(d, v)) > 0.99:
+                return key
         return None
     if cyls:                                     # cylinder plus floor (blind hole etc.)
         d = cyls[0]["dir"]

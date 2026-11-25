@@ -13,7 +13,39 @@ export const PlanTab: React.FC<PlanTabProps> = ({
   onToolChangeSChange,
 }) => {
   const stratKeys = ["A", "B", "C", "D"];
-  const stratList = stratKeys.map((k) => strategies[k]).filter(Boolean);
+  const allStrats = stratKeys.map((k) => strategies[k]).filter(Boolean);
+  const stratList = allStrats.filter((s) => s.available !== false);
+  const unavailable = allStrats.filter((s) => s.available === false);
+
+  // No machinable operations means no programs to compare. Showing 0 changes /
+  // 0.0 mm / 0.00 min would read as a genuine zero-length machining plan.
+  if (stratList.length === 0) {
+    return (
+      <div className="tab-pane plan-tab">
+        <div className="engineering-insights-card">
+          <h4>Strategy comparison unavailable</h4>
+          <p>
+            <strong>No machining operations were generated for this part</strong>, so
+            strategies A–D have no program to compare. This is not a zero-minute
+            machining result: nothing was machinable in the single +Z setup with the
+            tools in the library.
+          </p>
+          {unavailable[0]?.reason && <p>{unavailable[0].reason}</p>}
+          {typeof unavailable[0]?.excluded_features === "number" && (
+            <p>Features excluded before sequencing: {unavailable[0]?.excluded_features}.</p>
+          )}
+          <p>
+            Open the <strong>Features</strong> tab for the per-feature reason:
+            unsupported setup, tool incompatibility, unsupported feature type, or
+            geometry whose depth could not be measured.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Unavailable strategies in an otherwise valid plan keep their zero contribution.
+  const tc = (v: number | null | undefined) => v ?? 0;
 
   // Recompute estimated time at current toolChangeS
   const computeEstTime = (strat: StrategyData): number => {
@@ -22,23 +54,32 @@ export const PlanTab: React.FC<PlanTabProps> = ({
     if (strat.times_at && strat.times_at[key]) {
       return strat.times_at[key];
     }
-    return strat.est_minutes;
+    return tc(strat.est_minutes);
   };
 
-  const maxChanges = Math.max(...stratList.map((s) => s.tool_changes), 1);
-  const maxTravel = Math.max(...stratList.map((s) => s.travel_mm), 1);
+  const maxChanges = Math.max(...stratList.map((s) => tc(s.tool_changes)), 1);
+  const maxTravel = Math.max(...stratList.map((s) => tc(s.travel_mm)), 1);
   const maxTime = Math.max(...stratList.map((s) => computeEstTime(s)), 0.1);
 
   const stratA = strategies["A"];
   const stratD = strategies["D"];
 
-  const toolChangeReduction = stratA && stratD && stratA.tool_changes > 0
-    ? (((stratA.tool_changes - stratD.tool_changes) / stratA.tool_changes) * 100).toFixed(0)
-    : "0";
+  const toolChangeReduction =
+    stratA && stratD && tc(stratA.tool_changes) > 0
+      ? (
+          ((tc(stratA.tool_changes) - tc(stratD.tool_changes)) /
+            tc(stratA.tool_changes)) *
+          100
+        ).toFixed(0)
+      : "0";
 
-  const travelIncrease = stratA && stratD && stratA.travel_mm > 0
-    ? (((stratD.travel_mm - stratA.travel_mm) / stratA.travel_mm) * 100).toFixed(0)
-    : "0";
+  const travelIncrease =
+    stratA && stratD && tc(stratA.travel_mm) > 0
+      ? (
+          ((tc(stratD.travel_mm) - tc(stratA.travel_mm)) / tc(stratA.travel_mm)) *
+          100
+        ).toFixed(0)
+      : "0";
 
   return (
     <div className="tab-pane plan-tab">
@@ -101,9 +142,9 @@ export const PlanTab: React.FC<PlanTabProps> = ({
                 <div className="bar-track">
                   <div
                     className={`bar-fill strat-${st.key.toLowerCase()}`}
-                    style={{ width: `${(st.tool_changes / maxChanges) * 100}%` }}
+                    style={{ width: `${(tc(st.tool_changes) / maxChanges) * 100}%` }}
                   />
-                  <span className="bar-val">{st.tool_changes} changes</span>
+                  <span className="bar-val">{tc(st.tool_changes)} changes</span>
                 </div>
               </div>
             ))}
@@ -127,9 +168,9 @@ export const PlanTab: React.FC<PlanTabProps> = ({
                 <div className="bar-track">
                   <div
                     className={`bar-fill strat-${st.key.toLowerCase()}`}
-                    style={{ width: `${(st.travel_mm / maxTravel) * 100}%` }}
+                    style={{ width: `${(tc(st.travel_mm) / maxTravel) * 100}%` }}
                   />
-                  <span className="bar-val">{st.travel_mm.toFixed(1)} mm</span>
+                  <span className="bar-val">{tc(st.travel_mm).toFixed(1)} mm</span>
                 </div>
               </div>
             ))}

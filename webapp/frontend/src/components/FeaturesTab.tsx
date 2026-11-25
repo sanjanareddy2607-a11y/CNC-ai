@@ -2,6 +2,18 @@ import React from "react";
 import type { FeatureItem, SummaryCounters } from "../types";
 import { getFeatureColor } from "./Viewer3D";
 
+// Short, unambiguous feasibility labels. These describe whether the part can be
+// cut, which is a different question from how sure the model is about the class.
+const CATEGORY_PILL: Record<string, string> = {
+  machinable: "MACHINABLE",
+  unsupported_setup: "UNSUPPORTED SETUP",
+  no_approach: "APPROACH UNKNOWN",
+  unsupported_feature_type: "TYPE UNSUPPORTED",
+  tool_incompatible: "TOOL INCOMPATIBLE",
+  too_deep: "TOO DEEP FOR TOOL",
+  unmeasurable: "GEOMETRY UNMEASURED",
+};
+
 interface FeaturesTabProps {
   features: FeatureItem[];
   summary: SummaryCounters;
@@ -41,6 +53,15 @@ export const FeaturesTab: React.FC<FeaturesTabProps> = ({
         </div>
       </div>
 
+      <p className="feasibility-note">
+        <strong>AI confidence and machinability are separate.</strong> Confidence is the
+        model's mean softmax probability for the predicted class; it is not calibrated
+        and says nothing about whether the part can be cut. Machinability is decided
+        afterwards, from the measured geometry, the approach direction and the tool
+        library. A 100% prediction can still be unmanufacturable, and a skipped feature
+        is not necessarily a misprediction.
+      </p>
+
       {/* Mandatory Review Warning Banner if any feature is flagged */}
       {summary.flagged > 0 && (
         <div className="review-warning-banner">
@@ -75,9 +96,27 @@ export const FeaturesTab: React.FC<FeaturesTabProps> = ({
                   <h4>Feature #{feat.id}: {feat.name}</h4>
                 </div>
                 <div className="card-badges">
-                  <span className={`status-pill ${feat.status}`}>
-                    {feat.status.toUpperCase()}
+                  <span
+                    className={`status-pill ${feat.status}`}
+                    title={feat.machinability?.detail}
+                  >
+                    {feat.machinability
+                      ? CATEGORY_PILL[feat.machinability.category] ??
+                        feat.machinability.label
+                      : feat.status === "machined"
+                      ? "MACHINABLE"
+                      : "SKIPPED"}
                   </span>
+                  {feat.explanation &&
+                    (feat.explanation.decision === "abstain" ||
+                      feat.explanation.decision === "ambiguous") && (
+                      <span
+                        className="rule-pill"
+                        title="The model's uncertainty check asked for a human decision. This is independent of whether the feature is machinable."
+                      >
+                        PREDICTION UNCERTAIN
+                      </span>
+                    )}
                   {feat.relabelled_by_rule && (
                     <span className="rule-pill" title="Decomposed by multi-axis blind hole geometric rule">
                       RULE APPLIED
@@ -161,10 +200,11 @@ export const FeaturesTab: React.FC<FeaturesTabProps> = ({
                 </details>
               )}
 
-              {/* Skip Reason (if skipped) */}
-              {feat.status === "skipped" && feat.skip_reason && (
+              {/* Why it was not machined: a feasibility decision, not a failed prediction */}
+              {feat.status === "skipped" && (
                 <div className="skip-reason-box">
-                  ⛔ <strong>Skipped Reason:</strong> {feat.skip_reason}
+                  ⛔ <strong>Not machined — {feat.machinability?.label ?? "excluded"}:</strong>{" "}
+                  {feat.machinability?.detail ?? feat.skip_reason}
                 </div>
               )}
 

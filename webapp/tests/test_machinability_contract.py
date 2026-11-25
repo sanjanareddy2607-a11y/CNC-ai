@@ -1,0 +1,107 @@
+"""
+webapp/tests/test_machinability_contract.py
+
+Regression test for the feature -> machining contract that the uploaded-STEP
+report exposed:
+
+  1. Every detected feature is either an operation or an exclusion with a
+     category. Nothing is dropped silently.
+  2. A feature whose measured depth is 0.0 mm (a face group that never bounded
+     the feature along its approach axis) is NOT turned into a zero-depth
+     drilling/pocketing operation. Those operations used to be emitted and
+     counted as "machined" while removing no material.
+  3. When there are no operations, strategies are reported as unavailable and
+     carry no numbers - never as 0 tool changes / 0.0 mm / 0.00 min.
+  4. The digital twin reports "empty" rather than "pass"/"review" over a program
+     that does not exist.
+  5. The toolpath handed to the 3D viewer is empty exactly when the plan is
+     empty, which is what gates the simulation Play control.
+
+Run:  python webapp/tests/test_machinability_contract.py
+"""
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "webapp"))
+
+from backend.pipeline_service import run_pipeline_analysis as run  # noqa: E402
+
+CATEGORIES = {
+    "machinable", "unsupported_setup", "no_approach",
+    "unsupported_feature_type", "tool_incompatible", "too_deep", "unmeasurable",
+}
+
+failures = []
+
+
+def check(cond, msg):
+    print(("  ok   " if cond else "  FAIL ") + msg)
+    if not cond:
+        failures.append(msg)
+
+
+def contract(result, label, expect_machinable):
+    print(f"\n== {label}")
+    feats = result["features"]
+    summary = result["summary"]
+
+    check(all("machinability" in f for f in feats),
+          "every feature carries a machinability record")
+    cats = {f["machinability"]["category"] for f in feats}
+    check(cats <= CATEGORIES, f"all categories known ({sorted(cats)})")
+    check(sum(summary["by_category"].values()) == summary["found"],
+          "category counts add up to the feature count")
+    check(summary["machined"] == summary["by_category"].get("machinable", 0),
+          "machined count equals the machinable category count")
+
+    bad = [f for f in feats
+           if f["machinability"]["feasible"] and (f.get("depth") or 0) <= 1e-6]
+    check(not bad, f"no machinable feature has 0.0 mm depth ({len(bad)} found)")
+
+    available = [s for s in result["strategies"].values() if s.get("available")]
+    if expect_machinable:
+        check(summary["machined"] > 0, f"features machined ({summary['machined']})")
+        check(len(available) == 4, "all four strategies have a program")
+        for s in available:
+            check(isinstance(s["est_minutes"], (int, float)) and s["est_minutes"] > 0,
+                  f"strategy {s['key']} reports a real cycle time ({s['est_minutes']} min)")
+        check(len(result["toolpath"]["cuts"]) > 0, "toolpath has cutting moves (Play enabled)")
+        check(result["verification"]["status"] != "empty", "digital twin inspected a program")
+    else:
+        check(summary["machined"] == 0, "nothing claimed as machined")
+        check(len(available) == 0, "no strategy claims a program")
+        for s in result["strategies"].values():
+            check(s["available"] is False and s["est_minutes"] is None
+                  and s["tool_changes"] is None and s["travel_mm"] is None,
+                  f"strategy {s['key']} reports unavailable, not zeros")
+            check(bool(s.get("reason")), f"strategy {s['key']} explains why")
+        check(result["toolpath"]["cuts"] == [] and result["toolpath"]["rapids"] == [],
+              "toolpath is empty (Play must be disabled)")
+        check(result["verification"]["status"] == "empty",
+              "digital twin says empty, not pass/review")
+        check(result["optimizer"]["available"] is False,
+              "optimizer reports it could not run")
+        check(result["gcode"]["line_count"] == 0, "no G-code was written")
+
+
+# 1. Bundled part: the full pipeline must still work end to end.
+contract(run(str(ROOT / "data/raw/part6_plate.step")), "bundled part6_plate", True)
+
+# 2. External assembly whose +Z face groups are single floor faces (the uploaded
+#    file's failure mode): must be reported as unavailable, not as zeros.
+contract(run(str(ROOT / "ext_step/as1-oc-214.stp")), "external as1-oc-214", False)
+
+# 3. Small external part with non-library drill sizes.
+contract(run(str(ROOT / "ext_step/valve.stp")), "external valve", False)
+
+# 4. A part that does machine: external AP214 with real +Z holes/pockets.
+contract(run(str(ROOT / "ext_step/as1-ac-214.stp")), "external as1-ac-214", True)
+
+print("\n" + "=" * 60)
+if failures:
+    print(f"MACHINABILITY CONTRACT FAILED ({len(failures)} checks)")
+    for f in failures:
+        print("  -", f)
+    raise SystemExit(1)
+print("MACHINABILITY CONTRACT PASSED")

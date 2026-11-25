@@ -40,7 +40,7 @@ from m4_feature_grouper import predict_probs, extract_features, bbox_of, find_ap
 from m4b_mine_signatures import signature
 from m4c_validate import load_allowed
 from m5_process_planner import (
-    plan_operations, optimize_sequence, sequence_metrics,
+    plan_operations_detailed, optimize_sequence, sequence_metrics,
     order_points, RAPID_MM_MIN, TOOLS_BY_ID
 )
 from m6_gcode_writer import write_gcode
@@ -183,9 +183,11 @@ def _execute_pipeline(
         "xmax": float(x1), "ymax": float(y1), "zmax": float(z1)
     }
 
-    # 6. Process planning
-    ops, skipped = plan_operations(feats, stock)
+    # 6. Process planning. Every detected feature is either an operation or an
+    #    exclusion with a machine-readable category; nothing is dropped silently.
+    ops, skipped, exclusions = plan_operations_detailed(feats, stock)
     machined_feat_indices = {o["feature"] for o in ops}
+    plan_available = len(ops) > 0
 
     # 7. Four machining strategies
     strategies_defs = [
@@ -199,6 +201,27 @@ def _execute_pipeline(
     gcode_files = {}
 
     for strat_key, strat_label, seq in strategies_defs:
+        if not plan_available:
+            # No operations means no program. Reporting "0.0 mm travel / 0.00 min"
+            # would claim a genuine zero-length machining result, so the strategy is
+            # reported as unavailable instead, with the reason attached.
+            strategies_res[strat_key] = {
+                "key": strat_key,
+                "label": strat_label,
+                "available": False,
+                "tool_changes": None,
+                "travel_mm": None,
+                "est_minutes": None,
+                "times_at": {},
+                "line_count": 0,
+                "excluded_features": len(feats),
+                "reason": (
+                    f"No machinable operations: all {len(feats)} detected features "
+                    "were excluded before sequencing, so this strategy has no program. "
+                    "The exclusion reasons are on the Features tab."
+                ),
+            }
+            continue
         nc_file = RUNTIME_DIR / f"{job_id}_{strat_key}.nc"
         st = write_gcode(seq, stock, str(nc_file), strat_label)
         m = sequence_metrics(seq)
@@ -208,18 +231,22 @@ def _execute_pipeline(
         strategies_res[strat_key] = {
             "key": strat_key,
             "label": strat_label,
+            "available": True,
             "tool_changes": m["tool_changes"],
             "travel_mm": m["travel_mm"],
             "est_minutes": round(time_at(st, tool_change_s), 2),
             "times_at": times_map,
             "line_count": st["lines"],
+            "excluded_features": len(feats) - len(machined_feat_indices),
         }
         gcode_files[strat_key] = nc_file
 
-    # Strategy D details
-    opt_nc_path = gcode_files["D"]
-    with open(opt_nc_path, "r", encoding="utf-8") as f:
-        gcode_full_text = f.read()
+    # Strategy D details (empty when no program was generated)
+    if plan_available:
+        with open(gcode_files["D"], "r", encoding="utf-8") as f:
+            gcode_full_text = f.read()
+    else:
+        gcode_full_text = ""
 
     gcode_lines = gcode_full_text.splitlines()
     preview_text = "\n".join(gcode_lines[:400])
@@ -235,6 +262,8 @@ def _execute_pipeline(
     flagged_count = 0
     machined_count = 0
     skipped_count = 0
+    review_required_count = 0
+    category_counts: Dict[str, int] = {}
 
     for idx, f in enumerate(feats):
         is_machined = idx in machined_feat_indices
@@ -247,6 +276,21 @@ def _execute_pipeline(
             machined_count += 1
         else:
             skipped_count += 1
+        if is_flagged and not is_machined:
+            review_required_count += 1
+
+        # Machinability is decided from geometry and the tool library, never from
+        # the model's confidence. The two are reported separately.
+        exclusion = exclusions.get(idx)
+        machinability = {
+            "feasible": exclusion is None,
+            "category": exclusion["category"] if exclusion else "machinable",
+            "label": exclusion["label"] if exclusion else "Machinable",
+            "detail": exclusion["detail"] if exclusion else
+                      "An operation was generated and is part of strategies A-D.",
+        }
+        category_counts[machinability["category"]] = \
+            category_counts.get(machinability["category"], 0) + 1
 
         # Locate skip reason if skipped
         skip_reason = None
@@ -264,11 +308,12 @@ def _execute_pipeline(
             "class": int(f.get("class", -1)),
             "faces": list(f.get("faces", [])),
             "confidence": round(float(f.get("confidence", 0.0)), 2),
-            "approach": str(f.get("approach", "+Z")),
+            "approach": f.get("approach") or "undetermined",
             "status": "machined" if is_machined else "skipped",
             "skip_reason": skip_reason,
             "review_flags": review_list,
             "relabelled_by_rule": bool(f.get("relabelled_by_rule", False)),
+            "machinability": machinability,
             "bbox": [round(float(v), 2) for v in f.get("bbox", [])],
             "explanation": explanations[idx] if idx < len(explanations) else None,
         }
@@ -284,20 +329,62 @@ def _execute_pipeline(
         features_out.append(feat_dict)
 
     # 11. Independent G-code verification (digital twin) on strategy D
-    try:
-        verification = verify_gcode(
-            gcode_full_text, stock,
-            {k: {"diameter": float(v["diameter_mm"]), "type": v["type"]}
-             for k, v in TOOLS_BY_ID.items()},
-            features=features_out,
-        )
-        # keep the payload small: the height field is not sent to the browser
-        verification.pop("height", None)
-    except Exception as e:
-        verification = {"status": "error", "error": str(e)}
+    if not plan_available:
+        # There is no program to verify. Saying "pass" or "review" over an empty
+        # file would imply a successful check, so the review is reported as not run.
+        verification = {
+            "status": "empty",
+            "program_has_cuts": False,
+            "commands_inspected": 0,
+            "moves_simulated": 0,
+            "cutting_moves": 0,
+            "tool_changes": 0,
+            "tools_used": [],
+            "violations": [],
+            "potential_collisions": [],
+            "overcut": [],
+            "unmachined_features": [],
+            "intended_features_checked": 0,
+            "critical_warnings": [],
+            "recommendations": [
+                "Nothing was generated to verify. Review the Features tab exclusion "
+                "reasons before treating this part as machinable."
+            ],
+            "simulation": {
+                "grid": [0, 0], "cell_mm": 0.0, "machined_area_mm2": 0.0,
+                "removed_volume_mm3": 0.0, "stock_volume_mm3": 0.0,
+                "removal_fraction": 0.0,
+            },
+            "reason": ("No G-code was generated because no feature was machinable, "
+                       "so the digital twin had no program to inspect."),
+            "checks_not_completed": ["every check: there was no program"],
+            "disclaimer": (
+                "Independent simulation of a research prototype program. Not a safety "
+                "certification; a qualified CNC machinist must review the toolpaths "
+                "before any physical run."
+            ),
+        }
+    else:
+        try:
+            verification = verify_gcode(
+                gcode_full_text, stock,
+                {k: {"diameter": float(v["diameter_mm"]), "type": v["type"]}
+                 for k, v in TOOLS_BY_ID.items()},
+                features=features_out,
+            )
+            # keep the payload small: the height field is not sent to the browser
+            verification.pop("height", None)
+            verification["program_has_cuts"] = verification.get("cutting_moves", 0) > 0
+        except Exception as e:
+            verification = {"status": "error", "error": str(e)}
 
     # 12. Multi-objective optimization (Pareto front)
     try:
+        if not plan_available:
+            raise ValueError(
+                f"No machinable operations: all {len(feats)} detected features were "
+                "excluded before sequencing, so the optimizer has no operation set."
+            )
         pareto = optimize_multiobjective(
             ops, tool_change_s=tool_change_s,
             # The four reference sequences were already built above; passing them
@@ -321,7 +408,42 @@ def _execute_pipeline(
                         "exact per-move geometry.",
             }
     except Exception as e:
-        pareto = {"available": False, "reason": f"optimizer error: {e}"}
+        pareto = {"available": False,
+                  "reason": str(e) if not plan_available else f"optimizer error: {e}"}
+
+    # 13. Setup / feasibility summary: which faces of the part could be reached at
+    #     all, and how many detected features that leaves per approach direction.
+    approach_counts: Dict[str, int] = {}
+    for f in feats:
+        key = f.get("approach") or "undetermined"
+        approach_counts[key] = approach_counts.get(key, 0) + 1
+    setup_summary = {
+        "by_approach": approach_counts,
+        "machinable_now": len(machined_feat_indices),
+        "single_setup": "+Z",
+        "note": (
+            "This prototype machines one setup only (tool from +Z). Features whose "
+            "approach lies on another face are reported as needing another setup "
+            "instead of being machined from the wrong direction."
+        ),
+    }
+
+    assumptions = [
+        "All dimensions in millimetres (mm); STEP units are normalised to mm",
+        "Machined side faces +Z (from top)",
+        "Single solid workpiece",
+        "Material: Aluminium 6061-T6 cutting parameters",
+        "Recognised features: Holes (through/blind) and rectangular pockets",
+        "Reference machine: Haas VF-2 class spindle (8100 RPM max)",
+        "Rapid traverse assumed: 5000 mm/min (for time estimates only)",
+    ]
+    if step_meta.get("units_normalised"):
+        assumptions.insert(
+            0,
+            f"The STEP header declares '{step_meta.get('unit')}'; coordinates were "
+            f"scaled by {step_meta.get('scale_to_mm'):g} to millimetres before feature "
+            "recognition (this OCCT reader keeps the file's own numbers)",
+        )
 
     elapsed_s = round(time.perf_counter() - t_start, 2)
 
@@ -356,30 +478,29 @@ def _execute_pipeline(
             "machined": machined_count,
             "skipped": skipped_count,
             "flagged": flagged_count,
+            "review_required": review_required_count,
+            "by_category": category_counts,
         },
         "features": features_out,
         "skipped": skipped,
+        "setup_summary": setup_summary,
         "strategies": strategies_res,
         "chosen_strategy": "D",
         "gcode": {
             "job_id": job_id,
             "line_count": len(gcode_lines),
             "text": preview_text,
-            "download_url": f"/api/gcode/{job_id}/D.nc",
+            "download_url": f"/api/gcode/{job_id}/D.nc" if plan_available else "",
+            "available": plan_available,
+            "reason": "" if plan_available else (
+                "No G-code was generated: no detected feature could be machined in "
+                "the single +Z setup with the available tools."),
         },
         "toolpath": toolpath,
         "mesh": mesh_data,
         "verification": verification,
         "optimizer": pareto,
-        "assumptions": [
-            "All dimensions in millimetres (mm); STEP units are normalised to mm",
-            "Machined side faces +Z (from top)",
-            "Single solid workpiece",
-            "Material: Aluminium 6061-T6 cutting parameters",
-            "Recognised features: Holes (through/blind) and rectangular pockets",
-            "Reference machine: Haas VF-2 class spindle (8100 RPM max)",
-            "Rapid traverse assumed: 5000 mm/min (for time estimates only)",
-        ],
+        "assumptions": assumptions,
         "disclaimers": [
             "Simulation-verified research prototype only. Has not been cut on a physical machine.",
             "Contains no tool-length offsets (TLO) or work coordinate system (WCS) probing.",

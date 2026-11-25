@@ -30,7 +30,17 @@ export const GcodeTab: React.FC<GcodeTabProps> = ({ gcode, strategies, verificat
         ⚠️ <strong>Notice:</strong> This G-code is simulation-verified research code. It assumes 6061-T6 aluminium on a Haas VF-2 class machine. No tool length offsets or fixture touches are embedded. Always run an air cut or graphic dry run first.
       </div>
 
-      {/* Toolbar Controls */}
+      {gcode.line_count === 0 && (
+        <div className="gcode-meta">
+          <span>
+            {gcode.reason ||
+              "No G-code was generated for this part: no detected feature was machinable."}
+          </span>
+        </div>
+      )}
+
+      {/* Toolbar Controls (only meaningful when a program exists) */}
+      {gcode.line_count > 0 && (
       <div className="gcode-toolbar">
         <div className="strategy-selector">
           <label htmlFor="strategy-select">
@@ -62,6 +72,7 @@ export const GcodeTab: React.FC<GcodeTabProps> = ({ gcode, strategies, verificat
           </a>
         </div>
       </div>
+      )}
 
       {/* Independent digital-twin verdict for this program */}
       {verification && verification.status !== "error" && (

@@ -52,7 +52,11 @@ export const Viewer3D: React.FC<Viewer3DProps> = ({
   const [transparentStock, setTransparentStock] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [animProgress, setAnimProgress] = useState(0); // 0 to 1
+  const [playbackSpeed, setPlaybackSpeed] = useState(1); // 0.5x .. 4x
   const [hoveredInfo, setHoveredInfo] = useState<string | null>(null);
+
+  // Playback is possible only when the generated program contains cutting moves.
+  const hasToolpath = toolpath.cuts.length > 0;
 
   // Toolpath segments cache
   const toolpathPoints = useMemo(() => {
@@ -299,13 +303,21 @@ export const Viewer3D: React.FC<Viewer3DProps> = ({
     toolpathPoints,
   ]);
 
+  // A different part must not inherit the previous animation position or play
+  // state: the marker would otherwise jump into the new toolpath at an old
+  // fraction of its length.
+  useEffect(() => {
+    setIsPlaying(false);
+    setAnimProgress(0);
+  }, [toolpath]);
+
   // Toolpath Animation Scrub / Play
   useEffect(() => {
     let intervalId: any;
     if (isPlaying && toolpathPoints.length > 0) {
       intervalId = setInterval(() => {
         setAnimProgress((prev) => {
-          const next = prev + 0.005;
+          const next = prev + 0.005 * playbackSpeed;
           if (next >= 1) {
             setIsPlaying(false);
             return 1;
@@ -315,7 +327,7 @@ export const Viewer3D: React.FC<Viewer3DProps> = ({
       }, 30);
     }
     return () => clearInterval(intervalId);
-  }, [isPlaying, toolpathPoints]);
+  }, [isPlaying, toolpathPoints, playbackSpeed]);
 
   // Update Tool Marker Position on Progress change
   useEffect(() => {
@@ -393,7 +405,7 @@ export const Viewer3D: React.FC<Viewer3DProps> = ({
         </div>
 
         {/* Toolpath Animation Play/Scrub Controls */}
-        {showToolpath && toolpathPoints.length > 0 && (
+        {showToolpath && hasToolpath && (
           <div className="anim-control-group">
             <button
               type="button"
@@ -402,6 +414,17 @@ export const Viewer3D: React.FC<Viewer3DProps> = ({
               title={isPlaying ? "Pause simulation" : "Play simulation"}
             >
               {isPlaying ? "⏸️" : "▶️"}
+            </button>
+            <button
+              type="button"
+              className="btn-viewer"
+              onClick={() => {
+                setIsPlaying(false);
+                setAnimProgress(0);
+              }}
+              title="Stop the simulation and return the tool to the start of the program"
+            >
+              ⏮️ Reset
             </button>
             <input
               type="range"
@@ -419,7 +442,26 @@ export const Viewer3D: React.FC<Viewer3DProps> = ({
             <span className="anim-pct">
               {(animProgress * 100).toFixed(0)}%
             </span>
+            <select
+              className="anim-speed"
+              value={playbackSpeed}
+              onChange={(e) => setPlaybackSpeed(parseFloat(e.target.value))}
+              title="Playback speed"
+            >
+              {[0.5, 1, 2, 4].map((s) => (
+                <option key={s} value={s}>
+                  {s}×
+                </option>
+              ))}
+            </select>
           </div>
+        )}
+        {(!showToolpath || !hasToolpath) && (
+          <span className="anim-note">
+            {!showToolpath
+              ? "Toolpath overlay hidden."
+              : "No toolpath to animate: Strategy D generated no cutting moves for this part, so playback is disabled rather than animating an invented path."}
+          </span>
         )}
       </div>
 

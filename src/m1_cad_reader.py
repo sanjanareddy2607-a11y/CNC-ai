@@ -147,12 +147,12 @@ def _scale_shape(shape, factor):
 def load_step(path, normalize_units=False):
     """Reads a STEP file and returns the OCC shape in millimetres.
 
-    Unit handling: STEPControl_Reader already converts the file's declared length
-    unit to the internal system unit (mm) during translation, so scaling again
-    here would double-apply it (an inch part would become 25.4x too large).
-    The header unit is still detected and reported in LAST_STEP_META, and
-    normalize_units=True is available for callers whose OCC is configured to keep
-    the file's own unit - never enable it to "fix" a size that already looks right.
+    Unit handling: STEPControl_Reader applies the file's declared length unit
+    during translation. Measured on this build rather than assumed: a file that
+    declares INCH and carries the coordinate value 200 comes back as 5080 mm
+    (200 x 25.4), so scaling here would apply the factor twice. The declared
+    unit is still detected and recorded in LAST_STEP_META; normalize_units=True
+    exists only for callers whose OCC is configured to keep the file's numbers.
     """
     text = validate_step_file(path)
     unit_label, factor = detect_units(text)
@@ -182,6 +182,7 @@ def load_step(path, normalize_units=False):
         "unit": unit_label,
         "scale_to_mm": factor,
         "unit_applied_by_opencascade": True,
+        "unit_scale_applied": 1.0,
         "solids": solids,
         "shells": shells,
         "faces": faces,
@@ -190,6 +191,7 @@ def load_step(path, normalize_units=False):
     if normalize_units and abs(factor - 1.0) > 1e-9:
         shape = _scale_shape(shape, factor)
         meta["units_normalised"] = True
+        meta["unit_scale_applied"] = factor
     else:
         meta["units_normalised"] = False
     # Mutated in place (not rebound) so `from m1_cad_reader import LAST_STEP_META`

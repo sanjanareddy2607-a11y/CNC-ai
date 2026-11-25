@@ -18,6 +18,7 @@ export interface StepMeta {
   unit?: string;
   scale_to_mm?: number;
   unit_applied_by_opencascade?: boolean;
+  unit_scale_applied?: number;
   units_normalised?: boolean;
   solids?: number;
   shells?: number;
@@ -47,6 +48,7 @@ export interface PartInfo {
   elapsed_s: number;
   step_meta?: StepMeta;
   diagnostics?: PartDiagnostics;
+  setup_summary?: SetupSummary;
 }
 
 export interface SummaryCounters {
@@ -54,6 +56,33 @@ export interface SummaryCounters {
   machined: number;
   skipped: number;
   flagged: number;
+  review_required?: number;
+  by_category?: Record<string, number>;
+}
+
+export type MachinabilityCategory =
+  | "machinable"
+  | "unsupported_setup"
+  | "no_approach"
+  | "unsupported_feature_type"
+  | "tool_incompatible"
+  | "too_deep"
+  | "unmeasurable";
+
+/** Machining feasibility: decided from geometry and the tool library, never from
+ *  the model's confidence. */
+export interface Machinability {
+  feasible: boolean;
+  category: MachinabilityCategory | string;
+  label: string;
+  detail: string;
+}
+
+export interface SetupSummary {
+  by_approach: Record<string, number>;
+  machinable_now: number;
+  single_setup: string;
+  note: string;
 }
 
 export interface EvidenceAlternative {
@@ -93,6 +122,7 @@ export interface FeatureItem {
   skip_reason?: string;
   review_flags: string[];
   relabelled_by_rule: boolean;
+  machinability?: Machinability;
   bbox: number[];
   diameter?: number;
   depth?: number;
@@ -104,11 +134,15 @@ export interface FeatureItem {
 export interface StrategyData {
   key: string;
   label: string;
-  tool_changes: number;
-  travel_mm: number;
-  est_minutes: number;
+  /** false means no program was generated (no machinable operations). */
+  available?: boolean;
+  tool_changes: number | null;
+  travel_mm: number | null;
+  est_minutes: number | null;
   times_at: Record<string, number>;
   line_count: number;
+  excluded_features?: number;
+  reason?: string;
 }
 
 export interface GcodeData {
@@ -116,6 +150,8 @@ export interface GcodeData {
   line_count: number;
   text: string;
   download_url: string;
+  available?: boolean;
+  reason?: string;
 }
 
 export interface ToolpathData {
@@ -166,8 +202,11 @@ export interface OvercutRegion {
 }
 
 export interface VerificationReport {
-  status: "pass" | "review" | "fail" | "error";
+  /** "empty" = no program was generated, so nothing was inspected. */
+  status: "pass" | "review" | "fail" | "error" | "empty";
   error?: string;
+  reason?: string;
+  program_has_cuts?: boolean;
   commands_inspected?: number;
   moves_simulated?: number;
   cutting_moves?: number;
