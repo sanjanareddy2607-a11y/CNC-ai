@@ -1,0 +1,11 @@
+analysis_elapsed_s,detected_features,edge_count,error,face_count,failure_stage,feature_match,file,file_bytes,flagged,geometry_elapsed_s,ground_truth_features,machined,parse_status,schema,solid_count,source,unit,verdict,warnings
+11.36,73,354,,160,,,ext_step\as1-ac-214.stp,83424,51,0.308,,18,ok,AP214,18,local+external,mm,ok_with_warnings,1
+4.9,44,354,,160,,,ext_step\as1-oc-214.stp,441968,9,2.254,,0,ok,AP214,18,local+external,mm,ok_with_warnings,2
+10.08,69,270,,125,,,ext_step\as1-ug-214.stp,73325,56,0.184,,12,ok,AP214,18,local+external,mm,ok_with_warnings,1
+7.82,73,386,,160,,,ext_step\as1_pe_203.stp,136663,51,0.316,,8,ok,AP203_CONFIGURATION_CONTROLLED_3D_DESIGN_OF_MECHANICAL_PARTS_AND_ASSEMBLIES_MIM_LF,18,local+external,inch,ok_with_warnings,3
+12.75,10,60,,28,,,ext_step\bad\UPPER.STEP,75213,0,0.137,,10,ok,AP214,1,local+external,mm,ok,0
+,,,The uploaded file is empty (0 bytes).,,file validation,,ext_step\bad\empty.step,0,,0.001,,,failed,,,local+external,,invalid_file,0
+,,,This is not a STEP (ISO-10303-21) exchange file. The file starts with: 'not a step file at all'. Export the part as STEP AP203/AP214/AP242 (.step/.stp) and retry.,,file validation,,ext_step\bad\fake.step,23,,0.002,,,failed,,,local+external,,invalid_file,0
+,,,The STEP file is truncated: the END-ISO-10303-21 terminator is missing.,,file validation,,ext_step\bad\truncated.step,4000,,0.002,,,failed,,,local+external,,invalid_file,0
+0.43,19,83,,44,,,ext_step\valve.stp,43678,11,0.115,,0,ok,AP203,1,local+external,mm,ok,0
+31.63,815,4477,,1999,,,ext_step\weldment_asm_solid.stp,1737838,701,5.314,,16,ok,AP203,108,local+external,inch,ok_with_warnings,3

@@ -1,0 +1,4032 @@
+{
+  "available": true,
+  "algorithm": {
+    "name": "NSGA-II (constrained, non-dominated sorting + crowding distance)",
+    "population": 24,
+    "generations": 24,
+    "seed": 12345,
+    "evaluations": 259,
+    "objective_count": 3,
+    "objectives": [
+      "cycle_time_min",
+      "travel_mm",
+      "tool_changes"
+    ],
+    "why_not_more": "tool wear is order-invariant and energy/cost are monotone functions of time and tool changes, so extra objectives would not add independent search pressure; they are reported as derived metrics instead"
+  },
+  "runtime_s": 8.785,
+  "pareto_front": [
+    {
+      "objectives": {
+        "cycle_time_min": 1.093,
+        "travel_mm": 826.9,
+        "tool_changes": 5
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.267,
+        "energy_kwh": 0.024,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 56.732
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.093,
+        "travel_mm": 826.9,
+        "tool_changes": 5
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.267,
+        "energy_kwh": 0.024,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 56.732
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.093,
+        "travel_mm": 826.9,
+        "tool_changes": 5
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.267,
+        "energy_kwh": 0.024,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 56.732
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.093,
+        "travel_mm": 826.9,
+        "tool_changes": 5
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.267,
+        "energy_kwh": 0.024,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 56.732
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.093,
+        "travel_mm": 826.9,
+        "tool_changes": 5
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.267,
+        "energy_kwh": 0.024,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 56.732
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.093,
+        "travel_mm": 826.9,
+        "tool_changes": 5
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.267,
+        "energy_kwh": 0.024,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 56.732
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.093,
+        "travel_mm": 826.9,
+        "tool_changes": 5
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.267,
+        "energy_kwh": 0.024,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 56.732
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.093,
+        "travel_mm": 826.9,
+        "tool_changes": 5
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.267,
+        "energy_kwh": 0.024,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 56.732
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.093,
+        "travel_mm": 826.9,
+        "tool_changes": 5
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.267,
+        "energy_kwh": 0.024,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 56.732
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.093,
+        "travel_mm": 826.9,
+        "tool_changes": 5
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.267,
+        "energy_kwh": 0.024,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 56.732
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.093,
+        "travel_mm": 826.9,
+        "tool_changes": 5
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.267,
+        "energy_kwh": 0.024,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 56.732
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.093,
+        "travel_mm": 826.9,
+        "tool_changes": 5
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.267,
+        "energy_kwh": 0.024,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 56.732
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.093,
+        "travel_mm": 826.9,
+        "tool_changes": 5
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.267,
+        "energy_kwh": 0.024,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 56.732
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.093,
+        "travel_mm": 826.9,
+        "tool_changes": 5
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.267,
+        "energy_kwh": 0.024,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 56.732
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.093,
+        "travel_mm": 826.9,
+        "tool_changes": 5
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.267,
+        "energy_kwh": 0.024,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 56.732
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.105,
+        "travel_mm": 785.8,
+        "tool_changes": 6
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.258,
+        "energy_kwh": 0.0241,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 62.74
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.105,
+        "travel_mm": 785.8,
+        "tool_changes": 6
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.258,
+        "energy_kwh": 0.0241,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 62.74
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.122,
+        "travel_mm": 772.3,
+        "tool_changes": 7
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.256,
+        "energy_kwh": 0.0243,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 64.752
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.138,
+        "travel_mm": 752.7,
+        "tool_changes": 8
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.252,
+        "energy_kwh": 0.0245,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 66.762
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.138,
+        "travel_mm": 752.7,
+        "tool_changes": 8
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.252,
+        "energy_kwh": 0.0245,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 66.762
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.173,
+        "travel_mm": 727.9,
+        "tool_changes": 10
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.247,
+        "energy_kwh": 0.0248,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 78.786
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.178,
+        "travel_mm": 653.7,
+        "tool_changes": 11
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.232,
+        "energy_kwh": 0.0248,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 84.789
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.246,
+        "travel_mm": 589.7,
+        "tool_changes": 15
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.219,
+        "energy_kwh": 0.0254,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 96.834
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "objectives": {
+        "cycle_time_min": 1.262,
+        "travel_mm": 370.7,
+        "tool_changes": 18
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.175,
+        "energy_kwh": 0.0254,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 106.845
+      },
+      "constraint_violations": 0,
+      "sequence": [
+        {
+          "op": 0,
+          "feature": 0,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 1,
+          "feature": 0,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 20.0,
+          "y": 20.0
+        },
+        {
+          "op": 2,
+          "feature": 1,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 3,
+          "feature": 1,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 20.0
+        },
+        {
+          "op": 4,
+          "feature": 2,
+          "kind": "pocket",
+          "tool": "T12",
+          "x": 80.0,
+          "y": 20.0
+        },
+        {
+          "op": 5,
+          "feature": 3,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 6,
+          "feature": 3,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 140.0,
+          "y": 20.0
+        },
+        {
+          "op": 16,
+          "feature": 9,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 17,
+          "feature": 9,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 140.0,
+          "y": 80.0
+        },
+        {
+          "op": 14,
+          "feature": 8,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 15,
+          "feature": 8,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 110.0,
+          "y": 80.0
+        },
+        {
+          "op": 13,
+          "feature": 7,
+          "kind": "pocket",
+          "tool": "T11",
+          "x": 110.0,
+          "y": 50.0
+        },
+        {
+          "op": 11,
+          "feature": 6,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 12,
+          "feature": 6,
+          "kind": "drill",
+          "tool": "T5",
+          "x": 80.0,
+          "y": 50.0
+        },
+        {
+          "op": 9,
+          "feature": 5,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 10,
+          "feature": 5,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 50.0,
+          "y": 80.0
+        },
+        {
+          "op": 7,
+          "feature": 4,
+          "kind": "spot",
+          "tool": "T1",
+          "x": 20.0,
+          "y": 80.0
+        },
+        {
+          "op": 8,
+          "feature": 4,
+          "kind": "drill",
+          "tool": "T7",
+          "x": 20.0,
+          "y": 80.0
+        }
+      ]
+    }
+  ],
+  "best_cycle_time": {
+    "objectives": {
+      "cycle_time_min": 1.093,
+      "travel_mm": 826.9,
+      "tool_changes": 5
+    },
+    "derived": {
+      "cutting_time_min": 0.726,
+      "rapid_time_min": 0.267,
+      "energy_kwh": 0.024,
+      "tool_wear_mm": 802.8,
+      "tool_life_consumed_fraction": 0.4318,
+      "cost_units": 56.732
+    }
+  },
+  "best_travel": {
+    "objectives": {
+      "cycle_time_min": 1.262,
+      "travel_mm": 370.7,
+      "tool_changes": 18
+    },
+    "derived": {
+      "cutting_time_min": 0.726,
+      "rapid_time_min": 0.175,
+      "energy_kwh": 0.0254,
+      "tool_wear_mm": 802.8,
+      "tool_life_consumed_fraction": 0.4318,
+      "cost_units": 106.845
+    }
+  },
+  "best_tool_changes": {
+    "objectives": {
+      "cycle_time_min": 1.093,
+      "travel_mm": 826.9,
+      "tool_changes": 5
+    },
+    "derived": {
+      "cutting_time_min": 0.726,
+      "rapid_time_min": 0.267,
+      "energy_kwh": 0.024,
+      "tool_wear_mm": 802.8,
+      "tool_life_consumed_fraction": 0.4318,
+      "cost_units": 56.732
+    }
+  },
+  "baselines": {
+    "A": {
+      "objectives": {
+        "cycle_time_min": 1.277,
+        "travel_mm": 444.9,
+        "tool_changes": 18
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.19,
+        "energy_kwh": 0.0256,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 106.855
+      },
+      "constraint_violations": 0
+    },
+    "B": {
+      "objectives": {
+        "cycle_time_min": 1.262,
+        "travel_mm": 370.7,
+        "tool_changes": 18
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.175,
+        "energy_kwh": 0.0254,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 106.845
+      },
+      "constraint_violations": 0
+    },
+    "C": {
+      "objectives": {
+        "cycle_time_min": 1.162,
+        "travel_mm": 1172.8,
+        "tool_changes": 5
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.336,
+        "energy_kwh": 0.025,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 56.779
+      },
+      "constraint_violations": 0
+    },
+    "D": {
+      "objectives": {
+        "cycle_time_min": 1.098,
+        "travel_mm": 849.8,
+        "tool_changes": 5
+      },
+      "derived": {
+        "cutting_time_min": 0.726,
+        "rapid_time_min": 0.271,
+        "energy_kwh": 0.0241,
+        "tool_wear_mm": 802.8,
+        "tool_life_consumed_fraction": 0.4318,
+        "cost_units": 56.735
+      },
+      "constraint_violations": 0
+    }
+  },
+  "assumptions": [
+    "Machine rate 40.0 currency/hour (assumption)",
+    "Energy price 0.15 currency/kWh (assumption)",
+    "Rapid traverse 5000 mm/min (research baseline, same as A-D)",
+    "Tool-change time 1.2 s, identical for every candidate",
+    "Cutting power and tool life per tool type are stated assumptions, not measurements from a specific machine",
+    "Feeds and speeds come from tables/cutting_params.csv exactly as in m5"
+  ],
+  "reproducibility": {
+    "random_seed": 12345,
+    "deterministic": true,
+    "command": "python src/optimize_multiobjective.py --help"
+  }
+}

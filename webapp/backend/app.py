@@ -1,40 +1,48 @@
 """
 webapp/backend/app.py
 FastAPI web server for the CNC-AI web application.
-- Exposes /api/health, /api/samples, /api/analyze, /api/gcode/{job_id}/{strategy}.nc, /api/paper_stats
+- Exposes /api/health, /api/samples, /api/analyze, /api/gcode/{job_id}/{strategy}.nc,
+  /api/paper_stats, /api/step-lab, /api/feedback
 - Single-job execution lock (OCC/PyTorch concurrency safety)
 - 120s timeout per analysis
 - CORS restricted to localhost:5173 and 127.0.0.1:5173
 - Temporary file auto-cleanup (files older than 1 hour)
-- Clean, plain-language error messages
+- Clean, plain-language error messages that name the failing stage
 """
 import os
 import sys
 import time
+import json
 import uuid
-import shutil
-import asyncio
+import hashlib
 from pathlib import Path
 from typing import Optional, List, Dict, Any
 
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
 
 # Project root setup
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 SRC_DIR = PROJECT_ROOT / "src"
+WEBAPP_DIR = PROJECT_ROOT / "webapp"
 
-if str(SRC_DIR) not in sys.path:
-    sys.path.insert(0, str(SRC_DIR))
+for p in (str(SRC_DIR), str(WEBAPP_DIR)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
 # Ensure CWD is project root
 os.chdir(str(PROJECT_ROOT))
 
-from backend.pipeline_service import run_pipeline_analysis, init_service
+from backend.pipeline_service import run_pipeline_analysis, init_service  # noqa: E402
+from backend.step_lab import inspect_step  # noqa: E402
+from backend import pipeline_service  # noqa: E402
 
 RUNTIME_DIR = PROJECT_ROOT / "webapp" / "runtime"
 RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
+FEEDBACK_DIR = PROJECT_ROOT / "results" / "feedback"
+FEEDBACK_FILE = FEEDBACK_DIR / "corrections.jsonl"
 
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024  # 25 MB
 ALLOWED_EXTENSIONS = {".step", ".stp"}
@@ -42,10 +50,10 @@ ALLOWED_EXTENSIONS = {".step", ".stp"}
 app = FastAPI(
     title="CNC-AI Feature Recognition & G-Code Generator API",
     description="Research prototype CAD feature recognition and automated G-code planning API.",
-    version="1.0.0",
+    version="1.1.0",
 )
 
-# CORS restricted strictly to localhost:5173
+# CORS restricted strictly to the Vite dev server
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -58,7 +66,6 @@ app.add_middleware(
 )
 
 
-# Auto-cleanup background task
 def cleanup_runtime_dir():
     """Deletes temporary files older than 1 hour from runtime/."""
     try:
@@ -73,13 +80,18 @@ def cleanup_runtime_dir():
 
 @app.on_event("startup")
 def startup_event():
-    """Prepare server on startup."""
+    """Prepare server on startup.
+
+    The GNN checkpoint and the mined signature table are loaded here rather than on
+    the first request: /api/health can then report model_loaded truthfully, and the
+    first analysis is not several seconds slower than the rest.
+    """
     try:
-        # Defer model loading until first analysis request
         cleanup_runtime_dir()
-        print("Backend service startup completed (model loading deferred).")
+        init_service()
+        print("Backend service startup completed (model loaded).")
     except Exception as e:
-        print(f"Startup warning: {e}", file=sys.stderr)
+        print(f"Startup warning: model not loaded: {e}", file=sys.stderr)
 
 
 # ── Sample Parts Catalog ──────────────────────────────────────────────────────
@@ -143,11 +155,12 @@ SAMPLES = [
 
 @app.get("/api/health")
 def get_health():
-    """Health check endpoint."""
+    """Health check endpoint. model_loaded reflects the real cached model."""
     return {
         "status": "ok",
-        "model_loaded": True,
+        "model_loaded": pipeline_service._MODEL is not None,
         "service": "CNC-AI Web Service",
+        "version": app.version,
         "timestamp": time.time(),
     }
 
@@ -184,6 +197,57 @@ def get_paper_stats():
         return {"error": str(e)}
 
 
+async def _persist_upload(file: UploadFile) -> Path:
+    """Validates and streams an upload to runtime/. Returns the saved path."""
+    original_name = file.filename or ""
+    ext = Path(original_name).suffix.lower()
+    if ext not in ALLOWED_EXTENSIONS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid file type '{ext or '(none)'}'. Please upload a valid STEP "
+                   "file (.step or .stp).",
+        )
+
+    job_hex = uuid.uuid4().hex[:12]
+    temp_upload_path = RUNTIME_DIR / f"upload_{job_hex}{ext}"
+    size = 0
+    try:
+        with open(temp_upload_path, "wb") as buffer:
+            while chunk := await file.read(65536):
+                size += len(chunk)
+                if size > MAX_UPLOAD_BYTES:
+                    raise HTTPException(
+                        status_code=413,
+                        detail="File size exceeds the 25 MB limit.",
+                    )
+                buffer.write(chunk)
+    except HTTPException:
+        temp_upload_path.unlink(missing_ok=True)
+        raise
+    except Exception as e:
+        temp_upload_path.unlink(missing_ok=True)
+        raise HTTPException(status_code=500, detail=f"Error receiving upload: {e}")
+    if size == 0:
+        temp_upload_path.unlink(missing_ok=True)
+        raise HTTPException(status_code=400, detail="The uploaded file is empty (0 bytes).")
+    return temp_upload_path
+
+
+def _resolve_target(file: Optional[UploadFile], sample_id: Optional[str]) -> Path:
+    """Shared target resolution for /analyze and /step-lab."""
+    if sample_id:
+        sample_entry = next((s for s in SAMPLES if s["id"] == sample_id), None)
+        if not sample_entry:
+            raise HTTPException(status_code=400, detail=f"Sample '{sample_id}' not found.")
+        path = PROJECT_ROOT / sample_entry["file"]
+        if not path.exists():
+            raise HTTPException(
+                status_code=404, detail=f"Sample file '{path}' not found on server.")
+        return path
+    raise HTTPException(status_code=400,
+                        detail="Please upload a STEP file or select a sample part.")
+
+
 @app.post("/api/analyze")
 async def analyze_part(
     background_tasks: BackgroundTasks,
@@ -200,56 +264,17 @@ async def analyze_part(
         tool_change_s = 1.2
 
     temp_upload_path: Optional[Path] = None
-    step_target_path: Optional[Path] = None
-
     if sample_id:
-        # Match sample
-        sample_entry = next((s for s in SAMPLES if s["id"] == sample_id), None)
-        if not sample_entry:
-            raise HTTPException(status_code=400, detail=f"Sample '{sample_id}' not found.")
-        step_target_path = PROJECT_ROOT / sample_entry["file"]
-        if not step_target_path.exists():
-            raise HTTPException(status_code=404, detail=f"Sample file '{step_target_path}' not found on server.")
+        step_target_path = _resolve_target(file, sample_id)
     elif file:
-        # Check filename extension
-        original_name = file.filename or ""
-        ext = Path(original_name).suffix.lower()
-        if ext not in ALLOWED_EXTENSIONS:
-            raise HTTPException(
-                status_code=400,
-                detail=f"Invalid file type '{ext}'. Please upload a valid STEP file (.step or .stp)."
-            )
-
-        # Generate unique random filename in runtime/
-        job_hex = uuid.uuid4().hex[:12]
-        temp_upload_path = RUNTIME_DIR / f"upload_{job_hex}{ext}"
-
-        # Stream file to disk and check size
-        size = 0
-        try:
-            with open(temp_upload_path, "wb") as buffer:
-                while chunk := await file.read(65536):
-                    size += len(chunk)
-                    if size > MAX_UPLOAD_BYTES:
-                        raise HTTPException(
-                            status_code=413,
-                            detail="File size exceeds the 25 MB limit."
-                        )
-                    buffer.write(chunk)
-        except HTTPException:
-            if temp_upload_path.exists():
-                temp_upload_path.unlink()
-            raise
-        except Exception as e:
-            if temp_upload_path and temp_upload_path.exists():
-                temp_upload_path.unlink()
-            raise HTTPException(status_code=500, detail=f"Error receiving upload: {str(e)}")
-
+        temp_upload_path = await _persist_upload(file)
         step_target_path = temp_upload_path
     else:
-        raise HTTPException(status_code=400, detail="Please upload a STEP file or select a sample part.")
+        raise HTTPException(status_code=400,
+                            detail="Please upload a STEP file or select a sample part.")
 
-    # Execute analysis with 120s timeout in a threadpool
+    import asyncio
+
     job_id = f"job_{uuid.uuid4().hex[:12]}"
     loop = asyncio.get_event_loop()
 
@@ -260,31 +285,138 @@ async def analyze_part(
                 run_pipeline_analysis,
                 str(step_target_path),
                 tool_change_s,
-                job_id
+                job_id,
             ),
-            timeout=120.0
+            timeout=120.0,
         )
     except asyncio.TimeoutError:
         raise HTTPException(
             status_code=504,
-            detail="Analysis timed out after 120 seconds. The CAD part may have too many faces."
+            detail="Analysis timed out after 120 seconds. The CAD part may have too "
+                   "many faces. Try a simpler part or a smaller assembly.",
         )
     except ValueError as ve:
+        # Includes StepFileError -> invalid / unreadable STEP input.
         raise HTTPException(status_code=422, detail=str(ve))
     except Exception as e:
         print(f"Pipeline error for {step_target_path}: {e}", file=sys.stderr)
         raise HTTPException(
             status_code=500,
-            detail=f"Pipeline processing failed: {str(e)}"
+            detail=f"Pipeline processing failed after the geometry stage: "
+                   f"{type(e).__name__}: {e}",
         )
     finally:
-        # Delete temporary upload immediately after analysis
         if temp_upload_path and temp_upload_path.exists():
             temp_upload_path.unlink(missing_ok=True)
-        # Schedule cleanup of old G-code files
         background_tasks.add_task(cleanup_runtime_dir)
 
+    result["gcode"]["download_url"] = f"/api/gcode/{job_id}/D.nc"
+    result["gcode"]["job_id"] = job_id
     return result
+
+
+@app.post("/api/step-lab")
+async def step_lab(
+    background_tasks: BackgroundTasks,
+    file: Optional[UploadFile] = File(None),
+    sample_id: Optional[str] = Form(None),
+):
+    """Geometry-only STEP diagnostics: schema, units, solids, topology, warnings.
+
+    Answers "can this file be processed, and if not, at which stage", independently
+    of the machine-learning pipeline.
+    """
+    temp_upload_path: Optional[Path] = None
+    if sample_id:
+        target = _resolve_target(file, sample_id)
+    elif file:
+        temp_upload_path = await _persist_upload(file)
+        target = temp_upload_path
+    else:
+        raise HTTPException(status_code=400,
+                            detail="Please upload a STEP file or select a sample part.")
+
+    try:
+        report = inspect_step(str(target))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Diagnostics failed: {e}")
+    finally:
+        if temp_upload_path and temp_upload_path.exists():
+            temp_upload_path.unlink(missing_ok=True)
+        background_tasks.add_task(cleanup_runtime_dir)
+    return report
+
+
+# ── Human-in-the-loop feedback (research feature 2) ─────────────────────────
+class FeedbackItem(BaseModel):
+    job_id: Optional[str] = None
+    feature_id: int
+    predicted_class: int
+    corrected_class: int
+    predicted_name: Optional[str] = None
+    corrected_name: Optional[str] = None
+    confidence: Optional[float] = None
+    geometry: Dict[str, Any] = Field(default_factory=dict)
+    note: Optional[str] = None
+    reviewer: Optional[str] = None
+
+
+def _model_version() -> str:
+    ckpt = PROJECT_ROOT / "results" / "best_gnn.pt"
+    if not ckpt.exists():
+        return "missing"
+    h = hashlib.sha256(ckpt.read_bytes()).hexdigest()[:16]
+    return f"best_gnn.pt@sha256:{h}"
+
+
+@app.post("/api/feedback")
+def submit_feedback(item: FeedbackItem):
+    """Stores an expert correction. Corrections are recorded as UNVERIFIED and are
+    never used to retrain the live model automatically."""
+    FEEDBACK_DIR.mkdir(parents=True, exist_ok=True)
+    record = {
+        "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "model_version": _model_version(),
+        "review_status": "unverified",
+        "used_for_training": False,
+        **item.model_dump(),
+    }
+    with open(FEEDBACK_FILE, "a", encoding="utf-8") as f:
+        f.write(json.dumps(record) + "\n")
+    return {"stored": True, "record": record,
+            "note": "Correction stored as unverified. It enters training only through "
+                    "the explicit retraining workflow (src/feedback_retrain.py)."}
+
+
+@app.get("/api/feedback")
+def feedback_summary():
+    """Aggregate statistics over stored corrections (no raw geometry returned)."""
+    if not FEEDBACK_FILE.exists():
+        return {"count": 0, "by_transition": {}, "model_versions": [],
+                "note": "No corrections recorded yet."}
+    rows = []
+    with open(FEEDBACK_FILE, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                try:
+                    rows.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+    by_transition: Dict[str, int] = {}
+    for r in rows:
+        k = f"{r.get('predicted_name')} -> {r.get('corrected_name')}"
+        by_transition[k] = by_transition.get(k, 0) + 1
+    return {
+        "count": len(rows),
+        "by_transition": by_transition,
+        "model_versions": sorted({r.get("model_version", "?") for r in rows}),
+        "by_feature": {str(k): v for k, v in
+                       ((fid, sum(1 for r in rows if r.get("feature_id") == fid))
+                        for fid in {r.get("feature_id") for r in rows})},
+        "note": "Corrections are unverified until an expert reviews them; the live "
+                "model is never retrained automatically.",
+    }
 
 
 @app.get("/api/gcode/{job_id}/{strategy}.nc")
@@ -301,7 +433,8 @@ def download_gcode(job_id: str, strategy: str = "D"):
     nc_path = RUNTIME_DIR / f"{clean_job_id}_{strat}.nc"
 
     if not nc_path.exists():
-        raise HTTPException(status_code=404, detail="Requested G-code file not found or expired.")
+        raise HTTPException(status_code=404,
+                            detail="Requested G-code file not found or expired.")
 
     return FileResponse(
         path=str(nc_path),

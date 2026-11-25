@@ -5,6 +5,12 @@ Wraps the existing research pipeline (src/) for use by the web API.
 - Thread-safe via a single-job threading.Lock (OCC/PyTorch not concurrency-safe).
 - Writes generated G-code and temporary files only to webapp/runtime/.
 - NEVER modifies any file in src/, tables/, results/, data/.
+
+Adds (audit/restoration work):
+  * STEP file diagnostics (schema, units, solids, warnings) from m1_cad_reader
+  * per-feature XAI explanation and uncertainty from explain.py
+  * Pareto front from optimizer.py
+  * independent G-code verification from gcode_verify.py
 """
 import os
 import sys
@@ -12,7 +18,7 @@ import uuid
 import time
 import threading
 from pathlib import Path
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 
 # Project root: cnc-ai/
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -25,7 +31,8 @@ if str(SRC_DIR) not in sys.path:
 os.chdir(str(PROJECT_ROOT))
 
 # Research pipeline imports
-from m1_cad_reader import load_step, get_faces, face_info
+from m1_cad_reader import (load_step, get_faces, face_info, LAST_STEP_META,
+                           StepFileError)
 from m2_graph_builder import build_graph
 from m2c_canonical import canonical_axes
 from m3_predict import load_model, NAMES
@@ -34,13 +41,17 @@ from m4b_mine_signatures import signature
 from m4c_validate import load_allowed
 from m5_process_planner import (
     plan_operations, optimize_sequence, sequence_metrics,
-    order_points, RAPID_MM_MIN
+    order_points, RAPID_MM_MIN, TOOLS_BY_ID
 )
 from m6_gcode_writer import write_gcode
 
 # Webapp modules
 from .mesh import mesh_shape
 from .gcode_preview import parse_gcode_toolpath
+from .explain import explain_feature, review_flags_from_explanation
+from .gcode_verify import verify_gcode
+from .optimizer import optimize as optimize_multiobjective
+from .step_lab import inspect_step
 
 TOOL_CHANGE_TESTS = (1.2, 3.0, 8.0, 15.0)
 
@@ -133,11 +144,15 @@ def _execute_pipeline(
 ) -> Dict[str, Any]:
     t_start = time.perf_counter()
 
+    # 0. File diagnostics (independent of the ML pipeline)
+    diagnostics = inspect_step(step_file_path)
+
     # 1. Load CAD model
     shape = load_step(str(step_file_path))
+    step_meta = dict(LAST_STEP_META)
     _, faces = get_faces(shape)
     if not faces:
-        raise ValueError("No faces found in the STEP model.")
+        raise ValueError("No B-Rep faces found in the STEP model.")
 
     # 2. Build graph with canonical axes
     g = canonical_axes(build_graph(shape))
@@ -146,10 +161,20 @@ def _execute_pipeline(
     probs = predict_probs(_MODEL, g)
     feats = extract_features(faces, probs, g)
 
-    # 4. Review reasons
+    # 4. Review reasons (original rule) + XAI-driven review reasons
     infos = [face_info(f) for f in faces]
+    explanations: List[Dict[str, Any]] = []
     for f in feats:
         f["review"] = review_reasons(f, infos, _ALLOWED)
+        try:
+            ex = explain_feature(f, faces, probs, g, NAMES, extra_infos=infos)
+        except Exception as e:
+            ex = {"decision": "unknown", "error": str(e), "evidence": [],
+                  "model": {}, "geometry": {}}
+        explanations.append(ex)
+        for extra in review_flags_from_explanation(f, ex):
+            if extra not in f["review"]:
+                f["review"].append(extra)
 
     # 5. Stock bounding box
     x0, y0, z0, x1, y1, z1 = bbox_of(faces)
@@ -245,6 +270,7 @@ def _execute_pipeline(
             "review_flags": review_list,
             "relabelled_by_rule": bool(f.get("relabelled_by_rule", False)),
             "bbox": [round(float(v), 2) for v in f.get("bbox", [])],
+            "explanation": explanations[idx] if idx < len(explanations) else None,
         }
         if "diameter" in f:
             feat_dict["diameter"] = round(float(f["diameter"]), 2)
@@ -256,6 +282,46 @@ def _execute_pipeline(
             feat_dict["centre"] = [round(float(v), 2) for v in f["centre"]]
 
         features_out.append(feat_dict)
+
+    # 11. Independent G-code verification (digital twin) on strategy D
+    try:
+        verification = verify_gcode(
+            gcode_full_text, stock,
+            {k: {"diameter": float(v["diameter_mm"]), "type": v["type"]}
+             for k, v in TOOLS_BY_ID.items()},
+            features=features_out,
+        )
+        # keep the payload small: the height field is not sent to the browser
+        verification.pop("height", None)
+    except Exception as e:
+        verification = {"status": "error", "error": str(e)}
+
+    # 12. Multi-objective optimization (Pareto front)
+    try:
+        pareto = optimize_multiobjective(
+            ops, tool_change_s=tool_change_s,
+            # The four reference sequences were already built above; passing them
+            # in avoids re-running the OR-Tools TSP four more times.
+            baseline_sequences={k: seq for k, _label, seq in strategies_defs},
+        )
+        # Cross-check: the optimizer scores sequences with its own analytic model,
+        # while the API reports times from the actual G-code writer. Report the
+        # disagreement instead of hiding it.
+        if pareto.get("available"):
+            analytic_d = pareto["baselines"]["D"]["objectives"]["cycle_time_min"]
+            writer_d = strategies_res["D"]["est_minutes"]
+            pareto["estimator_cross_check"] = {
+                "strategy": "D",
+                "optimizer_model_min": analytic_d,
+                "gcode_writer_model_min": writer_d,
+                "ratio": round(analytic_d / writer_d, 4) if writer_d else None,
+                "note": "The optimizer ranks sequences with an analytic time model; "
+                        "the reported cycle time comes from the G-code writer. A ratio "
+                        "near 1 means the two agree; the gap is the cost of ignoring "
+                        "exact per-move geometry.",
+            }
+    except Exception as e:
+        pareto = {"available": False, "reason": f"optimizer error: {e}"}
 
     elapsed_s = round(time.perf_counter() - t_start, 2)
 
@@ -271,6 +337,19 @@ def _execute_pipeline(
             },
             "bbox": stock,
             "elapsed_s": elapsed_s,
+            "step_meta": step_meta,
+            "diagnostics": {
+                "verdict": diagnostics.get("verdict"),
+                "schema": diagnostics.get("schema"),
+                "unit": diagnostics.get("unit"),
+                "units_normalised": diagnostics.get("units_normalised"),
+                "solid_count": diagnostics.get("solid_count"),
+                "shell_count": diagnostics.get("shell_count"),
+                "edge_count": diagnostics.get("edge_count"),
+                "surface_types": diagnostics.get("surface_types"),
+                "warnings": diagnostics.get("warnings", []),
+                "disconnected_solid_groups": diagnostics.get("disconnected_solid_groups"),
+            },
         },
         "summary": {
             "found": len(feats),
@@ -290,8 +369,10 @@ def _execute_pipeline(
         },
         "toolpath": toolpath,
         "mesh": mesh_data,
+        "verification": verification,
+        "optimizer": pareto,
         "assumptions": [
-            "All dimensions in millimetres (mm)",
+            "All dimensions in millimetres (mm); STEP units are normalised to mm",
             "Machined side faces +Z (from top)",
             "Single solid workpiece",
             "Material: Aluminium 6061-T6 cutting parameters",
@@ -303,5 +384,5 @@ def _execute_pipeline(
             "Simulation-verified research prototype only. Has not been cut on a physical machine.",
             "Contains no tool-length offsets (TLO) or work coordinate system (WCS) probing.",
             "A qualified CNC machinist must verify all toolpaths, speeds, feeds, and clearances prior to execution.",
-        ]
+        ],
     }

@@ -1,13 +1,14 @@
 import React, { useState } from "react";
-import type { GcodeData, StrategyData } from "../types";
+import type { GcodeData, StrategyData, VerificationReport } from "../types";
 import { getGcodeDownloadUrl } from "../api";
 
 interface GcodeTabProps {
   gcode: GcodeData;
   strategies: Record<string, StrategyData>;
+  verification?: VerificationReport;
 }
 
-export const GcodeTab: React.FC<GcodeTabProps> = ({ gcode, strategies }) => {
+export const GcodeTab: React.FC<GcodeTabProps> = ({ gcode, strategies, verification }) => {
   const [selectedStrat, setSelectedStrat] = useState<string>("D");
   const [copied, setCopied] = useState(false);
 
@@ -61,6 +62,30 @@ export const GcodeTab: React.FC<GcodeTabProps> = ({ gcode, strategies }) => {
           </a>
         </div>
       </div>
+
+      {/* Independent digital-twin verdict for this program */}
+      {verification && verification.status !== "error" && (
+        <div className="gcode-meta">
+          <span>
+            Digital twin:{" "}
+            <strong
+              style={{
+                color:
+                  verification.status === "pass"
+                    ? "var(--accent-green)"
+                    : verification.status === "review"
+                    ? "var(--accent-amber)"
+                    : "var(--accent-vermilion)",
+              }}
+            >
+              {verification.status.toUpperCase()}
+            </strong>{" "}
+            — {verification.violations?.length ?? 0} violations,{" "}
+            {verification.potential_collisions?.length ?? 0} collision risks,{" "}
+            {verification.unmachined_features?.length ?? 0} unmachined
+          </span>
+        </div>
+      )}
 
       {/* G-code metadata */}
       <div className="gcode-meta">

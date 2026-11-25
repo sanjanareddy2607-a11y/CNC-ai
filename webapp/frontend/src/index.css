@@ -1253,3 +1253,100 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- Research Lab additions (added for the audit/restoration work).
+   Uses the existing design tokens; no existing rule was changed. ---- */
+.xai-block {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.xai-block summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.xai-decision {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  margin-left: 4px;
+}
+.xai-decision.confident { color: var(--accent-green); }
+.xai-decision.ambiguous { color: var(--accent-amber); }
+.xai-decision.abstain { color: var(--accent-vermilion); }
+.xai-decision.unknown { color: var(--text-muted); }
+.xai-evidence {
+  margin: 8px 0 6px 18px;
+}
+.xai-evidence li {
+  margin-bottom: 4px;
+  line-height: 1.45;
+}
+.xai-alts {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.research-warning-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0;
+}
+.research-warning-item {
+  background: var(--bg-tertiary);
+  border-left: 3px solid var(--accent-amber);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+.research-assumption-list {
+  margin: 10px 0 0 18px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+.feedback-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  margin-top: 10px;
+}
+.feedback-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+.feedback-field select,
+.feedback-field input {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+}
+.feedback-note {
+  flex: 1 1 220px;
+}
+.feedback-ok {
+  color: var(--accent-green);
+  font-size: 0.85rem;
+  margin-top: 8px;
+}
+.feedback-err {
+  color: var(--accent-vermilion);
+  font-size: 0.85rem;
+  margin-top: 8px;
+}

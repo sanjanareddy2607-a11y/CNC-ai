@@ -14,6 +14,13 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+# The FastAPI package lives in webapp/backend, so webapp/ must be importable.
+# (The project was reorganised under webapp/; the old wrapper only added the
+# project root, which made "backend.app" an unimportable module.)
+WEBAPP_DIR = PROJECT_ROOT / "webapp"
+if str(WEBAPP_DIR) not in sys.path:
+    sys.path.insert(0, str(WEBAPP_DIR))
+
 # Optionally add src directory if needed by backend code (some imports may rely on it).
 SRC_DIR = PROJECT_ROOT / "src"
 if str(SRC_DIR) not in sys.path:

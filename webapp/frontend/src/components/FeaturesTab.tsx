@@ -130,6 +130,37 @@ export const FeaturesTab: React.FC<FeaturesTabProps> = ({
                 </div>
               </div>
 
+              {/* Explainable-AI evidence (research feature 2) */}
+              {feat.explanation && (feat.explanation.evidence?.length ?? 0) > 0 && (
+                <details className="xai-block">
+                  <summary>
+                    Why this prediction?{" "}
+                    <span className={`xai-decision ${feat.explanation.decision}`}>
+                      {feat.explanation.decision}
+                    </span>
+                  </summary>
+                  <ul className="xai-evidence">
+                    {feat.explanation.evidence.map((ev, i) => (
+                      <li key={i}>{ev}</li>
+                    ))}
+                  </ul>
+                  {(feat.explanation.model?.alternatives?.length ?? 0) > 0 && (
+                    <div className="xai-alts">
+                      <strong>Class alternatives:</strong>{" "}
+                      {feat.explanation.model.alternatives
+                        .map((a) => `${a.name} ${(a.probability * 100).toFixed(1)}%`)
+                        .join(" · ")}
+                    </div>
+                  )}
+                  <div className="xai-alts">
+                    Uncertainty: entropy{" "}
+                    {feat.explanation.model?.normalised_entropy?.toFixed(3)}, margin{" "}
+                    {feat.explanation.model?.probability_margin?.toFixed(3)} —{" "}
+                    {feat.explanation.model?.calibration}
+                  </div>
+                </details>
+              )}
+
               {/* Skip Reason (if skipped) */}
               {feat.status === "skipped" && feat.skip_reason && (
                 <div className="skip-reason-box">

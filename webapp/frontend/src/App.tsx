@@ -7,6 +7,7 @@ import { FeaturesTab } from "./components/FeaturesTab";
 import { PlanTab } from "./components/PlanTab";
 import { GcodeTab } from "./components/GcodeTab";
 import { AboutTab } from "./components/AboutTab";
+import { ResearchTab } from "./components/ResearchTab";
 import type { AnalysisResponse } from "./types";
 import { analyzeCAD } from "./api";
 
@@ -29,7 +30,9 @@ export const App: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   // Tab & Selection state
-  const [activeTab, setActiveTab] = useState<"features" | "plan" | "gcode" | "about">("features");
+  const [activeTab, setActiveTab] = useState<
+    "features" | "plan" | "gcode" | "research" | "about"
+  >("features");
   const [selectedFeatureId, setSelectedFeatureId] = useState<number | null>(null);
   const [isolatedFeatureId, setIsolatedFeatureId] = useState<number | null>(null);
 
@@ -237,6 +240,12 @@ export const App: React.FC = () => {
                     G-Code ({result.gcode.line_count}L)
                   </button>
                   <button
+                    className={`tab-btn ${activeTab === "research" ? "active" : ""}`}
+                    onClick={() => setActiveTab("research")}
+                  >
+                    Research Lab
+                  </button>
+                  <button
                     className={`tab-btn ${activeTab === "about" ? "active" : ""}`}
                     onClick={() => setActiveTab("about")}
                   >
@@ -267,8 +276,10 @@ export const App: React.FC = () => {
                     <GcodeTab
                       gcode={result.gcode}
                       strategies={result.strategies}
+                      verification={result.verification}
                     />
                   )}
+                  {activeTab === "research" && <ResearchTab result={result} />}
                   {activeTab === "about" && <AboutTab />}
                 </div>
               </div>

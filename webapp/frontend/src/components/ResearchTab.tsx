@@ -1,0 +1,436 @@
+import React, { useEffect, useState } from "react";
+import type { AnalysisResponse, FeedbackSummary } from "../types";
+import { fetchFeedbackSummary, submitFeedback } from "../api";
+
+interface ResearchTabProps {
+  result: AnalysisResponse;
+}
+
+// Class names from tables/classes.txt (MFCAD++ label set).
+const CLASS_NAMES: string[] = [
+  "Chamfer",
+  "Through hole",
+  "Triangular passage",
+  "Rectangular passage",
+  "6-sided passage",
+  "Triangular through slot",
+  "Rectangular through slot",
+  "Circular through slot",
+  "Rectangular through step",
+  "2-sided through step",
+  "Slanted through step",
+  "O-ring",
+  "Blind hole",
+  "Triangular pocket",
+  "Rectangular pocket",
+  "6-sided pocket",
+  "Circular end pocket",
+  "Rectangular blind slot",
+  "Vertical circular end blind slot",
+  "Horizontal circular end blind slot",
+  "Triangular blind step",
+  "Circular blind step",
+  "Rectangular blind step",
+  "Round",
+  "Stock",
+];
+
+const STATUS_LABEL: Record<string, string> = {
+  pass: "PASS",
+  review: "REVIEW REQUIRED",
+  fail: "FAIL",
+  error: "NOT RUN",
+};
+
+export const ResearchTab: React.FC<ResearchTabProps> = ({ result }) => {
+  const diag = result.part.diagnostics;
+  const ver = result.verification;
+  const opt = result.optimizer;
+
+  const [featureId, setFeatureId] = useState<number | null>(
+    result.features.length > 0 ? result.features[0].id : null
+  );
+  const [correctedClass, setCorrectedClass] = useState<number>(0);
+  const [note, setNote] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
+  const [feedbackErr, setFeedbackErr] = useState<string | null>(null);
+  const [summary, setSummary] = useState<FeedbackSummary | null>(null);
+
+  const loadSummary = () => {
+    fetchFeedbackSummary()
+      .then(setSummary)
+      .catch(() => setSummary(null));
+  };
+
+  useEffect(() => {
+    loadSummary();
+  }, []);
+
+  const selected = result.features.find((f) => f.id === featureId) || null;
+
+  const handleSubmit = async () => {
+    if (!selected || featureId === null) return;
+    setSubmitting(true);
+    setFeedbackMsg(null);
+    setFeedbackErr(null);
+    try {
+      const res = await submitFeedback({
+        job_id: result.gcode.job_id,
+        feature_id: featureId,
+        predicted_class: selected.class,
+        corrected_class: correctedClass,
+        predicted_name: selected.name,
+        corrected_name: CLASS_NAMES[correctedClass],
+        confidence: selected.confidence,
+        geometry: {
+          faces: selected.faces,
+          bbox: selected.bbox,
+          diameter: selected.diameter ?? null,
+          depth: selected.depth ?? null,
+          surface_types: selected.explanation?.geometry?.surface_types ?? null,
+        },
+        note: note || undefined,
+        reviewer: "browser-reviewer",
+      });
+      setFeedbackMsg(res.note || "Correction recorded.");
+      loadSummary();
+    } catch (err: any) {
+      setFeedbackErr(err.message || "Could not record the correction.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const pareto = opt?.pareto_front || [];
+  const baselines = opt?.baselines || {};
+
+  return (
+    <div className="tab-pane research-tab">
+      {/* ---------------- STEP interoperability ---------------- */}
+      <div className="about-section">
+        <h3>STEP File Diagnostics</h3>
+        <p>
+          Independent geometry report for the analysed file. A file can be valid STEP
+          yet still be outside what this pipeline can machine, and the two cases are
+          reported differently.
+        </p>
+        {diag ? (
+          <>
+            <div className="spec-table">
+              <div className="spec-row">
+                <span className="spec-name">Exchange schema:</span>
+                <span className="spec-val">{diag.schema || "unknown"}</span>
+              </div>
+              <div className="spec-row">
+                <span className="spec-name">Declared units:</span>
+                <span className="spec-val">
+                  {diag.unit || "unknown"}
+                  {result.part.step_meta?.unit_applied_by_opencascade
+                    ? " (converted to mm by the STEP reader)"
+                    : ""}
+                </span>
+              </div>
+              <div className="spec-row">
+                <span className="spec-name">Bodies / shells / faces / edges:</span>
+                <span className="spec-val">
+                  {diag.solid_count ?? "?"} / {diag.shell_count ?? "?"} /{" "}
+                  {result.part.face_count} / {diag.edge_count ?? "?"}
+                </span>
+              </div>
+              <div className="spec-row">
+                <span className="spec-name">Surface mix:</span>
+                <span className="spec-val">
+                  {diag.surface_types
+                    ? Object.entries(diag.surface_types)
+                        .map(([k, v]) => `${v} ${k}`)
+                        .join(", ")
+                    : "n/a"}
+                </span>
+              </div>
+              <div className="spec-row">
+                <span className="spec-name">Verdict:</span>
+                <span className="spec-val">{diag.verdict || "unknown"}</span>
+              </div>
+            </div>
+            {diag.warnings.length > 0 && (
+              <div className="research-warning-list">
+                {diag.warnings.map((w, i) => (
+                  <div key={i} className="research-warning-item">
+                    ⚠️ {w}
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <p>No diagnostics were returned for this analysis.</p>
+        )}
+      </div>
+
+      {/* ---------------- Multi-objective optimizer ---------------- */}
+      <div className="about-section">
+        <h3>Multi-Objective Optimizer (Pareto front)</h3>
+        {opt?.available ? (
+          <>
+            <p>
+              <strong>{opt.algorithm?.name}</strong> — {opt.algorithm?.population}{" "}
+              individuals, {opt.algorithm?.generations} generations,{" "}
+              {opt.algorithm?.evaluations} sequence evaluations, seed{" "}
+              {opt.algorithm?.seed}, {opt.runtime_s}s.
+            </p>
+            <p className="table-caption">
+              Trade-off note: {opt.algorithm?.why_not_more}
+            </p>
+
+            <div className="counters-grid">
+              <div className="counter-card found">
+                <span className="counter-val">
+                  {opt.best_cycle_time?.objectives.cycle_time_min.toFixed(2)}
+                </span>
+                <span className="counter-lbl">Best time (min)</span>
+              </div>
+              <div className="counter-card machined">
+                <span className="counter-val">
+                  {opt.best_travel?.objectives.travel_mm.toFixed(0)}
+                </span>
+                <span className="counter-lbl">Best travel (mm)</span>
+              </div>
+              <div className="counter-card skipped">
+                <span className="counter-val">
+                  {opt.best_tool_changes?.objectives.tool_changes}
+                </span>
+                <span className="counter-lbl">Fewest changes</span>
+              </div>
+              <div className="counter-card flagged">
+                <span className="counter-val">{pareto.length}</span>
+                <span className="counter-lbl">Pareto points</span>
+              </div>
+            </div>
+
+            <div className="table-responsive">
+              <table className="benchmark-table">
+                <thead>
+                  <tr>
+                    <th>Plan</th>
+                    <th>Time (min)</th>
+                    <th>Travel (mm)</th>
+                    <th>Changes</th>
+                    <th>Energy (kWh)</th>
+                    <th>Tool wear (mm)</th>
+                    <th>Cost</th>
+                    <th>Violations</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {["A", "B", "C", "D"].map((k) => {
+                    const b = baselines[k];
+                    if (!b) return null;
+                    return (
+                      <tr key={`base-${k}`}>
+                        <td>
+                          <strong>Strategy {k}</strong>
+                        </td>
+                        <td>{b.objectives.cycle_time_min.toFixed(2)}</td>
+                        <td>{b.objectives.travel_mm.toFixed(1)}</td>
+                        <td>{b.objectives.tool_changes}</td>
+                        <td>{b.derived.energy_kwh.toFixed(3)}</td>
+                        <td>{b.derived.tool_wear_mm.toFixed(0)}</td>
+                        <td>{b.derived.cost_units.toFixed(2)}</td>
+                        <td>{b.constraint_violations}</td>
+                      </tr>
+                    );
+                  })}
+                  {pareto.slice(0, 10).map((p, i) => (
+                    <tr key={`pareto-${i}`}>
+                      <td>
+                        <strong>Pareto {i + 1}</strong>
+                      </td>
+                      <td>{p.objectives.cycle_time_min.toFixed(2)}</td>
+                      <td>{p.objectives.travel_mm.toFixed(1)}</td>
+                      <td>{p.objectives.tool_changes}</td>
+                      <td>{p.derived.energy_kwh.toFixed(3)}</td>
+                      <td>{p.derived.tool_wear_mm.toFixed(0)}</td>
+                      <td>{p.derived.cost_units.toFixed(2)}</td>
+                      <td>{p.constraint_violations}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {opt.assumptions && (
+              <ul className="research-assumption-list">
+                {opt.assumptions.map((a, i) => (
+                  <li key={i}>{a}</li>
+                ))}
+              </ul>
+            )}
+          </>
+        ) : (
+          <p>{opt?.reason || "The optimizer did not run for this part."}</p>
+        )}
+      </div>
+
+      {/* ---------------- Digital twin ---------------- */}
+      <div className="about-section">
+        <h3>G-Code Digital Twin &amp; Safety Verification</h3>
+        {ver && ver.status !== "error" ? (
+          <>
+            <div className="spec-table">
+              <div className="spec-row">
+                <span className="spec-name">Overall status:</span>
+                <span
+                  className="spec-val"
+                  style={{
+                    color:
+                      ver.status === "pass"
+                        ? "var(--accent-green)"
+                        : ver.status === "review"
+                        ? "var(--accent-amber)"
+                        : "var(--accent-vermilion)",
+                  }}
+                >
+                  {STATUS_LABEL[ver.status] || ver.status}
+                </span>
+              </div>
+              <div className="spec-row">
+                <span className="spec-name">Commands / moves inspected:</span>
+                <span className="spec-val">
+                  {ver.commands_inspected} / {ver.moves_simulated}
+                </span>
+              </div>
+              <div className="spec-row">
+                <span className="spec-name">Violations / collision risks:</span>
+                <span className="spec-val">
+                  {ver.violations?.length ?? 0} / {ver.potential_collisions?.length ?? 0}
+                </span>
+              </div>
+              <div className="spec-row">
+                <span className="spec-name">Simulated material removed:</span>
+                <span className="spec-val">
+                  {ver.simulation
+                    ? `${ver.simulation.removed_volume_mm3.toFixed(0)} mm³ over a ${ver.simulation.grid[0]}×${ver.simulation.grid[1]} grid at ${ver.simulation.cell_mm} mm`
+                    : "n/a"}
+                </span>
+              </div>
+              <div className="spec-row">
+                <span className="spec-name">Unmachined / overcut findings:</span>
+                <span className="spec-val">
+                  {ver.unmachined_features?.length ?? 0} / {ver.overcut?.length ?? 0}
+                </span>
+              </div>
+            </div>
+
+            {(ver.violations?.length || ver.potential_collisions?.length) ? (
+              <div className="research-warning-list">
+                {[...(ver.violations || []), ...(ver.potential_collisions || [])]
+                  .slice(0, 8)
+                  .map((v, i) => (
+                    <div key={i} className="research-warning-item">
+                      Line {v.line}: {v.type} — {v.detail}
+                    </div>
+                  ))}
+              </div>
+            ) : null}
+
+            {(ver.unmachined_features || []).slice(0, 6).map((u, i) => (
+              <div key={`un-${i}`} className="research-warning-item">
+                ⛔ {u.name || `Feature ${u.feature_id}`}: {u.detail}
+              </div>
+            ))}
+            {(ver.overcut || []).map((o, i) => (
+              <div key={`oc-${i}`} className="research-warning-item">
+                ⚠️ Overcut: {o.area_mm2} mm² outside the intended features ({o.detail})
+              </div>
+            ))}
+
+            <p className="table-caption">
+              {ver.disclaimer}
+            </p>
+            <ul className="research-assumption-list">
+              {(ver.checks_not_completed || []).map((c, i) => (
+                <li key={i}>Not simulated: {c}</li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p>
+            Verification unavailable{ver?.error ? `: ${ver.error}` : "."}
+          </p>
+        )}
+      </div>
+
+      {/* ---------------- Human in the loop ---------------- */}
+      <div className="about-section">
+        <h3>Expert Review &amp; Correction Dataset</h3>
+        <p>
+          Corrections are stored with the model checksum, geometry and timestamp as
+          <strong> unverified</strong> records. The live model is never retrained
+          automatically; promotion happens only through the documented retraining
+          workflow.
+        </p>
+
+        <div className="feedback-form">
+          <label className="feedback-field">
+            <span>Feature</span>
+            <select
+              value={featureId ?? ""}
+              onChange={(e) => setFeatureId(Number(e.target.value))}
+            >
+              {result.features.slice(0, 200).map((f) => (
+                <option key={f.id} value={f.id}>
+                  #{f.id} {f.name} ({f.confidence.toFixed(2)})
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="feedback-field">
+            <span>Correct class</span>
+            <select
+              value={correctedClass}
+              onChange={(e) => setCorrectedClass(Number(e.target.value))}
+            >
+              {CLASS_NAMES.map((n, idx) => (
+                <option key={idx} value={idx}>
+                  {idx} — {n}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="feedback-field feedback-note">
+            <span>Note</span>
+            <input
+              type="text"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="Why is the prediction wrong?"
+            />
+          </label>
+
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={handleSubmit}
+            disabled={submitting || !selected}
+          >
+            {submitting ? "Recording…" : "Record correction"}
+          </button>
+        </div>
+
+        {feedbackMsg && <p className="feedback-ok">{feedbackMsg}</p>}
+        {feedbackErr && <p className="feedback-err">{feedbackErr}</p>}
+
+        {summary && (
+          <p className="table-caption">
+            Stored corrections: {summary.count}
+            {summary.model_versions.length > 0
+              ? ` (model ${summary.model_versions.join(", ")})`
+              : ""}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+};
