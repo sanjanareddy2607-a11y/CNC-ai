@@ -1,0 +1,188 @@
+# src/m2_graph_builder.py
+import os, sys, glob, json, math
+import numpy as np
+import torch
+from torch_geometric.data import Data
+from OCC.Core.TopAbs import TopAbs_FACE, TopAbs_EDGE, TopAbs_REVERSED
+from OCC.Core.TopExp import TopExp_Explorer, topexp
+from OCC.Core.TopTools import TopTools_IndexedMapOfShape
+from OCC.Core.TopoDS import topods
+from OCC.Core.BRep import BRep_Tool
+from OCC.Core.BRepAdaptor import BRepAdaptor_Surface, BRepAdaptor_Curve
+from OCC.Core.GProp import GProp_GProps
+from OCC.Core.BRepGProp import brepgprop
+from OCC.Core.gp import gp_Pnt, gp_Vec
+from OCC.Core.Bnd import Bnd_Box
+from OCC.Core.BRepBndLib import brepbndlib
+from m1_cad_reader import load_step, get_faces, face_info
+
+FLIP_CONVEXITY = False  # set True if a plain box shows concave edges (see test below)
+
+
+def _onehot(i, n):
+    v = [0.0] * n
+    v[i] = 1.0
+    return v
+
+
+def _bbox_diag(shape):
+    box = Bnd_Box()
+    brepbndlib.Add(shape, box)
+    x0, y0, z0, x1, y1, z1 = box.Get()
+    return math.sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2 + (z1 - z0) ** 2)
+
+
+def _normal_at(face, edge):
+    """Outward surface normal of `face` at the middle of `edge`."""
+    pcurve, first, last = BRep_Tool.CurveOnSurface(edge, face)
+    mid = 0.5 * (first + last)
+    uv = pcurve.Value(mid)
+    surf = BRepAdaptor_Surface(face)
+    p, du, dv = gp_Pnt(), gp_Vec(), gp_Vec()
+    surf.D1(uv.X(), uv.Y(), p, du, dv)
+    n = du.Crossed(dv)
+    if n.Magnitude() < 1e-9:
+        return None
+    n.Normalize()
+    if face.Orientation() == TopAbs_REVERSED:
+        n.Reverse()
+    return n, mid
+
+
+def _edge_attr(edge, f1, f2):
+    r1 = _normal_at(f1, edge)
+    r2 = _normal_at(f2, edge)
+    if r1 is None or r2 is None:
+        return None
+    n1, mid = r1
+    n2, _ = r2
+    curve = BRepAdaptor_Curve(edge)
+    p, t = gp_Pnt(), gp_Vec()
+    curve.D1(mid, p, t)
+    if t.Magnitude() < 1e-9:
+        return None
+    t.Normalize()
+    if edge.Orientation() == TopAbs_REVERSED:
+        t.Reverse()
+    dot = max(-1.0, min(1.0, n1.Dot(n2)))
+    angle = math.acos(dot)
+    d1 = n1.Crossed(t)              # direction pointing into face 1
+    val = n2.Dot(d1)
+    if angle < math.radians(5):
+        conv = 2                    # smooth
+    else:
+        conv = 0 if val < 0 else 1  # 0 = convex, 1 = concave
+        if FLIP_CONVEXITY:
+            conv = 1 - conv
+    props = GProp_GProps()
+    brepgprop.LinearProperties(edge, props)
+    return conv, angle, props.Mass()
+
+
+def build_graph(shape):
+    fmap, faces = get_faces(shape)
+    diag = _bbox_diag(shape)
+    infos = [face_info(f) for f in faces]
+    total_area = sum(i["area"] for i in infos) or 1.0
+
+    x = []
+    for i in infos:
+        x.append(_onehot(i["type"], 6) + [i["area"] / total_area]
+                 + list(i["dir"]) + [i["radius"] / diag])
+
+    # Pass 1: for every edge, remember which faces use it (plain Python, no OCC lists)
+    emap = TopTools_IndexedMapOfShape()
+    topexp.MapShapes(shape, TopAbs_EDGE, emap)
+    edge_faces = {}
+    for i, face in enumerate(faces):
+        seen = set()
+        exp = TopExp_Explorer(face, TopAbs_EDGE)
+        while exp.More():
+            k = emap.FindIndex(exp.Current())
+            exp.Next()
+            if k not in seen:
+                seen.add(k)
+                edge_faces.setdefault(k, []).append(i)
+
+    # Pass 2: make one graph line for every pair of faces that share an edge
+    src, dst, eattr = [], [], []
+    for i, face in enumerate(faces):
+        exp = TopExp_Explorer(face, TopAbs_EDGE)
+        while exp.More():
+            edge = topods.Edge(exp.Current())
+            exp.Next()
+            if BRep_Tool.Degenerated(edge):
+                continue
+            k = emap.FindIndex(edge)
+            others = [j for j in edge_faces.get(k, []) if j != i]
+            if len(others) != 1:
+                continue  # seam edges and unusual edges
+            j = others[0]
+            res = _edge_attr(edge, face, faces[j])
+            if res is None:
+                continue
+            conv, angle, length = res
+            src.append(i)
+            dst.append(j)
+            eattr.append(_onehot(conv, 3) + [angle / math.pi, length / diag])
+
+    return {
+        "x": np.array(x, dtype=np.float32),
+        "edge_index": np.array([src, dst], dtype=np.int64),
+        "edge_attr": np.array(eattr, dtype=np.float32).reshape(-1, 5),
+        "n_faces": len(faces),
+    }
+
+
+def to_pyg(g, labels=None):
+    data = Data(x=torch.tensor(g["x"]),
+                edge_index=torch.tensor(g["edge_index"]),
+                edge_attr=torch.tensor(g["edge_attr"]))
+    if labels is not None:
+        data.y = torch.tensor(labels, dtype=torch.long)
+    return data
+
+
+def load_labels(path):
+    """ASSUMPTION: one label per face, in the same order as the faces.
+    Accepts .json (a list) or .txt (one integer per line). Adapt after
+    looking at your downloaded dataset."""
+    if path.endswith(".json"):
+        with open(path) as f:
+            obj = json.load(f)
+        return list(obj) if isinstance(obj, list) else list(obj.values())
+    with open(path) as f:
+        return [int(l.strip()) for l in f if l.strip()]
+
+
+if __name__ == "__main__":
+    # Test mode: python src/m2_graph_builder.py data/raw/part1_block.step
+    # Dataset mode: python src/m2_graph_builder.py STEP_DIR LABEL_DIR OUT_DIR
+    if len(sys.argv) == 2:
+        g = build_graph(load_step(sys.argv[1]))
+        conv = g["edge_attr"][:, :3].argmax(1)
+        print("faces:", g["n_faces"], "directed edges:", g["edge_index"].shape[1])
+        print("convex:", (conv == 0).sum(), "concave:", (conv == 1).sum(),
+              "smooth:", (conv == 2).sum())
+    else:
+        step_dir, label_dir, out_dir = sys.argv[1:4]
+        os.makedirs(out_dir, exist_ok=True)
+        files = sorted(glob.glob(os.path.join(step_dir, "*.st*p")))
+        ok = bad = 0
+        for fp in files:
+            stem = os.path.splitext(os.path.basename(fp))[0]
+            lab = None
+            for ext in (".json", ".txt"):
+                cand = os.path.join(label_dir, stem + ext)
+                if os.path.exists(cand):
+                    lab = load_labels(cand)
+            try:
+                g = build_graph(load_step(fp))
+                if lab is not None and len(lab) != g["n_faces"]:
+                    raise ValueError("label count mismatch")
+                torch.save(to_pyg(g, lab), os.path.join(out_dir, stem + ".pt"))
+                ok += 1
+            except Exception as e:
+                bad += 1
+                print("skip", stem, e)
+        print("done. ok =", ok, "skipped =", bad)

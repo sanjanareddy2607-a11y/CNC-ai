@@ -1,0 +1,46 @@
+{
+ "category": "stepped",
+ "stock": [
+  160,
+  90,
+  25
+ ],
+ "features": [
+  {
+   "kind": "pocket",
+   "x": 66.9,
+   "y": 54.8,
+   "sx": 40,
+   "sy": 30,
+   "depth": 4,
+   "in_overlap": true
+  },
+  {
+   "kind": "pocket",
+   "x": 63.5,
+   "y": 52.6,
+   "sx": 20,
+   "sy": 15,
+   "depth": 10,
+   "in_overlap": true
+  },
+  {
+   "kind": "pocket",
+   "x": 129.9,
+   "y": 63.4,
+   "sx": 30,
+   "sy": 20,
+   "depth": 4,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 22.4,
+   "y": 48.4,
+   "d": 8,
+   "depth": 25,
+   "through": true,
+   "in_overlap": false
+  }
+ ]
+}

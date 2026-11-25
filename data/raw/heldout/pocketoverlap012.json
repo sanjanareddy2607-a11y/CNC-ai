@@ -1,0 +1,64 @@
+{
+ "category": "pocketoverlap",
+ "stock": [
+  200,
+  100,
+  20
+ ],
+ "features": [
+  {
+   "kind": "pocket",
+   "x": 62.1,
+   "y": 38.4,
+   "sx": 30,
+   "sy": 20,
+   "depth": 4,
+   "in_overlap": true
+  },
+  {
+   "kind": "pocket",
+   "x": 81.8,
+   "y": 51.8,
+   "sx": 36,
+   "sy": 30,
+   "depth": 6,
+   "in_overlap": true
+  },
+  {
+   "kind": "pocket",
+   "x": 172.6,
+   "y": 25.2,
+   "sx": 36,
+   "sy": 24,
+   "depth": 4,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 184.3,
+   "y": 73.9,
+   "d": 6,
+   "depth": 20,
+   "through": true,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 62.7,
+   "y": 77.8,
+   "d": 6,
+   "depth": 20,
+   "through": true,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 131.5,
+   "y": 49.3,
+   "d": 12,
+   "depth": 12,
+   "through": false,
+   "in_overlap": false
+  }
+ ]
+}

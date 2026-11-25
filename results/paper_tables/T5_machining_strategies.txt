@@ -1,0 +1,33 @@
+TABLE T5: MACHINING STRATEGY COMPARISON (STRATEGIES A, B, C, D)
+Sources: results/benchmark_strategies.csv
+         results/reg_after_benchmark.txt
+         results/reg_before_part6.txt
+Strategy Definitions:
+  A: Naive: feature by feature in detection order
+  B: Spatial only: keep feature ops together, shortest route
+  C: Tool-grouped in detection order
+  D: Ours: Tool-grouped + TSP shortest route per tool
+==============================================================================================================
+25 BENCHMARK PLATES AVERAGE (209 of 209 features correct, 0 extra, 25 of 25 plates fully correct):
+  Strategy   Tool Changes   XY Travel (mm)   t@1.2s (min)   t@3.0s (min)   t@8.0s (min)   t@15.0s (min)
+  A                  14.6            445.7           1.43           1.87           3.09            4.79
+  B                  14.5            312.3           1.40           1.84           3.05            4.74
+  C                   5.9            967.7           1.29           1.47           1.96            2.65
+  D                   5.9            779.0           1.25           1.43           1.92            2.61
+  Average Percent Saved:
+    Tool Changes A->D: 57.2% less
+    XY Travel    A->D: 75.3% more   |  C->D: 17.7% less
+    Total Time   A->D: 12.7% (1.2s), 23.3% (3.0s), 36.6% (8.0s), 43.8% (15.0s) less
+    Total Time   C->D:  3.1% (1.2s),  2.8% (3.0s),  2.1% (8.0s),  1.5% (15.0s) less
+    Plates where D faster than A at 1.2s change: 25 of 25 (100%)
+    Plates where D faster than A even at 0s change: 14 of 25 (56%)
+--------------------------------------------------------------------------------------------------------------
+PART 6 PLATE RUN (10 of 10 features correct, 0 extra):
+  Strategy   Tool Changes   XY Travel (mm)   t@1.2s (min)   t@3.0s (min)   t@8.0s (min)   t@15.0s (min)
+  A                    18            444.9           1.54           2.08           3.58            5.68
+  B                    18            370.7           1.51           2.05           3.55            5.65
+  C                     5           1172.8           1.32           1.47           1.89            2.47
+  D                     5            849.8           1.26           1.41           1.82            2.41
+  Savings (D vs A):
+    Tool Changes: 72% less (18 -> 5)
+    Time Saved:   19% (1.2s), 32% (3.0s), 49% (8.0s), 58% (15.0s)

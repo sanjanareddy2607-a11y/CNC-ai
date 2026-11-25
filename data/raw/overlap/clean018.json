@@ -1,0 +1,46 @@
+{
+ "category": "clean",
+ "stock": [
+  160,
+  90,
+  25
+ ],
+ "features": [
+  {
+   "kind": "pocket",
+   "x": 106.0,
+   "y": 68.8,
+   "sx": 30,
+   "sy": 16,
+   "depth": 8,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 14.4,
+   "y": 74.6,
+   "d": 10,
+   "depth": 15,
+   "through": false,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 117.0,
+   "y": 38.5,
+   "d": 8,
+   "depth": 15,
+   "through": false,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 132.2,
+   "y": 27.5,
+   "d": 10,
+   "depth": 8,
+   "through": false,
+   "in_overlap": false
+  }
+ ]
+}

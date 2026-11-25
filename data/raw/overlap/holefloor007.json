@@ -1,0 +1,46 @@
+{
+ "category": "holefloor",
+ "stock": [
+  180,
+  100,
+  25
+ ],
+ "features": [
+  {
+   "kind": "pocket",
+   "x": 100.8,
+   "y": 37.0,
+   "sx": 36,
+   "sy": 30,
+   "depth": 6,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 101.6,
+   "y": 40.1,
+   "d": 8,
+   "depth": 25,
+   "through": true,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 145.8,
+   "y": 85.4,
+   "d": 10,
+   "depth": 12,
+   "through": false,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 69.1,
+   "y": 26.0,
+   "d": 8,
+   "depth": 8,
+   "through": false,
+   "in_overlap": false
+  }
+ ]
+}

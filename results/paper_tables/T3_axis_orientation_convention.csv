@@ -1,0 +1,3 @@
+dataset,source_type,files_sampled,total_cylinders,without_floor,cylinders_with_floor,axis_same_as_floor,pct_same,axis_opposite_floor,pct_opposite
+MFCAD++ (Training Dataset),Original dataset STEP files,300,907,182,725,725,100.0,0,0.0
+CadQuery / OpenCASCADE (Synthetic),Synthetic benchmark/overlap STEP files,100,378,131,247,0,0.0,247,100.0

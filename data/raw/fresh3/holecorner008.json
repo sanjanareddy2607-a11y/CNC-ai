@@ -1,0 +1,55 @@
+{
+ "category": "holecorner",
+ "stock": [
+  140,
+  90,
+  25
+ ],
+ "features": [
+  {
+   "kind": "pocket",
+   "x": 43.4,
+   "y": 64.0,
+   "sx": 30,
+   "sy": 20,
+   "depth": 4,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 60.2,
+   "y": 52.2,
+   "d": 8,
+   "depth": 10,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "pocket",
+   "x": 107.6,
+   "y": 32.9,
+   "sx": 40,
+   "sy": 20,
+   "depth": 4,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 57.4,
+   "y": 25.2,
+   "d": 8,
+   "depth": 15,
+   "through": false,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 95.2,
+   "y": 76.2,
+   "d": 8,
+   "depth": 12,
+   "through": false,
+   "in_overlap": false
+  }
+ ]
+}

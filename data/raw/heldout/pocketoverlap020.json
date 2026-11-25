@@ -1,0 +1,37 @@
+{
+ "category": "pocketoverlap",
+ "stock": [
+  140,
+  90,
+  20
+ ],
+ "features": [
+  {
+   "kind": "pocket",
+   "x": 80.9,
+   "y": 33.9,
+   "sx": 24,
+   "sy": 30,
+   "depth": 6,
+   "in_overlap": true
+  },
+  {
+   "kind": "pocket",
+   "x": 98.6,
+   "y": 41.5,
+   "sx": 36,
+   "sy": 20,
+   "depth": 8,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 81.8,
+   "y": 71.6,
+   "d": 12,
+   "depth": 10,
+   "through": false,
+   "in_overlap": false
+  }
+ ]
+}

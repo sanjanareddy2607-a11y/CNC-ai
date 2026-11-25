@@ -1,0 +1,6 @@
+strategy,groups,faces,pct_all_faces,wrong_inside,pct_wrong_inside,error_catch_rate
+A. Geometry check (signature mismatch),533,1813,3.0,226,12.5,30.8
+B. Least confident groups (same 3.0% faces),764,1813,3.0,486,26.8,66.2
+C. Flagged by both A and B (intersection),218,473,0.8,205,43.3,27.9
+D. Flagged by A or B (union),1079,3153,5.2,507,16.1,69.1
+Random flagging baseline (same 3.0% faces),N/A,1813,3.0,22,1.22,3.0

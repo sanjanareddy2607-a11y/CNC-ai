@@ -1,0 +1,19 @@
+TABLE T2: PHASE 4 VALIDATION AND REVIEW-FLAG ERROR DETECTION
+Sources: results/flag_eval_val_off1.txt
+         results/validation_val_off1_frac0.005_prob0.1_conf0.9.txt
+         results/validation_val_off1_frac0.005_prob0.1_conf0.9_allow.txt
+Sample Conditions: 2,000-file validation sample (60,403 faces total, 734 wrong faces = 1.22% overall error rate)
+                   619 wrong faces sit inside predicted-feature groups (84.3% of all errors; remainder are Stock)
+=========================================================================================================
+Review Flag Strategy                          Groups   Faces    % All    Wrong Inside   Catch Rate  
+---------------------------------------------------------------------------------------------------------
+A. Geometry check (signature mismatch)        533      1813     3.0     % 226    (12.5%)   30.8%
+B. Least confident groups (same 3.0% faces)   764      1813     3.0     % 486    (26.8%)   66.2%
+C. Flagged by both A and B (intersection)     218      473      0.8     % 205    (43.3%)   27.9%
+D. Flagged by A or B (union)                  1079     3153     5.2     % 507    (16.1%)   69.1%
+Random flagging baseline (same 3.0% faces)    N/A      1813     3.0     % 22     (1.2%)   3.0%
+=========================================================================================================
+AUTOMATIC RELABELLING EXPERIMENT FINDING:
+  - Without transition restrictions: 72 groups relabelled, fixed 53, broken 65, net -12 faces (accuracy 98.78% -> 98.76%, F1 0.9799 -> 0.9795)
+  - With allowed transitions (threshold 0.005): 24 groups relabelled, fixed 20, broken 20, net 0 faces (accuracy 98.78% -> 98.78%, F1 0.9799 -> 0.9799)
+  - Decision: Automatic relabelling yielded net zero or negative benefit and is dropped in favor of warning the human engineer via review flags.

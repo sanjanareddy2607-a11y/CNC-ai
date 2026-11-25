@@ -1,0 +1,14 @@
+tool_id,type,diameter_mm,flutes,cut_length_mm
+T1,center_drill,3,2,6
+T2,drill,3,2,33
+T3,drill,4,2,43
+T4,drill,5,2,52
+T5,drill,6,2,57
+T6,drill,8,2,75
+T7,drill,10,2,87
+T8,drill,12,2,101
+T9,end_mill,4,3,11
+T10,end_mill,6,3,13
+T11,end_mill,8,3,19
+T12,end_mill,10,3,22
+T13,end_mill,12,3,26

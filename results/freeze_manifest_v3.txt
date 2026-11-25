@@ -1,0 +1,46 @@
+﻿
+Hash                                                             Path                                                                                                             
+----                                                             ----                                                                                                             
+1B20A7FDD3BA316582D1EFD41CB5B0DD6997D7D05CA41D423C5DC5CBD2159400 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\analyze_heldout.py                  
+4F7F8AF8F95BCCCC79FB077BF8A482914054D878DDD2832C0DFD2ABEE87627C2 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\analyze_twoholes.py                 
+C22DB70C508295BAE53F640946ADBE3C4FA229101035671661D62DA8A80B512E C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\benchmark_strategies.py             
+F4E16A1A709E60390619071BC7A4338C43204188445827043D2679E365810497 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\check_axis_convention.py            
+18E91E855B183E4BB5EA608E47CFD41ADCD0CA950C8F74B2F1031F7FC93154AF C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\check_axis_signs.py                 
+1B52195C1E37D9153B91984F9BBC6EDC7393EBB2805E47819F02420CC93AA38E C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\check_gcode.py                      
+6A3D86DA89C597186403604E31080C8C2BEDAD8D3C9C135CAB32A4D348A6A5E4 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\check_labels.py                     
+1DBE0AFC6D75FEE49ED194DA06887C55EFBBF2F5EC35FB79E5685782045B43A1 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\check_rule_mfcad.py                 
+6C406060814D97CE351FD29D5F38634472BF1F234F05982A59BB10716AEC2C3B C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\compare_axis_modes.py               
+EEF0390ED067CDE8D803A8D077E8517920F1351329D7AC2CEFA96B35DD9DE64A C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\diag_groups.py                      
+001BCCCD3608636CE8144C9300D7AEC49F95D7343A942BB33F372336EDFB1E5D C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\eval_overlap.py                     
+3402FF43F4B3D03119931B91C4D4CBBF7D7074687BEC882C3F286CAC798E0098 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\eval_overlap_v1.py                  
+F2964A996EEECD089FEB03A7E12B1B2AAFBC92E01D159329B42D36410174DA6F C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\inspect_faces.py                    
+2B05E490E0F3099FA755F5C3F715B87A63DEEC60FAFB508303E40C37EEB6A453 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\m1_cad_reader.py                    
+202C386C4EEFA6B076FD45A0019EE4B2CF3C6E95B339012EB87022E0ED34D672 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\m2b_convert_mfcad.py                
+1F7770622F64700569A7DCC8CB96C6F37BF2FA65417D22F717E83778DA17E5AE C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\m2c_canonical.py                    
+C2D3FA57BC9F66AE7C765E2577577F6AD78A1F230B78AE148196F5F3A59D81A0 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\m2_graph_builder.py                 
+6B4554D3794B74716D2857C298FD485AC996E8CA3FC1DA0F2CAC80D83BA6163F C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\m3_gnn_model.py                     
+9248EF66A616400F9F1499A3A4F0959C46849EE5935F3C62CD35BDBF4BFCD076 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\m3_predict.py                       
+60894055593ADB79B77C057B83F864DE49921A98340BC0DF2CC29FEA5727441F C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\m3_train.py                         
+A952F695DAAE935E43F8AF73E74BBBA2C0E4FEA70F71CCF26C7569005483B669 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\m4b_mine_signatures.py              
+7344B0D836547A09CD8C8A8FD37EAE78F25555480990A6E16C9D121A54A8D435 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\m4c_validate.py                     
+235F4DF25027167936FDC4BF803EB202CF506E11A6ED73C098B41C744CFECBBD C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\m4d_flag_eval.py                    
+49FE5BFE2BDF728AED0287725EA161376D04D93EFF9F29C0DA17646B35054D94 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\m4_feature_grouper.py               
+90186DB040993B5DF24FCAC6F4B83A2FD6F58A39C5EAAF727BBCA7D02852CE4E C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\m4_feature_grouper_backup.py        
+7DD15700745F0E512B01AF6279E074F32EC678A4D65D72B93DBCB4BEE8C7A460 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\m4_feature_grouper_v2_before_rule.py
+49FE5BFE2BDF728AED0287725EA161376D04D93EFF9F29C0DA17646B35054D94 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\m4_feature_grouper_v3_frozen.py     
+E5030F25678AD975893C20E203431575D61AFD8C2666CB84E826CBE585FE2E97 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\m5_process_planner.py               
+50228D195D0EB0C277D1CDE547D81576076625E08E670A4018954BE4ED98D9FE C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\m6_gcode_writer.py                  
+A88DBA30544029E43811816B46018911EB67F02190B2F88D4BB09C9754FB87FA C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\make_camotics_tools.py              
+A2C0A0E4E78DD56D18A7F5A63F660D58BD5DE2EFB302199856876D02BD04C637 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\make_demo_part.py                   
+9DB3C6B977BF7F095AA71836B126D5FF5DD10CC8DC66EA9AD899771E514A4BC5 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\make_heldout_parts.py               
+D6D03A8891F79E906FBCEBC86A65B06C1D19771E2F024BF851EAFA51E28EE6E7 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\make_overlap_parts.py               
+9439B9E349D5BD95BCCFA8FB059A59581E977C75AE7E4A82FEE8DB8DC697B771 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\make_random_parts.py                
+0BD45E7E9C7A0E1B49C73D80717E981E14B22C52F78E7B5DE55E61C868854B3B C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\make_test_parts.py                  
+BDC36D7D6B72CEEC4D05FAD2544E455BC290386796DED2E1550A46A252BD3C68 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\run_pipeline.py                     
+B8C4D0D9A3006DE7117043B557AEFD0109B7877FDB1F603973B1C30F87280512 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\src\test_axis_flip.py                   
+C843FD2F831A0B413B6779D3469BDA5896678C81DAB7E9CEA74D205D9DA5C772 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\tables\cutting_params.csv               
+026E06279939548D0613B66A910917AE7226FEC90B7D5580579C3CE4342C7663 C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\tables\tool_library.csv                 
+AD091441E5CD1555E1A2E421F2776ADC91E0FA4EAB5368CF0FEAF86949A80DDC C:\Users\sanja\OneDrive\sthithapragn\RESEARCH work\CAD using AIML\cnc-ai\results\best_gnn.pt                     
+
+
+

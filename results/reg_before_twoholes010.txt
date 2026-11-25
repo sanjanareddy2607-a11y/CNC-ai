@@ -1,0 +1,31 @@
+﻿
+PART: twoholes010   faces: 13   features found: 4
+stock: X180.0 x Y100.0 x Z20.0 mm
+
+FEATURES
+   0 Blind hole                 approach +Z    D6.00 6.0x6.0 depth 12.0    conf 1.00  -> machined
+   1 Blind hole                 approach +Z    D6.00 6.0x6.0 depth 8.0     conf 1.00  -> machined
+   2 Blind hole                 approach +Z    D6.00 5.5x6.0 depth 12.0    conf 0.87  -> machined
+   3 Blind hole                 approach +Z    D8.00 7.7x8.0 depth 12.0    conf 0.87  -> machined
+
+REVIEW BEFORE CUTTING
+  - feature 2 (Blind hole): low AI confidence 0.87
+  - feature 3 (Blind hole): low AI confidence 0.87
+
+STRATEGY COMPARISON (same operations; time in minutes, rough estimate)
+  strategy                                       changes  travel mm  t@1.2s    t@3s    t@8s   t@15s
+  A naive: feature by feature, found order             8      159.9    0.38    0.62    1.28    2.22
+  B feature order optimized, no tool grouping          8      154.1    0.38    0.62    1.28    2.22
+  C tool-grouped, found order                          3      331.5    0.28    0.37    0.62    0.97
+  D tool-grouped + shortest route (ours)               3      319.8    0.27    0.36    0.61    0.96
+
+  ours (D) vs naive (A): tool changes 62% less, XY travel 100% MORE
+    time at 1.2 s per tool change: 28% less
+    time at 3 s per tool change: 41% less
+    time at 8 s per tool change: 52% less
+    time at 15 s per tool change: 57% less
+  (t@Xs = estimated total minutes if one tool change takes X seconds)
+
+wrote data\gcode_out\twoholes010.nc  (71 lines)
+wrote data\gcode_out\twoholes010_naive.nc
+wrote data\gcode_out\twoholes010_camotics_setup.txt

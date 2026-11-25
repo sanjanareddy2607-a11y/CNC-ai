@@ -1,0 +1,55 @@
+{
+ "category": "twoholes_same",
+ "stock": [
+  180,
+  90,
+  20
+ ],
+ "features": [
+  {
+   "kind": "hole",
+   "x": 24.8,
+   "y": 33.7,
+   "d": 12,
+   "depth": 15,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 32.4,
+   "y": 36.1,
+   "d": 12,
+   "depth": 15,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 72.6,
+   "y": 37.0,
+   "d": 10,
+   "depth": 15,
+   "through": false,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 92.8,
+   "y": 69.8,
+   "d": 8,
+   "depth": 15,
+   "through": false,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 46.6,
+   "y": 55.4,
+   "d": 6,
+   "depth": 8,
+   "through": false,
+   "in_overlap": false
+  }
+ ]
+}

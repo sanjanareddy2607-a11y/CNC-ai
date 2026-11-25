@@ -1,0 +1,321 @@
+mode,part,category,gt,tp,fp,tp_strict,gt_ov,tp_ov,gt_other,tp_other,missed,extra
+raw,clean001,clean,5,5,1,5,0,0,5,5,,"Through hole@(71,74)"
+raw,clean002,clean,9,9,4,9,0,0,9,9,,"Through hole@(94,15) ; Through hole@(94,41) ; Through hole@(18,95) ; Through hole@(124,78)"
+raw,clean003,clean,7,7,4,7,0,0,7,7,,"Through hole@(68,76) ; Through hole@(41,88) ; Through hole@(81,98) ; Through hole@(136,63)"
+raw,clean004,clean,5,5,2,5,0,0,5,5,,"Through hole@(14,25) ; Through hole@(88,81)"
+raw,clean005,clean,5,5,3,5,0,0,5,5,,"Through hole@(63,23) ; Through hole@(23,34) ; Through hole@(16,66)"
+raw,clean006,clean,7,7,2,7,0,0,7,7,,"Through hole@(31,49) ; Through hole@(101,44)"
+raw,clean007,clean,5,5,4,5,0,0,5,5,,"Through hole@(28,45) ; Through hole@(100,20) ; Through hole@(15,70) ; Through hole@(108,76)"
+raw,clean008,clean,8,8,3,8,0,0,8,8,,"Through hole@(78,45) ; Through hole@(98,70) ; Through hole@(126,71)"
+raw,clean009,clean,4,4,2,4,0,0,4,4,,"Through hole@(145,66) ; Through hole@(130,77)"
+raw,clean010,clean,7,7,5,7,0,0,7,7,,"Through hole@(15,48) ; Through hole@(58,48) ; Through hole@(86,43) ; Through hole@(112,42) ; Through hole@(74,77)"
+raw,clean011,clean,6,6,3,6,0,0,6,6,,"Through hole@(39,22) ; Through hole@(47,96) ; Through hole@(78,95)"
+raw,clean012,clean,8,8,5,8,0,0,8,8,,"Through hole@(37,17) ; Through hole@(37,34) ; Through hole@(113,15) ; Through hole@(173,19) ; Through hole@(105,49)"
+raw,clean013,clean,8,8,4,8,0,0,8,8,,"Through hole@(139,20) ; Through hole@(19,72) ; Through hole@(95,53) ; Through hole@(85,75)"
+raw,clean014,clean,7,7,3,7,0,0,7,7,,"Through hole@(69,30) ; Through hole@(133,40) ; Through hole@(112,58)"
+raw,clean015,clean,5,5,1,5,0,0,5,5,,"Through hole@(102,14)"
+raw,clean016,clean,8,8,4,8,0,0,8,8,,"Through hole@(17,15) ; Through hole@(46,30) ; Through hole@(154,22) ; Through hole@(177,52)"
+raw,clean017,clean,6,6,3,6,0,0,6,6,,"Through hole@(38,61) ; Through hole@(62,62) ; Through hole@(97,64)"
+raw,clean018,clean,6,6,2,6,0,0,6,6,,"Through hole@(138,15) ; Through hole@(116,40)"
+raw,clean019,clean,5,5,2,5,0,0,5,5,,"Through hole@(31,64) ; Through hole@(126,63)"
+raw,clean020,clean,5,5,3,5,0,0,5,5,,"Through hole@(123,13) ; Through hole@(26,59) ; Through hole@(114,43)"
+raw,clean021,clean,8,8,5,8,0,0,8,8,,"Through hole@(68,27) ; Through hole@(22,64) ; Through hole@(44,74) ; Through hole@(69,78) ; Through hole@(93,63)"
+raw,clean022,clean,8,8,5,8,0,0,8,8,,"Through hole@(128,52) ; Through hole@(15,85) ; Through hole@(36,84) ; Through hole@(146,63) ; Through hole@(152,87)"
+raw,clean023,clean,8,8,5,8,0,0,8,8,,"Through hole@(92,39) ; Through hole@(122,43) ; Through hole@(30,60) ; Through hole@(98,84) ; Through hole@(180,63)"
+raw,clean024,clean,6,6,2,6,0,0,6,6,,"Through hole@(49,36) ; Through hole@(94,80)"
+raw,clean025,clean,7,7,3,7,0,0,7,7,,"Through hole@(31,28) ; Through hole@(135,16) ; Through hole@(53,71)"
+raw,clean026,clean,5,5,3,5,0,0,5,5,,"Through hole@(79,48) ; Through hole@(60,58) ; Through hole@(172,57)"
+raw,clean027,clean,4,4,3,4,0,0,4,4,,"Through hole@(48,46) ; Through hole@(99,24) ; Through hole@(79,41)"
+raw,clean028,clean,5,5,4,5,0,0,5,5,,"Through hole@(20,19) ; Through hole@(102,62) ; Through hole@(90,81) ; Through hole@(112,90)"
+raw,clean029,clean,4,4,1,4,0,0,4,4,,"Through hole@(89,27)"
+raw,clean030,clean,4,4,1,4,0,0,4,4,,"Through hole@(65,68)"
+raw,clean031,clean,5,5,3,5,0,0,5,5,,"Through hole@(66,65) ; Through hole@(31,68) ; Through hole@(134,77)"
+raw,clean032,clean,7,7,4,7,0,0,7,7,,"Through hole@(184,23) ; Through hole@(19,75) ; Through hole@(98,84) ; Through hole@(154,83)"
+raw,clean033,clean,6,6,4,6,0,0,6,6,,"Through hole@(36,46) ; Through hole@(20,68) ; Through hole@(54,62) ; Through hole@(144,49)"
+raw,clean034,clean,6,6,4,6,0,0,6,6,,"Through hole@(57,27) ; Through hole@(21,32) ; Through hole@(124,17) ; Through hole@(139,43)"
+raw,clean035,clean,6,6,4,6,0,0,6,6,,"Through hole@(120,18) ; Through hole@(95,24) ; Through hole@(91,42) ; Through hole@(32,71)"
+raw,clean036,clean,7,7,4,7,0,0,7,7,,"Through hole@(70,21) ; Through hole@(16,28) ; Through hole@(39,55) ; Through hole@(85,63)"
+raw,clean037,clean,6,6,2,6,0,0,6,6,,"Through hole@(93,60) ; Through hole@(115,74)"
+raw,clean038,clean,5,5,2,5,0,0,5,5,,"Through hole@(46,55) ; Through hole@(165,49)"
+raw,clean039,clean,8,8,4,8,0,0,8,8,,"Through hole@(90,19) ; Through hole@(122,13) ; Through hole@(160,30) ; Through hole@(43,58)"
+raw,clean040,clean,8,8,4,8,0,0,8,8,,"Through hole@(168,15) ; Through hole@(16,57) ; Through hole@(110,77) ; Through hole@(170,70)"
+raw,holecorner001,holecorner,6,6,3,6,2,2,4,4,,"Through hole@(62,55) ; Through hole@(154,22) ; Through hole@(60,83)"
+raw,holecorner002,holecorner,5,5,3,5,2,2,3,3,,"Through hole@(102,17) ; Through hole@(140,78) ; Through hole@(173,78)"
+raw,holecorner003,holecorner,6,6,4,6,2,2,4,4,,"Through hole@(13,31) ; Through hole@(73,77) ; Through hole@(119,72) ; Through hole@(162,76)"
+raw,holecorner004,holecorner,4,4,2,4,2,2,2,2,,"Through hole@(17,17) ; Through hole@(160,52)"
+raw,holecorner005,holecorner,3,3,1,3,2,2,1,1,,"Through hole@(21,102)"
+raw,holecorner006,holecorner,4,4,2,4,2,2,2,2,,"Through hole@(23,39) ; Through hole@(111,49)"
+raw,holecorner007,holecorner,5,5,2,5,2,2,3,3,,"Through hole@(25,55) ; Through hole@(105,80)"
+raw,holecorner008,holecorner,5,5,1,5,2,2,3,3,,"Through hole@(70,100)"
+raw,holecorner009,holecorner,4,4,1,4,2,2,2,2,,"Through hole@(58,81)"
+raw,holecorner010,holecorner,3,3,2,3,2,2,1,1,,"Through hole@(32,45) ; Through hole@(126,40)"
+raw,holecorner011,holecorner,4,4,1,4,2,2,2,2,,"Through hole@(119,59)"
+raw,holecorner012,holecorner,6,6,1,6,2,2,4,4,,"Through hole@(75,34)"
+raw,holecorner013,holecorner,4,4,2,4,2,2,2,2,,"Through hole@(35,17) ; Through hole@(74,54)"
+raw,holecorner014,holecorner,5,5,2,5,2,2,3,3,,"Through hole@(122,64) ; Through hole@(110,92)"
+raw,holecorner015,holecorner,6,6,3,6,2,2,4,4,,"Through hole@(104,47) ; Through hole@(125,42) ; Through hole@(106,86)"
+raw,holecorner016,holecorner,5,5,3,5,2,2,3,3,,"Through hole@(124,16) ; Through hole@(166,26) ; Through hole@(45,70)"
+raw,holecorner017,holecorner,5,5,2,5,2,2,3,3,,"Through hole@(38,50) ; Through hole@(113,62)"
+raw,holecorner018,holecorner,5,5,4,5,2,2,3,3,,"Through hole@(20,39) ; Through hole@(108,69) ; Through hole@(146,63) ; Through hole@(169,82)"
+raw,holecorner019,holecorner,4,4,3,4,2,2,2,2,,"Through hole@(21,30) ; Through hole@(97,16) ; Through hole@(75,68)"
+raw,holecorner020,holecorner,3,3,0,3,2,2,1,1,,
+raw,holefloor001,holefloor,4,4,1,4,2,2,2,2,,"Through hole@(34,41)"
+raw,holefloor002,holefloor,4,4,1,4,2,2,2,2,,"Through hole@(86,48)"
+raw,holefloor003,holefloor,3,3,1,3,2,2,1,1,,"Through hole@(93,78)"
+raw,holefloor004,holefloor,6,6,3,6,2,2,4,4,,"Through hole@(15,39) ; Through hole@(77,19) ; Through hole@(124,53)"
+raw,holefloor005,holefloor,4,4,1,4,2,2,2,2,,"Through hole@(142,50)"
+raw,holefloor006,holefloor,5,5,2,5,2,2,3,3,,"Through hole@(165,21) ; Through hole@(153,103)"
+raw,holefloor007,holefloor,6,6,1,6,2,2,4,4,,"Through hole@(145,49)"
+raw,holefloor008,holefloor,4,4,0,4,2,2,2,2,,
+raw,holefloor009,holefloor,4,4,0,4,2,2,2,2,,
+raw,holefloor010,holefloor,5,5,1,5,2,2,3,3,,"Through hole@(69,90)"
+raw,holewall001,holewall,4,4,2,4,2,2,2,2,,"Through hole@(85,55) ; Through hole@(115,88)"
+raw,holewall002,holewall,3,3,1,3,2,2,1,1,,"Through hole@(92,38)"
+raw,holewall003,holewall,3,3,1,3,2,2,1,1,,"Through hole@(102,52)"
+raw,holewall004,holewall,5,5,2,5,2,2,3,3,,"Through hole@(143,87) ; Through hole@(107,102)"
+raw,holewall005,holewall,5,5,1,5,2,2,3,3,,"Through hole@(112,90)"
+raw,holewall006,holewall,6,6,2,6,2,2,4,4,,"Through hole@(100,28) ; Through hole@(136,82)"
+raw,holewall007,holewall,5,5,1,5,2,2,3,3,,"Through hole@(123,32)"
+raw,holewall008,holewall,6,6,1,6,2,2,4,4,,"Through hole@(94,70)"
+raw,holewall009,holewall,4,4,2,4,2,2,2,2,,"Through hole@(13,17) ; Through hole@(48,98)"
+raw,holewall010,holewall,4,4,1,4,2,2,2,2,,"Through hole@(160,76)"
+raw,pocketoverlap001,pocketoverlap,4,4,2,4,2,2,2,2,,"Through hole@(35,77) ; Through hole@(116,75)"
+raw,pocketoverlap002,pocketoverlap,5,5,2,5,2,2,3,3,,"Through hole@(65,82) ; Through hole@(160,67)"
+raw,pocketoverlap003,pocketoverlap,6,6,1,6,2,2,4,4,,"Through hole@(63,14)"
+raw,pocketoverlap004,pocketoverlap,3,3,0,3,2,2,1,1,,
+raw,pocketoverlap005,pocketoverlap,5,5,3,5,2,2,3,3,,"Through hole@(105,14) ; Through hole@(121,50) ; Through hole@(124,68)"
+raw,pocketoverlap006,pocketoverlap,4,4,1,4,2,2,2,2,,"Through hole@(131,86)"
+raw,pocketoverlap007,pocketoverlap,5,5,2,5,2,2,3,3,,"Through hole@(82,12) ; Through hole@(126,105)"
+raw,pocketoverlap008,pocketoverlap,5,5,3,5,2,2,3,3,,"Through hole@(127,18) ; Through hole@(162,16) ; Through hole@(160,59)"
+raw,pocketoverlap009,pocketoverlap,4,4,0,4,2,2,2,2,,
+raw,pocketoverlap010,pocketoverlap,5,5,2,5,2,2,3,3,,"Through hole@(54,14) ; Through hole@(18,38)"
+raw,pocketoverlap011,pocketoverlap,4,4,1,4,2,2,2,2,,"Through hole@(61,55)"
+raw,pocketoverlap012,pocketoverlap,6,6,1,6,2,2,4,4,,"Through hole@(132,49)"
+raw,pocketoverlap013,pocketoverlap,3,3,0,3,2,2,1,1,,
+raw,pocketoverlap014,pocketoverlap,3,3,0,3,2,2,1,1,,
+raw,pocketoverlap015,pocketoverlap,4,4,2,4,2,2,2,2,,"Through hole@(30,43) ; Through hole@(25,77)"
+raw,pocketoverlap016,pocketoverlap,4,4,0,4,2,2,2,2,,
+raw,pocketoverlap017,pocketoverlap,4,4,2,4,2,2,2,2,,"Through hole@(14,52) ; Through hole@(22,84)"
+raw,pocketoverlap018,pocketoverlap,5,5,1,5,2,2,3,3,,"Through hole@(138,13)"
+raw,pocketoverlap019,pocketoverlap,5,5,2,5,2,2,3,3,,"Through hole@(185,14) ; Through hole@(23,79)"
+raw,pocketoverlap020,pocketoverlap,3,3,1,3,2,2,1,1,,"Through hole@(82,72)"
+raw,stepped001,stepped,3,3,0,3,2,2,1,1,,
+raw,stepped002,stepped,4,4,0,4,2,2,2,2,,
+raw,stepped003,stepped,5,5,1,5,2,2,3,3,,"Through hole@(130,14)"
+raw,stepped004,stepped,6,6,3,6,2,2,4,4,,"Through hole@(17,17) ; Through hole@(50,17) ; Through hole@(17,67)"
+raw,stepped005,stepped,4,4,1,4,2,2,2,2,,"Through hole@(26,85)"
+raw,stepped006,stepped,5,5,2,5,2,2,3,3,,"Through hole@(161,47) ; Through hole@(147,92)"
+raw,stepped007,stepped,4,4,0,4,2,2,2,2,,
+raw,stepped008,stepped,6,6,2,6,2,2,4,4,,"Through hole@(15,33) ; Through hole@(136,79)"
+raw,stepped009,stepped,4,4,1,4,2,2,2,2,,"Through hole@(100,20)"
+raw,stepped010,stepped,4,4,1,4,2,2,2,2,,"Through hole@(101,68)"
+raw,threeholes001,threeholes,5,2,2,2,3,0,2,2,"hole@(130,64)* ; hole@(127,69)* ; hole@(124,72)*","O-ring@(128,67) ; Through hole@(70,80)"
+raw,threeholes002,threeholes,5,5,1,5,3,3,2,2,,"Through hole@(46,25)"
+raw,threeholes003,threeholes,7,4,4,4,3,0,4,4,"hole@(63,56)* ; hole@(66,60)* ; hole@(70,64)*","O-ring@(67,60) ; Through hole@(19,64) ; Through hole@(41,68) ; Through hole@(132,45)"
+raw,threeholes004,threeholes,4,4,1,4,3,3,1,1,,"Through hole@(98,38)"
+raw,threeholes005,threeholes,4,4,0,4,3,3,1,1,,
+raw,threeholes006,threeholes,7,4,4,4,3,0,4,4,"hole@(57,67)* ; hole@(58,72)* ; hole@(59,76)*","O-ring@(59,72) ; Through hole@(35,21) ; Through hole@(34,48) ; Through hole@(108,67)"
+raw,threeholes007,threeholes,4,4,1,4,3,3,1,1,,"Through hole@(64,74)"
+raw,threeholes008,threeholes,4,4,2,4,3,3,1,1,,"Through hole@(33,32) ; Through hole@(140,74)"
+raw,threeholes009,threeholes,5,5,0,5,3,3,2,2,,
+raw,threeholes010,threeholes,6,6,2,6,3,3,3,3,,"Through hole@(125,57) ; Through hole@(122,85)"
+raw,threeholes011,threeholes,6,6,0,6,3,3,3,3,,
+raw,threeholes012,threeholes,6,6,1,6,3,3,3,3,,"Through hole@(26,13)"
+raw,threeholes013,threeholes,5,5,2,5,3,3,2,2,,"Through hole@(23,36) ; Through hole@(109,35)"
+raw,threeholes014,threeholes,7,7,1,7,3,3,4,4,,"Through hole@(152,54)"
+raw,threeholes015,threeholes,5,2,2,2,3,0,2,2,"hole@(42,73)* ; hole@(40,79)* ; hole@(39,84)*","O-ring@(40,78) ; Through hole@(110,28)"
+raw,threeholes016,threeholes,6,3,1,3,3,0,3,3,"hole@(37,48)* ; hole@(33,50)* ; hole@(29,51)*","O-ring@(34,49)"
+raw,threeholes017,threeholes,4,2,5,1,3,1,1,1,"hole@(101,75)* ; hole@(87,82)*","O-ring@(95,82) ; O-ring@(87,82) ; O-ring@(101,75) ; O-ring@(92,76) ; Through hole@(120,46)"
+raw,threeholes018,threeholes,4,4,0,4,3,3,1,1,,
+raw,threeholes019,threeholes,6,6,1,6,3,3,3,3,,"Through hole@(113,16)"
+raw,threeholes020,threeholes,6,4,4,3,3,1,3,3,"hole@(46,19)* ; hole@(34,24)*","O-ring@(41,24) ; O-ring@(34,24) ; O-ring@(46,19) ; O-ring@(39,19)"
+raw,twoholes001,twoholes,4,4,1,4,2,2,2,2,,"Through hole@(133,70)"
+raw,twoholes002,twoholes,5,5,3,5,2,2,3,3,,"Through hole@(115,28) ; Through hole@(62,41) ; Through hole@(161,60)"
+raw,twoholes003,twoholes,4,4,0,4,2,2,2,2,,
+raw,twoholes004,twoholes,4,4,2,4,2,2,2,2,,"Through hole@(96,32) ; Through hole@(60,64)"
+raw,twoholes005,twoholes,5,5,0,5,2,2,3,3,,
+raw,twoholes006,twoholes,3,3,1,3,2,2,1,1,,"Through hole@(32,68)"
+raw,twoholes007,twoholes,3,3,0,3,2,2,1,1,,
+raw,twoholes008,twoholes,5,5,2,5,2,2,3,3,,"Through hole@(117,30) ; Through hole@(180,37)"
+raw,twoholes009,twoholes,6,6,2,6,2,2,4,4,,"Through hole@(73,42) ; Through hole@(14,58)"
+raw,twoholes010,twoholes,4,4,1,4,2,2,2,2,,"Through hole@(125,106)"
+raw,twoholes011,twoholes,6,6,3,6,2,2,4,4,,"Through hole@(138,20) ; Through hole@(14,69) ; Through hole@(141,60)"
+raw,twoholes012,twoholes,4,4,1,4,2,2,2,2,,"Through hole@(101,44)"
+raw,twoholes013,twoholes,3,3,1,3,2,2,1,1,,"Through hole@(20,83)"
+raw,twoholes014,twoholes,5,5,0,5,2,2,3,3,,
+raw,twoholes015,twoholes,3,3,1,3,2,2,1,1,,"Through hole@(112,32)"
+raw,twoholes_same001,twoholes_same,4,4,2,4,2,2,2,2,,"Through hole@(65,14) ; Through hole@(30,44)"
+raw,twoholes_same002,twoholes_same,5,5,1,5,2,2,3,3,,"Through hole@(64,19)"
+raw,twoholes_same003,twoholes_same,5,5,3,5,2,2,3,3,,"Through hole@(104,26) ; Through hole@(134,23) ; Through hole@(48,81)"
+raw,twoholes_same004,twoholes_same,6,6,1,6,2,2,4,4,,"Through hole@(27,15)"
+raw,twoholes_same005,twoholes_same,3,3,0,3,2,2,1,1,,
+raw,twoholes_same006,twoholes_same,6,6,3,6,2,2,4,4,,"Through hole@(24,27) ; Through hole@(79,32) ; Through hole@(125,52)"
+raw,twoholes_same007,twoholes_same,3,3,1,3,2,2,1,1,,"Through hole@(56,33)"
+raw,twoholes_same008,twoholes_same,6,6,2,6,2,2,4,4,,"Through hole@(55,33) ; Through hole@(105,33)"
+raw,twoholes_same009,twoholes_same,6,6,2,6,2,2,4,4,,"Through hole@(24,83) ; Through hole@(47,80)"
+raw,twoholes_same010,twoholes_same,4,4,1,4,2,2,2,2,,"Through hole@(53,35)"
+raw,twoholes_same011,twoholes_same,6,6,0,6,2,2,4,4,,
+raw,twoholes_same012,twoholes_same,6,6,2,6,2,2,4,4,,"Through hole@(24,35) ; Through hole@(133,40)"
+raw,twoholes_same013,twoholes_same,3,3,1,3,2,2,1,1,,"Through hole@(108,86)"
+raw,twoholes_same014,twoholes_same,4,4,2,4,2,2,2,2,,"Through hole@(15,46) ; Through hole@(100,47)"
+raw,twoholes_same015,twoholes_same,3,3,1,3,2,2,1,1,,"Through hole@(47,75)"
+fixed,clean001,clean,5,5,0,5,0,0,5,5,,
+fixed,clean002,clean,9,9,0,9,0,0,9,9,,
+fixed,clean003,clean,7,7,0,7,0,0,7,7,,
+fixed,clean004,clean,5,5,0,5,0,0,5,5,,
+fixed,clean005,clean,5,5,0,5,0,0,5,5,,
+fixed,clean006,clean,7,7,0,7,0,0,7,7,,
+fixed,clean007,clean,5,5,0,5,0,0,5,5,,
+fixed,clean008,clean,8,8,0,8,0,0,8,8,,
+fixed,clean009,clean,4,4,0,4,0,0,4,4,,
+fixed,clean010,clean,7,7,0,7,0,0,7,7,,
+fixed,clean011,clean,6,6,0,6,0,0,6,6,,
+fixed,clean012,clean,8,8,0,8,0,0,8,8,,
+fixed,clean013,clean,8,8,0,8,0,0,8,8,,
+fixed,clean014,clean,7,7,0,7,0,0,7,7,,
+fixed,clean015,clean,5,5,0,5,0,0,5,5,,
+fixed,clean016,clean,8,8,0,8,0,0,8,8,,
+fixed,clean017,clean,6,6,0,6,0,0,6,6,,
+fixed,clean018,clean,6,6,0,6,0,0,6,6,,
+fixed,clean019,clean,5,5,0,5,0,0,5,5,,
+fixed,clean020,clean,5,5,0,5,0,0,5,5,,
+fixed,clean021,clean,8,8,0,8,0,0,8,8,,
+fixed,clean022,clean,8,8,0,8,0,0,8,8,,
+fixed,clean023,clean,8,8,0,8,0,0,8,8,,
+fixed,clean024,clean,6,6,0,6,0,0,6,6,,
+fixed,clean025,clean,7,7,0,7,0,0,7,7,,
+fixed,clean026,clean,5,5,0,5,0,0,5,5,,
+fixed,clean027,clean,4,4,0,4,0,0,4,4,,
+fixed,clean028,clean,5,5,0,5,0,0,5,5,,
+fixed,clean029,clean,4,4,0,4,0,0,4,4,,
+fixed,clean030,clean,4,4,0,4,0,0,4,4,,
+fixed,clean031,clean,5,5,0,5,0,0,5,5,,
+fixed,clean032,clean,7,7,0,7,0,0,7,7,,
+fixed,clean033,clean,6,6,0,6,0,0,6,6,,
+fixed,clean034,clean,6,6,0,6,0,0,6,6,,
+fixed,clean035,clean,6,6,0,6,0,0,6,6,,
+fixed,clean036,clean,7,7,0,7,0,0,7,7,,
+fixed,clean037,clean,6,6,0,6,0,0,6,6,,
+fixed,clean038,clean,5,5,0,5,0,0,5,5,,
+fixed,clean039,clean,8,8,0,8,0,0,8,8,,
+fixed,clean040,clean,8,8,0,8,0,0,8,8,,
+fixed,holecorner001,holecorner,6,6,0,6,2,2,4,4,,
+fixed,holecorner002,holecorner,5,5,0,5,2,2,3,3,,
+fixed,holecorner003,holecorner,6,6,0,6,2,2,4,4,,
+fixed,holecorner004,holecorner,4,4,0,4,2,2,2,2,,
+fixed,holecorner005,holecorner,3,3,0,3,2,2,1,1,,
+fixed,holecorner006,holecorner,4,4,0,4,2,2,2,2,,
+fixed,holecorner007,holecorner,5,5,0,5,2,2,3,3,,
+fixed,holecorner008,holecorner,5,5,0,5,2,2,3,3,,
+fixed,holecorner009,holecorner,4,4,0,4,2,2,2,2,,
+fixed,holecorner010,holecorner,3,3,0,3,2,2,1,1,,
+fixed,holecorner011,holecorner,4,4,0,4,2,2,2,2,,
+fixed,holecorner012,holecorner,6,6,0,6,2,2,4,4,,
+fixed,holecorner013,holecorner,4,4,0,4,2,2,2,2,,
+fixed,holecorner014,holecorner,5,5,0,5,2,2,3,3,,
+fixed,holecorner015,holecorner,6,6,0,6,2,2,4,4,,
+fixed,holecorner016,holecorner,5,5,0,5,2,2,3,3,,
+fixed,holecorner017,holecorner,5,5,0,5,2,2,3,3,,
+fixed,holecorner018,holecorner,5,5,0,5,2,2,3,3,,
+fixed,holecorner019,holecorner,4,4,0,4,2,2,2,2,,
+fixed,holecorner020,holecorner,3,3,0,3,2,2,1,1,,
+fixed,holefloor001,holefloor,4,4,0,4,2,2,2,2,,
+fixed,holefloor002,holefloor,4,4,0,4,2,2,2,2,,
+fixed,holefloor003,holefloor,3,3,0,3,2,2,1,1,,
+fixed,holefloor004,holefloor,6,6,0,6,2,2,4,4,,
+fixed,holefloor005,holefloor,4,4,0,4,2,2,2,2,,
+fixed,holefloor006,holefloor,5,5,0,5,2,2,3,3,,
+fixed,holefloor007,holefloor,6,6,0,6,2,2,4,4,,
+fixed,holefloor008,holefloor,4,4,0,4,2,2,2,2,,
+fixed,holefloor009,holefloor,4,4,0,4,2,2,2,2,,
+fixed,holefloor010,holefloor,5,5,0,5,2,2,3,3,,
+fixed,holewall001,holewall,4,4,0,4,2,2,2,2,,
+fixed,holewall002,holewall,3,3,0,3,2,2,1,1,,
+fixed,holewall003,holewall,3,3,0,3,2,2,1,1,,
+fixed,holewall004,holewall,5,5,0,5,2,2,3,3,,
+fixed,holewall005,holewall,5,5,0,5,2,2,3,3,,
+fixed,holewall006,holewall,6,6,0,6,2,2,4,4,,
+fixed,holewall007,holewall,5,5,0,5,2,2,3,3,,
+fixed,holewall008,holewall,6,6,0,6,2,2,4,4,,
+fixed,holewall009,holewall,4,4,0,4,2,2,2,2,,
+fixed,holewall010,holewall,4,4,0,4,2,2,2,2,,
+fixed,pocketoverlap001,pocketoverlap,4,4,0,4,2,2,2,2,,
+fixed,pocketoverlap002,pocketoverlap,5,5,0,5,2,2,3,3,,
+fixed,pocketoverlap003,pocketoverlap,6,6,0,6,2,2,4,4,,
+fixed,pocketoverlap004,pocketoverlap,3,3,0,3,2,2,1,1,,
+fixed,pocketoverlap005,pocketoverlap,5,5,0,5,2,2,3,3,,
+fixed,pocketoverlap006,pocketoverlap,4,4,0,4,2,2,2,2,,
+fixed,pocketoverlap007,pocketoverlap,5,5,0,5,2,2,3,3,,
+fixed,pocketoverlap008,pocketoverlap,5,5,0,5,2,2,3,3,,
+fixed,pocketoverlap009,pocketoverlap,4,4,0,4,2,2,2,2,,
+fixed,pocketoverlap010,pocketoverlap,5,5,0,5,2,2,3,3,,
+fixed,pocketoverlap011,pocketoverlap,4,4,0,4,2,2,2,2,,
+fixed,pocketoverlap012,pocketoverlap,6,6,0,6,2,2,4,4,,
+fixed,pocketoverlap013,pocketoverlap,3,3,0,3,2,2,1,1,,
+fixed,pocketoverlap014,pocketoverlap,3,3,0,3,2,2,1,1,,
+fixed,pocketoverlap015,pocketoverlap,4,4,0,4,2,2,2,2,,
+fixed,pocketoverlap016,pocketoverlap,4,4,0,4,2,2,2,2,,
+fixed,pocketoverlap017,pocketoverlap,4,4,0,4,2,2,2,2,,
+fixed,pocketoverlap018,pocketoverlap,5,5,0,5,2,2,3,3,,
+fixed,pocketoverlap019,pocketoverlap,5,5,0,5,2,2,3,3,,
+fixed,pocketoverlap020,pocketoverlap,3,3,0,3,2,2,1,1,,
+fixed,stepped001,stepped,3,3,0,3,2,2,1,1,,
+fixed,stepped002,stepped,4,4,0,4,2,2,2,2,,
+fixed,stepped003,stepped,5,5,0,5,2,2,3,3,,
+fixed,stepped004,stepped,6,6,0,6,2,2,4,4,,
+fixed,stepped005,stepped,4,4,0,4,2,2,2,2,,
+fixed,stepped006,stepped,5,5,0,5,2,2,3,3,,
+fixed,stepped007,stepped,4,4,0,4,2,2,2,2,,
+fixed,stepped008,stepped,6,6,0,6,2,2,4,4,,
+fixed,stepped009,stepped,4,4,0,4,2,2,2,2,,
+fixed,stepped010,stepped,4,4,0,4,2,2,2,2,,
+fixed,threeholes001,threeholes,5,2,1,2,3,0,2,2,"hole@(130,64)* ; hole@(127,69)* ; hole@(124,72)*","O-ring@(128,67)"
+fixed,threeholes002,threeholes,5,5,0,5,3,3,2,2,,
+fixed,threeholes003,threeholes,7,4,1,4,3,0,4,4,"hole@(63,56)* ; hole@(66,60)* ; hole@(70,64)*","O-ring@(67,60)"
+fixed,threeholes004,threeholes,4,4,0,4,3,3,1,1,,
+fixed,threeholes005,threeholes,4,4,0,4,3,3,1,1,,
+fixed,threeholes006,threeholes,7,4,1,4,3,0,4,4,"hole@(57,67)* ; hole@(58,72)* ; hole@(59,76)*","O-ring@(59,72)"
+fixed,threeholes007,threeholes,4,4,0,4,3,3,1,1,,
+fixed,threeholes008,threeholes,4,4,0,4,3,3,1,1,,
+fixed,threeholes009,threeholes,5,5,0,5,3,3,2,2,,
+fixed,threeholes010,threeholes,6,6,0,6,3,3,3,3,,
+fixed,threeholes011,threeholes,6,6,0,6,3,3,3,3,,
+fixed,threeholes012,threeholes,6,6,0,6,3,3,3,3,,
+fixed,threeholes013,threeholes,5,5,0,5,3,3,2,2,,
+fixed,threeholes014,threeholes,7,7,0,7,3,3,4,4,,
+fixed,threeholes015,threeholes,5,2,1,2,3,0,2,2,"hole@(42,73)* ; hole@(40,79)* ; hole@(39,84)*","O-ring@(40,78)"
+fixed,threeholes016,threeholes,6,3,1,3,3,0,3,3,"hole@(37,48)* ; hole@(33,50)* ; hole@(29,51)*","O-ring@(34,49)"
+fixed,threeholes017,threeholes,4,1,1,1,3,0,1,1,"hole@(101,75)* ; hole@(94,79)* ; hole@(87,82)*","O-ring@(95,78)"
+fixed,threeholes018,threeholes,4,4,0,4,3,3,1,1,,
+fixed,threeholes019,threeholes,6,6,0,6,3,3,3,3,,
+fixed,threeholes020,threeholes,6,3,1,3,3,0,3,3,"hole@(46,19)* ; hole@(40,22)* ; hole@(34,24)*","O-ring@(40,22)"
+fixed,twoholes001,twoholes,4,4,0,4,2,2,2,2,,
+fixed,twoholes002,twoholes,5,5,0,5,2,2,3,3,,
+fixed,twoholes003,twoholes,4,4,0,4,2,2,2,2,,
+fixed,twoholes004,twoholes,4,4,0,4,2,2,2,2,,
+fixed,twoholes005,twoholes,5,5,0,5,2,2,3,3,,
+fixed,twoholes006,twoholes,3,3,0,3,2,2,1,1,,
+fixed,twoholes007,twoholes,3,3,0,3,2,2,1,1,,
+fixed,twoholes008,twoholes,5,5,0,5,2,2,3,3,,
+fixed,twoholes009,twoholes,6,6,0,6,2,2,4,4,,
+fixed,twoholes010,twoholes,4,4,0,4,2,2,2,2,,
+fixed,twoholes011,twoholes,6,6,0,6,2,2,4,4,,
+fixed,twoholes012,twoholes,4,4,0,4,2,2,2,2,,
+fixed,twoholes013,twoholes,3,3,0,3,2,2,1,1,,
+fixed,twoholes014,twoholes,5,5,0,5,2,2,3,3,,
+fixed,twoholes015,twoholes,3,3,0,3,2,2,1,1,,
+fixed,twoholes_same001,twoholes_same,4,2,1,2,2,0,2,2,"hole@(119,48)* ; hole@(126,54)*","O-ring@(123,52)"
+fixed,twoholes_same002,twoholes_same,5,5,0,5,2,2,3,3,,
+fixed,twoholes_same003,twoholes_same,5,5,0,5,2,2,3,3,,
+fixed,twoholes_same004,twoholes_same,6,6,0,6,2,2,4,4,,
+fixed,twoholes_same005,twoholes_same,3,2,2,1,2,1,1,1,"hole@(105,67)*","O-ring@(112,65) ; O-ring@(105,67)"
+fixed,twoholes_same006,twoholes_same,6,5,2,4,2,1,4,4,"hole@(43,15)*","O-ring@(46,20) ; O-ring@(43,15)"
+fixed,twoholes_same007,twoholes_same,3,1,1,1,2,0,1,1,"hole@(91,75)* ; hole@(100,76)*","O-ring@(96,76)"
+fixed,twoholes_same008,twoholes_same,6,6,0,6,2,2,4,4,,
+fixed,twoholes_same009,twoholes_same,6,6,0,6,2,2,4,4,,
+fixed,twoholes_same010,twoholes_same,4,2,3,2,2,0,2,2,"hole@(150,42)* ; hole@(151,50)*","O-ring@(150,42) ; O-ring@(151,50) ; Blind hole@(151,46)"
+fixed,twoholes_same011,twoholes_same,6,6,0,6,2,2,4,4,,
+fixed,twoholes_same012,twoholes_same,6,6,0,6,2,2,4,4,,
+fixed,twoholes_same013,twoholes_same,3,1,1,1,2,0,1,1,"hole@(77,91)* ; hole@(80,101)*","O-ring@(78,96)"
+fixed,twoholes_same014,twoholes_same,4,4,0,4,2,2,2,2,,
+fixed,twoholes_same015,twoholes_same,3,2,2,1,2,1,1,1,"hole@(132,73)*","O-ring@(132,66) ; O-ring@(132,74)"

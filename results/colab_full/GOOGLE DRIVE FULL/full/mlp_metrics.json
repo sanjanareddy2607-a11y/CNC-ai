@@ -1,0 +1,8 @@
+{
+  "model": "mlp",
+  "test_accuracy": 0.4352930679376315,
+  "test_macro_f1": 0.24614001425806326,
+  "majority_baseline": 0.22360975827378785,
+  "epochs": 20,
+  "train_graphs": 41766
+}

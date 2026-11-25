@@ -1,0 +1,73 @@
+{
+ "category": "fourholes",
+ "stock": [
+  180,
+  100,
+  25
+ ],
+ "features": [
+  {
+   "kind": "hole",
+   "x": 108.1,
+   "y": 29.1,
+   "d": 8,
+   "depth": 12,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 115.5,
+   "y": 32.7,
+   "d": 12,
+   "depth": 12,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 122.2,
+   "y": 36.1,
+   "d": 12,
+   "depth": 12,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 129.3,
+   "y": 39.5,
+   "d": 8,
+   "depth": 12,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 157.0,
+   "y": 79.3,
+   "d": 12,
+   "depth": 10,
+   "through": false,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 31.3,
+   "y": 64.3,
+   "d": 12,
+   "depth": 8,
+   "through": false,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 73.6,
+   "y": 31.4,
+   "d": 6,
+   "depth": 8,
+   "through": false,
+   "in_overlap": false
+  }
+ ]
+}

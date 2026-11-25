@@ -1,0 +1,230 @@
+(bench02 strategy A)
+(units mm; work zero: X0 Y0 = stock corner [min X, min Y], Z0 = top of stock)
+(stock size X200.00 Y90.00 Z20.00)
+(drilling is written as plain G0/G1 moves with pecking [no canned cycles])
+G21 G90 G17 G54 G40 G49 G80 G94
+G0 Z20.000
+M5
+T1 M6
+S8100 M3
+(feature 0 - Through hole: spot drill)
+G0 X60.300 Y15.600
+G0 Z2.000
+G1 Z-1.000 F567
+G0 Z2.000
+G0 Z20.000
+M5
+T8 M6
+S2750 M3
+(feature 0 - Through hole: drill D12.00 depth 21.00)
+G0 Z2.000
+G1 Z-12.000 F800
+G0 Z2.000
+G0 Z-11.500
+G1 Z-21.000 F800
+G0 Z2.000
+G0 Z20.000
+M5
+T1 M6
+S8100 M3
+(feature 1 - Through hole: spot drill)
+G0 X109.700 Y22.000
+G0 Z2.000
+G1 Z-1.000 F567
+G0 Z2.000
+G0 Z20.000
+M5
+T8 M6
+S2750 M3
+(feature 1 - Through hole: drill D12.00 depth 21.00)
+G0 Z2.000
+G1 Z-12.000 F800
+G0 Z2.000
+G0 Z-11.500
+G1 Z-21.000 F800
+G0 Z2.000
+G0 Z20.000
+M5
+T1 M6
+S8100 M3
+(feature 2 - Through hole: spot drill)
+G0 X126.300 Y17.300
+G0 Z2.000
+G1 Z-1.000 F567
+G0 Z2.000
+G0 Z20.000
+M5
+T6 M6
+S4120 M3
+(feature 2 - Through hole: drill D8.00 depth 21.00)
+G0 Z2.000
+G1 Z-8.000 F870
+G0 Z2.000
+G0 Z-7.500
+G1 Z-16.000 F870
+G0 Z2.000
+G0 Z-15.500
+G1 Z-21.000 F870
+G0 Z2.000
+G0 Z20.000
+M5
+T1 M6
+S8100 M3
+(feature 3 - Through hole: spot drill)
+G0 X157.600 Y12.700
+G0 Z2.000
+G1 Z-1.000 F567
+G0 Z2.000
+G0 Z20.000
+M5
+T6 M6
+S4120 M3
+(feature 3 - Through hole: drill D8.00 depth 21.00)
+G0 Z2.000
+G1 Z-8.000 F870
+G0 Z2.000
+G0 Z-7.500
+G1 Z-16.000 F870
+G0 Z2.000
+G0 Z-15.500
+G1 Z-21.000 F870
+G0 Z2.000
+G0 Z20.000
+M5
+T1 M6
+S8100 M3
+(feature 4 - Blind hole: spot drill)
+G0 X179.900 Y17.600
+G0 Z2.000
+G1 Z-1.000 F567
+G0 Z2.000
+G0 Z20.000
+M5
+T6 M6
+S4120 M3
+(feature 4 - Blind hole: drill D8.00 depth 8.00)
+G0 Z2.000
+G1 Z-8.000 F870
+G0 Z2.000
+G0 Z20.000
+M5
+T1 M6
+S8100 M3
+(feature 5 - Blind hole: spot drill)
+G0 X26.800 Y40.200
+G0 Z2.000
+G1 Z-1.000 F567
+G0 Z2.000
+G0 Z20.000
+M5
+T6 M6
+S4120 M3
+(feature 5 - Blind hole: drill D8.00 depth 8.00)
+G0 Z2.000
+G1 Z-8.000 F870
+G0 Z2.000
+G0 Z20.000
+M5
+T1 M6
+S8100 M3
+(feature 6 - Blind hole: spot drill)
+G0 X31.400 Y58.600
+G0 Z2.000
+G1 Z-1.000 F567
+G0 Z2.000
+G0 Z20.000
+M5
+T8 M6
+S2750 M3
+(feature 6 - Blind hole: drill D12.00 depth 8.00)
+G0 Z2.000
+G1 Z-8.000 F800
+G0 Z2.000
+G0 Z20.000
+M5
+T1 M6
+S8100 M3
+(feature 7 - Blind hole: spot drill)
+G0 X52.800 Y62.900
+G0 Z2.000
+G1 Z-1.000 F567
+G0 Z2.000
+G0 Z20.000
+M5
+T8 M6
+S2750 M3
+(feature 7 - Blind hole: drill D12.00 depth 10.00)
+G0 Z2.000
+G1 Z-10.000 F800
+G0 Z2.000
+G0 Z20.000
+M5
+T13 M6
+S6470 M3
+(feature 8 - Rectangular pocket: pocket 36.0 x 30.0 depth 4.0, end mill D12)
+G0 Z5.000
+G0 X100.700 Y35.300
+G0 Z2.000
+G0 X107.000 Y41.600
+G0 Z0.500
+G1 Z-2.400 F443
+G1 X130.400 F1476
+G1 Y47.600 F1476
+G1 X107.000 F1476
+G1 Y53.600 F1476
+G1 X130.400 F1476
+G1 Y59.000 F1476
+G1 X107.000 F1476
+G0 Z2.000
+G0 X107.000 Y41.600
+G0 Z-1.900
+G1 Z-4.000 F443
+G1 X130.400 F1476
+G1 Y47.600 F1476
+G1 X107.000 F1476
+G1 Y53.600 F1476
+G1 X130.400 F1476
+G1 Y59.000 F1476
+G1 X107.000 F1476
+G0 Z2.000
+(finishing pass along the walls at full depth)
+G0 X107.000 Y41.600
+G0 Z-3.500
+G1 Z-4.000 F443
+G1 X106.700 Y41.300 F1476
+G1 X130.700 Y41.300 F1476
+G1 X130.700 Y59.300 F1476
+G1 X106.700 Y59.300 F1476
+G1 X106.700 Y41.300 F1476
+G1 X107.000 Y41.600 F1476
+G0 Z5.000
+G0 Z20.000
+M5
+T1 M6
+S8100 M3
+(feature 9 - Through hole: spot drill)
+G0 X178.200 Y52.400
+G0 Z2.000
+G1 Z-1.000 F567
+G0 Z2.000
+G0 Z20.000
+M5
+T5 M6
+S5500 M3
+(feature 9 - Through hole: drill D6.00 depth 21.00)
+G0 Z2.000
+G1 Z-6.000 F918
+G0 Z2.000
+G0 Z-5.500
+G1 Z-12.000 F918
+G0 Z2.000
+G0 Z-11.500
+G1 Z-18.000 F918
+G0 Z2.000
+G0 Z-17.500
+G1 Z-21.000 F918
+G0 Z2.000
+M5
+G0 Z20.000
+G0 X0.000 Y0.000
+M30

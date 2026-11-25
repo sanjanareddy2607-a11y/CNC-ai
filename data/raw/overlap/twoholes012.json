@@ -1,0 +1,55 @@
+{
+ "category": "twoholes",
+ "stock": [
+  160,
+  90,
+  25
+ ],
+ "features": [
+  {
+   "kind": "hole",
+   "x": 38.1,
+   "y": 18.1,
+   "d": 6,
+   "depth": 10,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 37.9,
+   "y": 24.9,
+   "d": 12,
+   "depth": 10,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "pocket",
+   "x": 29.4,
+   "y": 67.7,
+   "sx": 30,
+   "sy": 20,
+   "depth": 8,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 101.5,
+   "y": 59.1,
+   "d": 6,
+   "depth": 25,
+   "through": true,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 60.4,
+   "y": 29.9,
+   "d": 6,
+   "depth": 12,
+   "through": false,
+   "in_overlap": false
+  }
+ ]
+}

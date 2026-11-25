@@ -1,0 +1,178 @@
+import React from "react";
+import type { StrategyData } from "../types";
+
+interface PlanTabProps {
+  strategies: Record<string, StrategyData>;
+  toolChangeS: number;
+  onToolChangeSChange: (s: number) => void;
+}
+
+export const PlanTab: React.FC<PlanTabProps> = ({
+  strategies,
+  toolChangeS,
+  onToolChangeSChange,
+}) => {
+  const stratKeys = ["A", "B", "C", "D"];
+  const stratList = stratKeys.map((k) => strategies[k]).filter(Boolean);
+
+  // Recompute estimated time at current toolChangeS
+  const computeEstTime = (strat: StrategyData): number => {
+    // If exact preset exists in times_at, use it
+    const key = `${toolChangeS}s`;
+    if (strat.times_at && strat.times_at[key]) {
+      return strat.times_at[key];
+    }
+    return strat.est_minutes;
+  };
+
+  const maxChanges = Math.max(...stratList.map((s) => s.tool_changes), 1);
+  const maxTravel = Math.max(...stratList.map((s) => s.travel_mm), 1);
+  const maxTime = Math.max(...stratList.map((s) => computeEstTime(s)), 0.1);
+
+  const stratA = strategies["A"];
+  const stratD = strategies["D"];
+
+  const toolChangeReduction = stratA && stratD && stratA.tool_changes > 0
+    ? (((stratA.tool_changes - stratD.tool_changes) / stratA.tool_changes) * 100).toFixed(0)
+    : "0";
+
+  const travelIncrease = stratA && stratD && stratA.travel_mm > 0
+    ? (((stratD.travel_mm - stratA.travel_mm) / stratA.travel_mm) * 100).toFixed(0)
+    : "0";
+
+  return (
+    <div className="tab-pane plan-tab">
+      {/* Tool-Change Time Slider */}
+      <div className="slider-container-card">
+        <div className="slider-header">
+          <label htmlFor="plan-tc-slider">
+            <strong>Tool-to-Tool / Chip-to-Chip Time:</strong> {toolChangeS.toFixed(1)} seconds
+          </label>
+          <span className="slider-note">Changes estimated cycle times dynamically</span>
+        </div>
+        <input
+          id="plan-tc-slider"
+          type="range"
+          min="0.5"
+          max="30"
+          step="0.5"
+          value={toolChangeS}
+          onChange={(e) => onToolChangeSChange(parseFloat(e.target.value))}
+          className="time-slider"
+        />
+        <div className="preset-row">
+          <span className="preset-lbl">Standard Machine Presets:</span>
+          {[
+            { label: "1.2s (Fast ATC / DNM 4500)", val: 1.2 },
+            { label: "3.0s (Chip-to-Chip)", val: 3.0 },
+            { label: "8.0s (Standard VF-2)", val: 8.0 },
+            { label: "15.0s (Slow / Manual)", val: 15.0 },
+          ].map(({ label, val }) => (
+            <button
+              key={val}
+              type="button"
+              className={`preset-btn ${toolChangeS === val ? "active" : ""}`}
+              onClick={() => onToolChangeSChange(val)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Strategy Comparison Bars */}
+      <div className="strategy-bars-section">
+        <h3>Machining Strategy Comparison</h3>
+
+        {/* 1. Tool Changes */}
+        <div className="metric-bar-group">
+          <div className="metric-header">
+            <h4>Tool Changes (fewer is better)</h4>
+            <span className="metric-summary">
+              Strategy D achieves <strong>{toolChangeReduction}% fewer tool changes</strong> vs naive
+            </span>
+          </div>
+          <div className="bars-list">
+            {stratList.map((st) => (
+              <div key={st.key} className="bar-row">
+                <span className="bar-label">
+                  <strong>{st.key}</strong>: {st.label.split(":")[0]}
+                </span>
+                <div className="bar-track">
+                  <div
+                    className={`bar-fill strat-${st.key.toLowerCase()}`}
+                    style={{ width: `${(st.tool_changes / maxChanges) * 100}%` }}
+                  />
+                  <span className="bar-val">{st.tool_changes} changes</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 2. Rapid XY Travel */}
+        <div className="metric-bar-group">
+          <div className="metric-header">
+            <h4>Table XY Travel Distance (mm)</h4>
+            <span className="metric-summary">
+              Tool grouping increases travel by +{travelIncrease}% to avoid tool swaps
+            </span>
+          </div>
+          <div className="bars-list">
+            {stratList.map((st) => (
+              <div key={st.key} className="bar-row">
+                <span className="bar-label">
+                  <strong>{st.key}</strong>
+                </span>
+                <div className="bar-track">
+                  <div
+                    className={`bar-fill strat-${st.key.toLowerCase()}`}
+                    style={{ width: `${(st.travel_mm / maxTravel) * 100}%` }}
+                  />
+                  <span className="bar-val">{st.travel_mm.toFixed(1)} mm</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 3. Estimated Machining Time */}
+        <div className="metric-bar-group">
+          <div className="metric-header">
+            <h4>Estimated Machining Cycle Time ({toolChangeS.toFixed(1)}s ATC)</h4>
+          </div>
+          <div className="bars-list">
+            {stratList.map((st) => {
+              const t = computeEstTime(st);
+              return (
+                <div key={st.key} className="bar-row">
+                  <span className="bar-label">
+                    <strong>{st.key}</strong>
+                  </span>
+                  <div className="bar-track">
+                    <div
+                      className={`bar-fill strat-${st.key.toLowerCase()}`}
+                      style={{ width: `${(t / maxTime) * 100}%` }}
+                    />
+                    <span className="bar-val">{t.toFixed(2)} min</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Honest Engineering Discussion Card */}
+      <div className="engineering-insights-card">
+        <h4>Physical Insights &amp; Engineering Trade-offs</h4>
+        <p>
+          <strong>Tool Changes vs Table Travel:</strong> In modern CNC machining, changing a tool typically requires decelerating the spindle, moving to tool-change height Z, swapping tools in the carousel, orienting the spindle, and re-accelerating to cutting speed (taking 1.2 to 15 seconds). Grouping all operations by cutting tool (Strategy C &amp; D) drastically cuts tool changes by up to 75%.
+        </p>
+        <p>
+          <strong>Route Optimization (TSP):</strong> While grouping by tool increases overall table travel distance, applying TSP route optimization within each tool (Strategy D) recovers efficiency by visiting holes and pockets along the shortest path.
+        </p>
+      </div>
+    </div>
+  );
+};

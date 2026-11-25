@@ -1,0 +1,31 @@
+﻿
+PART: twoholes_same001   faces: 13   features found: 4
+stock: X180.0 x Y90.0 x Z25.0 mm
+
+FEATURES
+   0 Blind hole                 approach +Z    D6.00 6.0x6.0 depth 15.0    conf 1.00  -> machined
+   1 Blind hole                 approach +Z    D10.00 10.0x10.0 depth 12.0 conf 1.00  -> machined
+   2 Blind hole                 approach +Z    D12.00 12.0x12.0 depth 10.0 conf 0.25  -> machined
+   3 Blind hole                 approach +Z    D10.00 10.0x10.0 depth 10.0 conf 0.26  -> machined
+
+REVIEW BEFORE CUTTING
+  - feature 2 (Blind hole): low AI confidence 0.25
+  - feature 3 (Blind hole): low AI confidence 0.26
+
+STRATEGY COMPARISON (same operations; time in minutes, rough estimate)
+  strategy                                       changes  travel mm  t@1.2s    t@3s    t@8s   t@15s
+  A naive: feature by feature, found order             8      217.2    0.40    0.64    1.31    2.24
+  B feature order optimized, no tool grouping          8      172.4    0.39    0.63    1.30    2.23
+  C tool-grouped, found order                          4      424.7    0.34    0.46    0.79    1.26
+  D tool-grouped + shortest route (ours)               4      388.7    0.33    0.45    0.78    1.25
+
+  ours (D) vs naive (A): tool changes 50% less, XY travel 79% MORE
+    time at 1.2 s per tool change: 18% less
+    time at 3 s per tool change: 30% less
+    time at 8 s per tool change: 40% less
+    time at 15 s per tool change: 44% less
+  (t@Xs = estimated total minutes if one tool change takes X seconds)
+
+wrote data\gcode_out\twoholes_same001.nc  (74 lines)
+wrote data\gcode_out\twoholes_same001_naive.nc
+wrote data\gcode_out\twoholes_same001_camotics_setup.txt

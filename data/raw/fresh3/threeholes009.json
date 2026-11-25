@@ -1,0 +1,64 @@
+{
+ "category": "threeholes",
+ "stock": [
+  160,
+  90,
+  30
+ ],
+ "features": [
+  {
+   "kind": "hole",
+   "x": 107.0,
+   "y": 59.0,
+   "d": 10,
+   "depth": 10,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 107.7,
+   "y": 65.4,
+   "d": 6,
+   "depth": 8,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 108.2,
+   "y": 70.0,
+   "d": 6,
+   "depth": 30,
+   "through": true,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 60.9,
+   "y": 41.2,
+   "d": 8,
+   "depth": 10,
+   "through": false,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 22.8,
+   "y": 54.4,
+   "d": 8,
+   "depth": 8,
+   "through": false,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 115.7,
+   "y": 41.2,
+   "d": 8,
+   "depth": 15,
+   "through": false,
+   "in_overlap": false
+  }
+ ]
+}

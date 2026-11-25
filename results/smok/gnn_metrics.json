@@ -1,0 +1,8 @@
+{
+  "model": "gnn",
+  "test_accuracy": 0.22984476715072608,
+  "test_macro_f1": 0.02461989909904518,
+  "majority_baseline": 0.2241695877149057,
+  "epochs": 3,
+  "train_graphs": 200
+}

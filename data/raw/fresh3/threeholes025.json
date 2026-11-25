@@ -1,0 +1,64 @@
+{
+ "category": "threeholes",
+ "stock": [
+  180,
+  100,
+  30
+ ],
+ "features": [
+  {
+   "kind": "hole",
+   "x": 63.8,
+   "y": 50.4,
+   "d": 8,
+   "depth": 10,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 62.3,
+   "y": 56.9,
+   "d": 8,
+   "depth": 10,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 61.2,
+   "y": 62.0,
+   "d": 8,
+   "depth": 10,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "pocket",
+   "x": 134.4,
+   "y": 55.7,
+   "sx": 36,
+   "sy": 30,
+   "depth": 4,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 12.7,
+   "y": 13.4,
+   "d": 8,
+   "depth": 15,
+   "through": false,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 165.4,
+   "y": 70.3,
+   "d": 10,
+   "depth": 12,
+   "through": false,
+   "in_overlap": false
+  }
+ ]
+}

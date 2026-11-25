@@ -1,0 +1,14 @@
+TABLE T3: ORIENTATION CONVENTION DISCREPANCY (MFCAD++ VS CADQUERY)
+Sources: results/axis_convention.txt
+         results/phase5_axis_fix_check.txt
+         src/check_axis_convention.py output
+=========================================================================================================
+Dataset / Geometry Kernel        Files  Cylinders  No Floor   With Floor   Axis = Floor Normal    Axis = -Floor Normal
+---------------------------------------------------------------------------------------------------------
+MFCAD++ (Training Dataset)       300    907        182        725          725    (100.0%)        0      (0.0%)
+CadQuery / OpenCASCADE (Synthetic) 100    378        131        247          0      (0.0%)        247    (100.0%)
+=========================================================================================================
+Key Finding: Exactly 100% of cylinders with a floor in the MFCAD++ training set follow the convention that
+the cylinder axis points in the same direction as the floor normal. Conversely, CadQuery / OpenCASCADE writes
+the cylinder axis pointing opposite to the floor normal in 100% of cases. The m2c_canonical axis-flip corrects
+this kernel convention mismatch prior to inference.

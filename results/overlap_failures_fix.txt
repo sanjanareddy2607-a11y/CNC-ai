@@ -1,0 +1,16 @@
+MODE fix: 5 failure records, 0 errors
+
+twoholes010 [twoholes] hole at (85.8,63.4) FOUND but attributes wrong
+     truth {'kind': 'hole', 'x': 85.8, 'y': 63.4, 'd': 8, 'depth': 12, 'through': False, 'in_overlap': True}
+     detected {'x': 88.0, 'y': 63.400000000000006, 'd': 6.0, 'depth': 12.0, 'through': False}
+twoholes010 [twoholes] hole at (91.2,64.4) MISSED (in_overlap=True)
+     truth {'kind': 'hole', 'x': 91.2, 'y': 64.4, 'd': 6, 'depth': 12, 'through': False, 'in_overlap': True}
+twoholes011 [twoholes] hole at (95.1,55.9) MISSED (in_overlap=True)
+     truth {'kind': 'hole', 'x': 95.1, 'y': 55.9, 'd': 6, 'depth': 10, 'through': False, 'in_overlap': True}
+twoholes012 [twoholes] hole at (38.1,18.1) MISSED (in_overlap=True)
+     truth {'kind': 'hole', 'x': 38.1, 'y': 18.1, 'd': 6, 'depth': 10, 'through': False, 'in_overlap': True}
+twoholes012 [twoholes] hole at (37.9,24.9) MISSED (in_overlap=True)
+     truth {'kind': 'hole', 'x': 37.9, 'y': 24.9, 'd': 12, 'depth': 10, 'through': False, 'in_overlap': True}
+
+ERRORS
+

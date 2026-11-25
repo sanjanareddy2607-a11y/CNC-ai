@@ -1,0 +1,220 @@
+﻿clean001          truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+clean002          truth  9 | raw [no-rule:  9 ok, rule:  9 ok] | axis-fixed [no-rule:  9 ok, rule:  9 ok, wrong:  0]
+clean003          truth  7 | raw [no-rule:  7 ok, rule:  7 ok] | axis-fixed [no-rule:  7 ok, rule:  7 ok, wrong:  0]
+clean004          truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+clean005          truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+clean006          truth  7 | raw [no-rule:  7 ok, rule:  7 ok] | axis-fixed [no-rule:  7 ok, rule:  7 ok, wrong:  0]
+clean007          truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+clean008          truth  8 | raw [no-rule:  8 ok, rule:  8 ok] | axis-fixed [no-rule:  8 ok, rule:  8 ok, wrong:  0]
+clean009          truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+clean010          truth  7 | raw [no-rule:  7 ok, rule:  7 ok] | axis-fixed [no-rule:  7 ok, rule:  7 ok, wrong:  0]
+clean011          truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+clean012          truth  8 | raw [no-rule:  8 ok, rule:  8 ok] | axis-fixed [no-rule:  8 ok, rule:  8 ok, wrong:  0]
+clean013          truth  8 | raw [no-rule:  8 ok, rule:  8 ok] | axis-fixed [no-rule:  8 ok, rule:  8 ok, wrong:  0]
+clean014          truth  7 | raw [no-rule:  7 ok, rule:  7 ok] | axis-fixed [no-rule:  7 ok, rule:  7 ok, wrong:  0]
+clean015          truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+clean016          truth  8 | raw [no-rule:  8 ok, rule:  8 ok] | axis-fixed [no-rule:  8 ok, rule:  8 ok, wrong:  0]
+clean017          truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+clean018          truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+clean019          truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+clean020          truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+clean021          truth  8 | raw [no-rule:  8 ok, rule:  8 ok] | axis-fixed [no-rule:  8 ok, rule:  8 ok, wrong:  0]
+clean022          truth  8 | raw [no-rule:  8 ok, rule:  8 ok] | axis-fixed [no-rule:  8 ok, rule:  8 ok, wrong:  0]
+clean023          truth  8 | raw [no-rule:  8 ok, rule:  8 ok] | axis-fixed [no-rule:  8 ok, rule:  8 ok, wrong:  0]
+clean024          truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+clean025          truth  7 | raw [no-rule:  7 ok, rule:  7 ok] | axis-fixed [no-rule:  7 ok, rule:  7 ok, wrong:  0]
+clean026          truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+clean027          truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+clean028          truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+clean029          truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+clean030          truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+clean031          truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+clean032          truth  7 | raw [no-rule:  7 ok, rule:  7 ok] | axis-fixed [no-rule:  7 ok, rule:  7 ok, wrong:  0]
+clean033          truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+clean034          truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+clean035          truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+clean036          truth  7 | raw [no-rule:  7 ok, rule:  7 ok] | axis-fixed [no-rule:  7 ok, rule:  7 ok, wrong:  0]
+clean037          truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+clean038          truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+clean039          truth  8 | raw [no-rule:  8 ok, rule:  8 ok] | axis-fixed [no-rule:  8 ok, rule:  8 ok, wrong:  0]
+clean040          truth  8 | raw [no-rule:  7 ok, rule:  7 ok] | axis-fixed [no-rule:  8 ok, rule:  8 ok, wrong:  0]
+holecorner001     truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+holecorner002     truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+holecorner003     truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+holecorner004     truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+holecorner005     truth  3 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  3 ok, rule:  3 ok, wrong:  0]
+holecorner006     truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+holecorner007     truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+holecorner008     truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+holecorner009     truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+holecorner010     truth  3 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  3 ok, rule:  3 ok, wrong:  0]
+holecorner011     truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+holecorner012     truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+holecorner013     truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+holecorner014     truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+holecorner015     truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+holecorner016     truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+holecorner017     truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+holecorner018     truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+holecorner019     truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+holecorner020     truth  3 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  3 ok, rule:  3 ok, wrong:  0]
+holefloor001      truth  4 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+holefloor002      truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+holefloor003      truth  3 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  3 ok, rule:  3 ok, wrong:  0]
+holefloor004      truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+holefloor005      truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+holefloor006      truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+holefloor007      truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+holefloor008      truth  4 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+holefloor009      truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+holefloor010      truth  5 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+holewall001       truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+holewall002       truth  3 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  3 ok, rule:  3 ok, wrong:  0]
+holewall003       truth  3 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  3 ok, rule:  3 ok, wrong:  0]
+holewall004       truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+holewall005       truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+holewall006       truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+holewall007       truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+holewall008       truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+holewall009       truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+holewall010       truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+pocketoverlap001  truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+pocketoverlap002  truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+pocketoverlap003  truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+pocketoverlap004  truth  3 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  3 ok, rule:  3 ok, wrong:  0]
+pocketoverlap005  truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+pocketoverlap006  truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+pocketoverlap007  truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+pocketoverlap008  truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+pocketoverlap009  truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+pocketoverlap010  truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+pocketoverlap011  truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+pocketoverlap012  truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+pocketoverlap013  truth  3 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  3 ok, rule:  3 ok, wrong:  0]
+pocketoverlap014  truth  3 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  3 ok, rule:  3 ok, wrong:  0]
+pocketoverlap015  truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+pocketoverlap016  truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+pocketoverlap017  truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+pocketoverlap018  truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+pocketoverlap019  truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+pocketoverlap020  truth  3 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  3 ok, rule:  3 ok, wrong:  0]
+stepped001        truth  3 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  3 ok, rule:  3 ok, wrong:  0]
+stepped002        truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+stepped003        truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+stepped004        truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+stepped005        truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+stepped006        truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+stepped007        truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+stepped008        truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+stepped009        truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+stepped010        truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+threeholes001     truth  5 | raw [no-rule:  2 ok, rule:  5 ok] | axis-fixed [no-rule:  2 ok, rule:  5 ok, wrong:  0]
+threeholes002     truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+threeholes003     truth  7 | raw [no-rule:  4 ok, rule:  7 ok] | axis-fixed [no-rule:  4 ok, rule:  7 ok, wrong:  0]
+threeholes004     truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+threeholes005     truth  4 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+threeholes006     truth  7 | raw [no-rule:  4 ok, rule:  7 ok] | axis-fixed [no-rule:  4 ok, rule:  7 ok, wrong:  0]
+threeholes007     truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+threeholes008     truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+threeholes009     truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+threeholes010     truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+threeholes011     truth  6 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+threeholes012     truth  6 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+threeholes013     truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+threeholes014     truth  7 | raw [no-rule:  7 ok, rule:  7 ok] | axis-fixed [no-rule:  7 ok, rule:  7 ok, wrong:  0]
+threeholes015     truth  5 | raw [no-rule:  2 ok, rule:  5 ok] | axis-fixed [no-rule:  2 ok, rule:  5 ok, wrong:  0]
+threeholes016     truth  6 | raw [no-rule:  3 ok, rule:  6 ok] | axis-fixed [no-rule:  3 ok, rule:  6 ok, wrong:  0]
+threeholes017     truth  4 | raw [no-rule:  1 ok, rule:  1 ok] | axis-fixed [no-rule:  1 ok, rule:  4 ok, wrong:  0]
+threeholes018     truth  4 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+threeholes019     truth  6 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+threeholes020     truth  6 | raw [no-rule:  1 ok, rule:  1 ok] | axis-fixed [no-rule:  3 ok, rule:  6 ok, wrong:  0]
+twoholes001       truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+twoholes002       truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+twoholes003       truth  4 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+twoholes004       truth  4 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+twoholes005       truth  5 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+twoholes006       truth  3 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  3 ok, rule:  3 ok, wrong:  0]
+twoholes007       truth  3 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  3 ok, rule:  3 ok, wrong:  0]
+twoholes008       truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+twoholes009       truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+twoholes010       truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+twoholes011       truth  6 | raw [no-rule:  6 ok, rule:  6 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+twoholes012       truth  4 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+twoholes013       truth  3 | raw [no-rule:  1 ok, rule:  1 ok] | axis-fixed [no-rule:  3 ok, rule:  3 ok, wrong:  0]
+twoholes014       truth  5 | raw [no-rule:  5 ok, rule:  5 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+twoholes015       truth  3 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  3 ok, rule:  3 ok, wrong:  0]
+twoholes_same001  truth  4 | raw [no-rule:  2 ok, rule:  2 ok] | axis-fixed [no-rule:  2 ok, rule:  4 ok, wrong:  0]
+twoholes_same002  truth  5 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+twoholes_same003  truth  5 | raw [no-rule:  3 ok, rule:  3 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  0]
+twoholes_same004  truth  6 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+twoholes_same005  truth  3 | raw [no-rule:  1 ok, rule:  1 ok] | axis-fixed [no-rule:  2 ok, rule:  2 ok, wrong:  2]
+twoholes_same006  truth  6 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  5 ok, rule:  5 ok, wrong:  2]
+twoholes_same007  truth  3 | raw [no-rule:  1 ok, rule:  1 ok] | axis-fixed [no-rule:  1 ok, rule:  3 ok, wrong:  0]
+twoholes_same008  truth  6 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+twoholes_same009  truth  6 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+twoholes_same010  truth  4 | raw [no-rule:  1 ok, rule:  1 ok] | axis-fixed [no-rule:  2 ok, rule:  2 ok, wrong:  3]
+twoholes_same011  truth  6 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+twoholes_same012  truth  6 | raw [no-rule:  4 ok, rule:  4 ok] | axis-fixed [no-rule:  6 ok, rule:  6 ok, wrong:  0]
+twoholes_same013  truth  3 | raw [no-rule:  1 ok, rule:  1 ok] | axis-fixed [no-rule:  1 ok, rule:  3 ok, wrong:  0]
+twoholes_same014  truth  4 | raw [no-rule:  2 ok, rule:  2 ok] | axis-fixed [no-rule:  4 ok, rule:  4 ok, wrong:  0]
+twoholes_same015  truth  3 | raw [no-rule:  1 ok, rule:  1 ok] | axis-fixed [no-rule:  2 ok, rule:  2 ok, wrong:  2]
+
+==== RAW (WITHOUT axis fix, WITHOUT O-ring rule) ====
+  clean parts (n=40): features 249, found 249, class also right 248, extra 127 | recall 1.000 precision 0.662 F1 0.797 | class-aware recall 0.996 | false-alarm rate 0.516 (128/248) | relabelled_by_rule 0 (0 flagged) | failing parts 40 (review flag silent on 0)
+  overlapping parts (n=120): features 554, found 535, class also right 485, extra 178 | recall 0.966 precision 0.750 F1 0.845 | class-aware recall 0.875 | false-alarm rate 0.427 (207/485) | relabelled_by_rule 0 (0 flagged) | failing parts 107 (review flag silent on 0)
+    features INSIDE the overlap groups: found 241/260, class also right 202/260 (class-aware recall 0.777)
+      holecorner     n=20 overlap features: found 40/40, class right 40/40 | extra 42 | relabelled 0 (0 fl) | failing parts 19 (silent 0)
+      holefloor      n=10 overlap features: found 20/20, class right 17/20 | extra 11 | relabelled 0 (0 fl) | failing parts 9 (silent 0)
+      holewall       n=10 overlap features: found 20/20, class right 20/20 | extra 14 | relabelled 0 (0 fl) | failing parts 10 (silent 0)
+      pocketoverlap  n=20 overlap features: found 40/40, class right 40/40 | extra 26 | relabelled 0 (0 fl) | failing parts 15 (silent 0)
+      stepped        n=10 overlap features: found 20/20, class right 20/20 | extra 11 | relabelled 0 (0 fl) | failing parts 7 (silent 0)
+      threeholes     n=20 overlap features: found 41/60, class right 37/60 | extra 34 | relabelled 0 (0 fl) | failing parts 19 (silent 0)
+      twoholes       n=15 overlap features: found 30/30, class right 28/30 | extra 18 | relabelled 0 (0 fl) | failing parts 13 (silent 0)
+      twoholes_same  n=15 overlap features: found 30/30, class right 0/30 | extra 22 | relabelled 0 (0 fl) | failing parts 15 (silent 0)
+
+==== RAW + O-RING RULE (WITHOUT axis fix, WITH O-ring rule) ====
+  clean parts (n=40): features 249, found 249, class also right 248, extra 127 | recall 1.000 precision 0.662 F1 0.797 | class-aware recall 0.996 | false-alarm rate 0.516 (128/248) | relabelled_by_rule 0 (0 flagged) | failing parts 40 (review flag silent on 0)
+  overlapping parts (n=120): features 554, found 550, class also right 500, extra 173 | recall 0.993 precision 0.761 F1 0.861 | class-aware recall 0.903 | false-alarm rate 0.444 (222/500) | relabelled_by_rule 15 (15 flagged) | failing parts 106 (review flag silent on 0)
+    features INSIDE the overlap groups: found 256/260, class also right 217/260 (class-aware recall 0.835)
+      holecorner     n=20 overlap features: found 40/40, class right 40/40 | extra 42 | relabelled 0 (0 fl) | failing parts 19 (silent 0)
+      holefloor      n=10 overlap features: found 20/20, class right 17/20 | extra 11 | relabelled 0 (0 fl) | failing parts 9 (silent 0)
+      holewall       n=10 overlap features: found 20/20, class right 20/20 | extra 14 | relabelled 0 (0 fl) | failing parts 10 (silent 0)
+      pocketoverlap  n=20 overlap features: found 40/40, class right 40/40 | extra 26 | relabelled 0 (0 fl) | failing parts 15 (silent 0)
+      stepped        n=10 overlap features: found 20/20, class right 20/20 | extra 11 | relabelled 0 (0 fl) | failing parts 7 (silent 0)
+      threeholes     n=20 overlap features: found 56/60, class right 52/60 | extra 29 | relabelled 15 (15 fl) | failing parts 18 (silent 0)
+      twoholes       n=15 overlap features: found 30/30, class right 28/30 | extra 18 | relabelled 0 (0 fl) | failing parts 13 (silent 0)
+      twoholes_same  n=15 overlap features: found 30/30, class right 0/30 | extra 22 | relabelled 0 (0 fl) | failing parts 15 (silent 0)
+
+==== AXIS FIX ONLY (WITH axis fix, WITHOUT O-ring rule) ====
+  clean parts (n=40): features 249, found 249, class also right 249, extra 0 | recall 1.000 precision 1.000 F1 1.000 | class-aware recall 1.000 | false-alarm rate 0.000 (0/249) | relabelled_by_rule 0 (0 flagged) | failing parts 0 (review flag silent on 0)
+  overlapping parts (n=120): features 554, found 522, class also right 522, extra 19 | recall 0.942 precision 0.965 F1 0.953 | class-aware recall 0.942 | false-alarm rate 0.098 (51/522) | relabelled_by_rule 0 (0 flagged) | failing parts 14 (review flag silent on 7)
+    features INSIDE the overlap groups: found 228/260, class also right 228/260 (class-aware recall 0.877)
+      holecorner     n=20 overlap features: found 40/40, class right 40/40 | extra 0 | relabelled 0 (0 fl) | failing parts 0 (silent 0)
+      holefloor      n=10 overlap features: found 20/20, class right 20/20 | extra 0 | relabelled 0 (0 fl) | failing parts 0 (silent 0)
+      holewall       n=10 overlap features: found 20/20, class right 20/20 | extra 0 | relabelled 0 (0 fl) | failing parts 0 (silent 0)
+      pocketoverlap  n=20 overlap features: found 40/40, class right 40/40 | extra 0 | relabelled 0 (0 fl) | failing parts 0 (silent 0)
+      stepped        n=10 overlap features: found 20/20, class right 20/20 | extra 0 | relabelled 0 (0 fl) | failing parts 0 (silent 0)
+      threeholes     n=20 overlap features: found 39/60, class right 39/60 | extra 7 | relabelled 0 (0 fl) | failing parts 7 (silent 7)
+      twoholes       n=15 overlap features: found 30/30, class right 30/30 | extra 0 | relabelled 0 (0 fl) | failing parts 0 (silent 0)
+      twoholes_same  n=15 overlap features: found 19/30, class right 19/30 | extra 12 | relabelled 0 (0 fl) | failing parts 7 (silent 0)
+
+==== AXIS FIX + O-RING RULE (WITH axis fix, WITH O-ring rule) ====
+  clean parts (n=40): features 249, found 249, class also right 249, extra 0 | recall 1.000 precision 1.000 F1 1.000 | class-aware recall 1.000 | false-alarm rate 0.000 (0/249) | relabelled_by_rule 0 (0 flagged) | failing parts 0 (review flag silent on 0)
+  overlapping parts (n=120): features 554, found 549, class also right 549, extra 9 | recall 0.991 precision 0.984 F1 0.987 | class-aware recall 0.991 | false-alarm rate 0.142 (78/549) | relabelled_by_rule 27 (27 flagged) | failing parts 4 (review flag silent on 0)
+    features INSIDE the overlap groups: found 255/260, class also right 255/260 (class-aware recall 0.981)
+      holecorner     n=20 overlap features: found 40/40, class right 40/40 | extra 0 | relabelled 0 (0 fl) | failing parts 0 (silent 0)
+      holefloor      n=10 overlap features: found 20/20, class right 20/20 | extra 0 | relabelled 0 (0 fl) | failing parts 0 (silent 0)
+      holewall       n=10 overlap features: found 20/20, class right 20/20 | extra 0 | relabelled 0 (0 fl) | failing parts 0 (silent 0)
+      pocketoverlap  n=20 overlap features: found 40/40, class right 40/40 | extra 0 | relabelled 0 (0 fl) | failing parts 0 (silent 0)
+      stepped        n=10 overlap features: found 20/20, class right 20/20 | extra 0 | relabelled 0 (0 fl) | failing parts 0 (silent 0)
+      threeholes     n=20 overlap features: found 60/60, class right 60/60 | extra 0 | relabelled 21 (21 fl) | failing parts 0 (silent 0)
+      twoholes       n=15 overlap features: found 30/30, class right 30/30 | extra 0 | relabelled 0 (0 fl) | failing parts 0 (silent 0)
+      twoholes_same  n=15 overlap features: found 25/30, class right 25/30 | extra 9 | relabelled 6 (6 fl) | failing parts 4 (silent 0)
+
+FAILING PARTS WITH AXIS FIX + O-RING RULE: 4 of 160   (* = inside an overlap group)
+  twoholes_same005  missed hole@(105,67)* | extra O-ring@(112,65) [flagged], O-ring@(105,67) [flagged]
+  twoholes_same006  missed hole@(43,15)* | extra O-ring@(46,20) [flagged], O-ring@(43,15) [flagged]
+  twoholes_same010  missed hole@(150,42)*, hole@(151,50)* | extra O-ring@(150,42) [flagged], O-ring@(151,50) [flagged], Blind hole@(151,46) [flagged]
+  twoholes_same015  missed hole@(132,73)* | extra O-ring@(132,66) [flagged], O-ring@(132,74) [flagged]
+
+saved results\heldout_eval_v3.csv

@@ -1,0 +1,55 @@
+{
+ "category": "holewall",
+ "stock": [
+  200,
+  120,
+  25
+ ],
+ "features": [
+  {
+   "kind": "pocket",
+   "x": 165.4,
+   "y": 82.9,
+   "sx": 40,
+   "sy": 30,
+   "depth": 4,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 143.4,
+   "y": 89.2,
+   "d": 6,
+   "depth": 12,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "pocket",
+   "x": 101.1,
+   "y": 20.3,
+   "sx": 24,
+   "sy": 24,
+   "depth": 8,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 14.2,
+   "y": 22.6,
+   "d": 8,
+   "depth": 10,
+   "through": false,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 37.6,
+   "y": 75.9,
+   "d": 8,
+   "depth": 25,
+   "through": true,
+   "in_overlap": false
+  }
+ ]
+}

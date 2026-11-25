@@ -1,0 +1,33 @@
+﻿
+PART: threeholes001   faces: 18   features found: 5
+stock: X180.0 x Y120.0 x Z30.0 mm
+
+FEATURES
+   0 Rectangular pocket         approach +Z    40.0x30.0 depth 4.0         conf 1.00  -> machined
+   1 Blind hole                 approach +Z    D10.00 10.0x10.0 depth 10.0 conf 1.00  -> machined
+   2 Blind hole                 approach +Z    D8.00 8.0x7.8 depth 10.0    conf 0.00  -> machined
+   3 Blind hole                 approach +Z    D6.00 6.0x5.7 depth 10.0    conf 0.00  -> machined
+   4 Blind hole                 approach +Z    D10.00 10.0x10.0 depth 10.0 conf 0.00  -> machined
+
+REVIEW BEFORE CUTTING
+  - feature 2 (Blind hole): low AI confidence 0.00; face pattern is unusual for this feature type
+  - feature 3 (Blind hole): low AI confidence 0.00
+  - feature 4 (Blind hole): low AI confidence 0.00
+
+STRATEGY COMPARISON (same operations; time in minutes, rough estimate)
+  strategy                                       changes  travel mm  t@1.2s    t@3s    t@8s   t@15s
+  A naive: feature by feature, found order             9      230.2    0.67    0.94    1.69    2.74
+  B feature order optimized, no tool grouping          9      216.2    0.67    0.94    1.69    2.74
+  C tool-grouped, found order                          5      368.8    0.59    0.74    1.16    1.74
+  D tool-grouped + shortest route (ours)               5      316.2    0.58    0.73    1.14    1.73
+
+  ours (D) vs naive (A): tool changes 44% less, XY travel 37% MORE
+    time at 1.2 s per tool change: 15% less
+    time at 3 s per tool change: 23% less
+    time at 8 s per tool change: 33% less
+    time at 15 s per tool change: 37% less
+  (t@Xs = estimated total minutes if one tool change takes X seconds)
+
+wrote data\gcode_out\threeholes001.nc  (114 lines)
+wrote data\gcode_out\threeholes001_naive.nc
+wrote data\gcode_out\threeholes001_camotics_setup.txt

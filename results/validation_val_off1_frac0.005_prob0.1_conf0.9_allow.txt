@@ -1,0 +1,15 @@
+files used: 2000  (skipped 0)   faces: 60403
+groups: 14492  flagged (pattern did not fit): 533  relabeled: 24
+face accuracy   before: 0.9878   after: 0.9878
+macro-F1        before: 0.9799   after: 0.9799
+faces fixed (wrong -> right): 20   faces broken (right -> wrong): 20   net: 0
+
+FLAGGING (using the step to warn a human instead of fixing):
+  flagged groups: 533 (3.7% of groups), faces inside them: 1813
+  wrong faces inside flagged groups: 226 = 12.5% (overall error rate: 1.22%)
+  flagged groups contain 30.8% of all wrong faces
+
+relabeling transitions (from -> to): groups, fixed, broken, net
+   22 Rectangular blind step ->  8 Rectangular through step  groups   7  fixed    7  broken    1  net    6
+    3 Rectangular passage    ->  6 Rectangular through slot  groups  16  fixed   13  broken   16  net   -3
+   16 Circular end pocket    -> 18 Vertical circular end blind slot  groups   1  fixed    0  broken    3  net   -3

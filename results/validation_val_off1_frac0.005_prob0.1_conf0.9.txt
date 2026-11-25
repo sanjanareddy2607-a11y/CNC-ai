@@ -1,0 +1,42 @@
+files used: 2000  (skipped 0)   faces: 60403
+groups: 14492  flagged (pattern did not fit): 533  relabeled: 72
+face accuracy   before: 0.9878   after: 0.9876
+macro-F1        before: 0.9799   after: 0.9795
+faces fixed (wrong -> right): 53   faces broken (right -> wrong): 65   net: -12
+
+FLAGGING (using the step to warn a human instead of fixing):
+  flagged groups: 533 (3.7% of groups), faces inside them: 1813
+  wrong faces inside flagged groups: 226 = 12.5% (overall error rate: 1.22%)
+  flagged groups contain 30.8% of all wrong faces
+
+relabeling transitions (from -> to): groups, fixed, broken, net
+   22 Rectangular blind step ->  8 Rectangular through step  groups   7  fixed    7  broken    1  net    6
+   17 Rectangular blind slot -> 22 Rectangular blind step  groups   3  fixed    5  broken    0  net    5
+   13 Triangular pocket      ->  2 Triangular passage      groups   2  fixed    3  broken    0  net    3
+   13 Triangular pocket      -> 14 Rectangular pocket      groups   1  fixed    3  broken    0  net    3
+   15 6-sided pocket         -> 14 Rectangular pocket      groups   1  fixed    3  broken    0  net    3
+   20 Triangular blind step  -> 10 Slanted through step    groups   3  fixed    2  broken    0  net    2
+   10 Slanted through step   ->  9 2-sided through step    groups   1  fixed    2  broken    0  net    2
+   12 Blind hole             -> 16 Circular end pocket     groups   1  fixed    1  broken    0  net    1
+    2 Triangular passage     ->  5 Triangular through slot  groups   1  fixed    1  broken    0  net    1
+    3 Rectangular passage    -> 18 Vertical circular end blind slot  groups   1  fixed    1  broken    0  net    1
+    9 2-sided through step   ->  0 Chamfer                 groups   1  fixed    1  broken    0  net    1
+   14 Rectangular pocket     -> 22 Rectangular blind step  groups   3  fixed    1  broken    1  net    0
+   11 O-ring                 -> 23 Round                   groups   1  fixed    0  broken    0  net    0
+    9 2-sided through step   ->  5 Triangular through slot  groups   1  fixed    0  broken    0  net    0
+    6 Rectangular through slot ->  8 Rectangular through step  groups   3  fixed    0  broken    1  net   -1
+    3 Rectangular passage    ->  8 Rectangular through step  groups   1  fixed    0  broken    1  net   -1
+    3 Rectangular passage    ->  6 Rectangular through slot  groups  14  fixed   13  broken   14  net   -1
+   16 Circular end pocket    -> 11 O-ring                  groups   1  fixed    0  broken    1  net   -1
+    3 Rectangular passage    -> 22 Rectangular blind step  groups   1  fixed    0  broken    1  net   -1
+    4 6-sided passage        ->  2 Triangular passage      groups   1  fixed    0  broken    1  net   -1
+   17 Rectangular blind slot ->  6 Rectangular through slot  groups   1  fixed    0  broken    1  net   -1
+    9 2-sided through step   ->  6 Rectangular through slot  groups   1  fixed    0  broken    1  net   -1
+    4 6-sided passage        ->  0 Chamfer                 groups   1  fixed    0  broken    1  net   -1
+   10 Slanted through step   ->  8 Rectangular through step  groups   2  fixed    0  broken    2  net   -2
+    8 Rectangular through step ->  6 Rectangular through slot  groups   1  fixed    0  broken    2  net   -2
+    3 Rectangular passage    ->  4 6-sided passage         groups   1  fixed    0  broken    2  net   -2
+    6 Rectangular through slot -> 10 Slanted through step    groups   1  fixed    0  broken    2  net   -2
+   11 O-ring                 -> 12 Blind hole              groups   2  fixed    0  broken    3  net   -3
+   16 Circular end pocket    -> 18 Vertical circular end blind slot  groups   1  fixed    0  broken    3  net   -3
+   14 Rectangular pocket     -> 17 Rectangular blind slot  groups   4  fixed    1  broken    9  net   -8

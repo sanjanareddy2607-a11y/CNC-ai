@@ -1,0 +1,8 @@
+files used: 2000   faces: 60403   wrong faces: 734 (1.22%)
+wrong faces that sit inside predicted-feature groups: 619 (84.3% of all errors; the rest were called Stock and cannot be flagged this way)
+
+A. geometry check (signature mismatch)         groups   533  faces  1813 (3.0% of all)  wrong inside  226 (12.5%)  catches 30.8% of all errors
+B. least confident groups (same #faces as A)   groups   764  faces  1813 (3.0% of all)  wrong inside  486 (26.8%)  catches 66.2% of all errors
+C. flagged by both A and B                     groups   218  faces   473 (0.8% of all)  wrong inside  205 (43.3%)  catches 27.9% of all errors
+D. flagged by A or B (union)                   groups  1079  faces  3153 (5.2% of all)  wrong inside  507 (16.1%)  catches 69.1% of all errors
+random flagging of the same number of faces as A would catch about 3.0% of errors

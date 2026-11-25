@@ -1,0 +1,89 @@
+{
+ "stock": [
+  200,
+  90,
+  20
+ ],
+ "features": [
+  {
+   "kind": "pocket",
+   "x": 118.7,
+   "y": 50.3,
+   "sx": 36,
+   "sy": 30,
+   "depth": 4
+  },
+  {
+   "kind": "hole",
+   "x": 52.8,
+   "y": 62.9,
+   "d": 12,
+   "depth": 10,
+   "through": false
+  },
+  {
+   "kind": "hole",
+   "x": 109.7,
+   "y": 22.0,
+   "d": 12,
+   "depth": 20,
+   "through": true
+  },
+  {
+   "kind": "hole",
+   "x": 126.3,
+   "y": 17.3,
+   "d": 8,
+   "depth": 20,
+   "through": true
+  },
+  {
+   "kind": "hole",
+   "x": 31.4,
+   "y": 58.6,
+   "d": 12,
+   "depth": 8,
+   "through": false
+  },
+  {
+   "kind": "hole",
+   "x": 178.2,
+   "y": 52.4,
+   "d": 6,
+   "depth": 20,
+   "through": true
+  },
+  {
+   "kind": "hole",
+   "x": 179.9,
+   "y": 17.6,
+   "d": 8,
+   "depth": 8,
+   "through": false
+  },
+  {
+   "kind": "hole",
+   "x": 26.8,
+   "y": 40.2,
+   "d": 8,
+   "depth": 8,
+   "through": false
+  },
+  {
+   "kind": "hole",
+   "x": 60.3,
+   "y": 15.6,
+   "d": 12,
+   "depth": 20,
+   "through": true
+  },
+  {
+   "kind": "hole",
+   "x": 157.6,
+   "y": 12.7,
+   "d": 8,
+   "depth": 20,
+   "through": true
+  }
+ ]
+}

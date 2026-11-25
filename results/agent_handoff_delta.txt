@@ -1,0 +1,117 @@
+HANDOFF DELTA: CNC-AI Project State After Phase 5 & 8 Completion
+Date: 2026-10-14
+===============================================================================
+
+This block describes the new state of the project for the next assistant.
+Copy-paste this as context for a new session.
+
+===============================================================================
+WHAT IS NOW DONE (was not done before this session)
+===============================================================================
+
+Phase 5 (Overlapping Features):
+  - src/eval_overlap_v3.py  -- NEW: 4-mode evaluation script (not eval_overlap.py)
+  - src/make_fresh3_parts.py -- NEW: Set 3 generator (seeds H2-*, fourholes group)
+  - data/raw/fresh3/        -- NEW: 195 .step + .json files (Set 3, EVIDENCE)
+  - results/fresh3_eval.txt  -- EVIDENCE SET 3 EVALUATION (run once, never re-run)
+  - results/fresh3_eval.csv  -- same, CSV format
+  - results/overlap_eval_v3.txt/csv  -- Set 1 eval with 4 modes (DEVELOPMENT)
+  - results/heldout_eval_v3.txt/csv  -- Set 2 eval with 4 modes (DEVELOPMENT)
+  - results/failure_cases.txt        -- Detailed failure analysis, 7 failing parts
+  - results/diag3_inspect_*.txt      -- inspect_faces.py for all 7 failing parts
+  - results/diag3_compare_*.txt      -- compare_axis_modes.py for all 7 failing parts
+
+Phase 8 (Tables and Figures):
+  - results/paper_tables/T1_model_comparison.{txt,csv}
+  - results/paper_tables/T2_validation_review_flags.{txt,csv}
+  - results/paper_tables/T3_axis_orientation_convention.{txt,csv}
+  - results/paper_tables/T4_overlap_comprehensive.{txt,csv}
+  - results/paper_tables/T5_machining_strategies.{txt,csv}
+  - results/paper_tables/T6_gcode_checker_results.{txt,csv}
+  - results/paper_tables/T7_limitations_list.{txt,csv}
+  - results/figures/gnn_confusion_matrix.png  (300 dpi, 25-class GNN CM)
+  - results/figures/graph_example.png         (300 dpi, AAG of part6_plate.step)
+  - results/figures/README.txt                (index of CAMotics screenshots)
+  - src/plot_confusion_matrix.py              (helper script for confusion matrix)
+  - src/make_graph_figure.py                  (helper script for AAG figure)
+  - src/build_paper_tables.py                 (helper script for all T1-T7 tables)
+
+Freeze and Safety:
+  - src/m4_feature_grouper_v3_frozen.py  -- exact copy at M1
+  - src/m4_feature_grouper_backup_m3.py  -- backup before M3 edit
+  - results/freeze_manifest_v3.txt       -- SHA-256 of 40 files at M1
+  - results/freeze_v3.zip                -- archive of src/ + tables/ at M1
+  - results/agent_log.md                 -- append-only action log (all milestones)
+  - results/agent_plan.md                -- initial plan and discrepancy notes
+  - results/agent_final_summary.txt      -- this session's final summary
+  - results/agent_handoff_delta.txt      -- this file
+
+Regression:
+  - results/reg_before_*.txt  (6 files: part6, twoholes010, twoholes_same001,
+                                threeholes001, benchmark, gcode) -- M2 baselines
+  - results/reg_m3_*.txt      (6 files same names) -- identical to M2 after M3 edit
+  - results/reg_after_benchmark.txt  -- identical to M2 baseline (M8 regression)
+  - results/reg_after_gcode.txt      -- identical to M2 baseline (M8 regression)
+
+Environment:
+  - results/env_cnc_freeze.txt  -- pip freeze cnc env
+  - results/env_cq_freeze.txt   -- pip freeze cq env
+  - results/fresh3_load_check.txt -- 195/195 Set 3 STEP files load successfully
+
+===============================================================================
+WHAT IS FROZEN (NEVER EDIT)
+===============================================================================
+
+All frozen files from original brief PLUS:
+  - results/fresh3_eval.txt  and  results/fresh3_eval.csv  (the evidence run)
+  - results/diag3_*.txt (diagnostic outputs)
+  - results/failure_cases.txt
+
+Allowed-edit file:
+  - src/m4_feature_grouper.py  -- has ONE change from M3:
+      use_or_rule=True added as optional keyword to extract_features()
+      All callers that don't pass use_or_rule still behave exactly as before.
+      Frozen v3 copy (before M3 edit): src/m4_feature_grouper_v3_frozen.py
+      Manifest hash of current grouper is different from manifest (documented).
+
+===============================================================================
+WHAT REMAINS / OPEN QUESTIONS
+===============================================================================
+
+1. PAPER WRITING: All numbers, tables, and figures are ready. No paper text
+   has been written (brief explicitly says "no paper writing").
+
+2. SILENT FAILURE LIMIT (threeholes020):
+   Three tightly-overlapping through holes cause the central cylinder to be
+   bisected geometrically. Both fragments have conf=1.00 individually, so the
+   review flag does not fire. This is documented in failure_cases.txt as a
+   known architectural limit. No code change was made. If this needs fixing,
+   a new set 4 would be required (H5 rule applies).
+
+3. TWOHOLES_SAME RESIDUAL FAILURES (3 of 195 in Set 3, 4 of 160 in Set 2):
+   These result from the GNN predicting cylinders as O-ring (class 11) and the
+   shared floor as blind hole (class 12), causing the floor to land in a separate
+   connected component from the cylinders. The O-ring rule is bypassed because
+   it only fires when the entire connected component is labeled O-ring.
+   The review flag DOES fire on all these cases (none are silent in Sets 1/2/3
+   except threeholes020 which is a different mechanism). A more targeted rule
+   exists in principle but requires set 4 per H5.
+
+4. TABLE T5 DATA CROSS-CHECK: The benchmark averages in T5_machining_strategies.txt
+   are computed from results/benchmark_strategies.csv (saved file). The part6_plate
+   numbers in T5 are from results/reg_before_part6.txt. The strategy B numbers for
+   part6 were read from reg_before_part6.txt output, which shows B: 18 changes,
+   370.7 mm (not in brief's hard anchors but taken directly from saved file).
+
+===============================================================================
+KEY FILE LOCATIONS SUMMARY
+===============================================================================
+
+Evidence data:    data/raw/fresh3/         (195 parts, Set 3)
+Evidence results: results/fresh3_eval.txt, results/fresh3_eval.csv
+Development data: data/raw/overlap/        (100 parts, Set 1)
+                  data/raw/heldout/        (160 parts, Set 2)
+GNN checkpoint:   results/best_gnn.pt      (DO NOT MODIFY)
+Tables:           results/paper_tables/    (T1-T7, .txt and .csv)
+Figures:          results/figures/         (confusion matrix, graph, screenshots)
+Log:              results/agent_log.md     (append-only)

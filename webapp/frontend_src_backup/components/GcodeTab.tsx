@@ -1,0 +1,99 @@
+import React, { useState } from "react";
+import type { GcodeData, StrategyData } from "../types";
+import { getGcodeDownloadUrl } from "../api";
+
+interface GcodeTabProps {
+  gcode: GcodeData;
+  strategies: Record<string, StrategyData>;
+}
+
+export const GcodeTab: React.FC<GcodeTabProps> = ({ gcode, strategies }) => {
+  const [selectedStrat, setSelectedStrat] = useState<string>("D");
+  const [copied, setCopied] = useState(false);
+
+  const downloadUrl = getGcodeDownloadUrl(gcode.job_id, selectedStrat);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(gcode.text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
+  const lines = gcode.text.split("\n");
+
+  return (
+    <div className="tab-pane gcode-tab">
+      {/* Top Warning Banner */}
+      <div className="gcode-warning-banner">
+        ⚠️ <strong>Notice:</strong> This G-code is simulation-verified research code. It assumes 6061-T6 aluminium on a Haas VF-2 class machine. No tool length offsets or fixture touches are embedded. Always run an air cut or graphic dry run first.
+      </div>
+
+      {/* Toolbar Controls */}
+      <div className="gcode-toolbar">
+        <div className="strategy-selector">
+          <label htmlFor="strategy-select">
+            <strong>Strategy:</strong>
+          </label>
+          <select
+            id="strategy-select"
+            value={selectedStrat}
+            onChange={(e) => setSelectedStrat(e.target.value)}
+            className="select-strategy"
+          >
+            <option value="D">Strategy D (Tool-Grouped + TSP Route) - Recommended</option>
+            <option value="C">Strategy C (Tool-Grouped, Found Order)</option>
+            <option value="B">Strategy B (Spatial Only, Found Tools)</option>
+            <option value="A">Strategy A (Naive Feature-by-Feature)</option>
+          </select>
+        </div>
+
+        <div className="gcode-actions">
+          <button type="button" className="btn-secondary btn-sm" onClick={handleCopy}>
+            {copied ? "✓ Copied!" : "📋 Copy to Clipboard"}
+          </button>
+          <a
+            href={downloadUrl}
+            download={`${gcode.job_id}_strategy_${selectedStrat}.nc`}
+            className="btn-primary btn-sm"
+          >
+            ⬇️ Download .nc File
+          </a>
+        </div>
+      </div>
+
+      {/* G-code metadata */}
+      <div className="gcode-meta">
+        <span>Job ID: <code>{gcode.job_id}</code></span>
+        <span>Showing preview (first {Math.min(lines.length, 400)} lines of {gcode.line_count} total)</span>
+      </div>
+
+      {/* Syntax Highlighted G-code Viewer */}
+      <div className="gcode-viewer">
+        <pre className="code-content">
+          {lines.map((line, idx) => {
+            const lineNum = idx + 1;
+            let className = "code-line";
+
+            if (line.startsWith("(")) {
+              className += " comment-line";
+            } else if (line.startsWith("G0")) {
+              className += " rapid-line";
+            } else if (line.startsWith("G1")) {
+              className += " cut-line";
+            } else if (line.includes("M6") || line.startsWith("T")) {
+              className += " toolchange-line";
+            }
+
+            return (
+              <div key={idx} className={className}>
+                <span className="line-number">{lineNum}</span>
+                <span className="line-text">{line}</span>
+              </div>
+            );
+          })}
+        </pre>
+      </div>
+    </div>
+  );
+};

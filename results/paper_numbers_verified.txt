@@ -1,0 +1,8 @@
+GNN test (m3_train, results\colab_full\...\gnn_metrics.json): accuracy 0.9863, macro-F1 0.9775, 268,982 faces, majority baseline 0.2236, 30 epochs.
+MLP test (mlp_metrics.json): accuracy 0.4353, macro-F1 0.2461, 20 epochs.
+GNN weakest classes (T1): rectangular through slot F1 0.9074; blind hole precision 0.9284; chamfer F1 0.9600.
+Validation sample (2,000 files, 60,403 faces, flag_eval_val_off1.txt): accuracy 98.78%, macro-F1 0.9799; confidence flag catches 66.2% of errors at 3.0% review cost; geometry check 30.8%; union 69.1% at 5.2%.
+SET 3 (fresh3_eval.txt, evidence): clean 268/268, 0 extra, 0 failing (40 parts). Overlapping 775/778 found, 6 extra, 3 failing of 155 parts (1 silent). Inside overlap groups 377/380. fourholes 80/80. False-alarm rate 0.261 (202/775) on overlapping parts, 0.000 on clean parts. Rule-relabelled features: 127, all flagged.
+SET 3 ablation inside overlap groups (class-aware recall): model as trained 0.555; axis fix only 0.658; rule only 0.776; axis fix + rule 0.992. Silent failing parts: axis fix only 14 (all threeholes); axis fix + rule 1.
+Benchmark (25 plates, 209 features): 209/209; tool changes 57.2% fewer; time saved A to D 12.7/23.3/36.6/43.8% at 1.2/3/8/15 s; C to D 3.1/2.8/2.1/1.5%; D beats A on 25/25 plates at 1.2 s and 14/25 at 0 s.
+G-code checker: 50 of 50 programs, 0 failures, 17 rules.

@@ -1,0 +1,25 @@
+﻿data\raw\fresh3\twoholes_same013.step: 14 faces (stock faces hidden)
+ face  type radius   area | raw prediction              | axis-fixed prediction
+    6  1     3.0   226.2 | 1 Through hole        0.49 | 12 Blind hole         1.00   <-- differs
+    7  1     3.0   282.7 | 1 Through hole        0.52 | 12 Blind hole         1.00   <-- differs
+    8  1     5.0   307.3 | 1 Through hole        0.63 | 11 O-ring             0.62   <-- differs
+    9  1     4.0   229.1 | 1 Through hole        0.62 | 11 O-ring             0.62   <-- differs
+   10  1     4.0   502.7 | 1 Through hole        1.00 | 1 Through hole        1.00
+   11  0     0.0    28.3 | 1 Through hole        0.73 | 12 Blind hole         1.00   <-- differs
+   12  0     0.0    28.3 | 1 Through hole        0.75 | 12 Blind hole         1.00   <-- differs
+   13  0     0.0   121.7 | 1 Through hole        0.88 | 12 Blind hole         0.51   <-- differs
+
+features found (RAW):
+  Through hole           conf 0.61  D6.0  centre (39,49)  faces [6, 11]
+  Through hole           conf 0.63  D6.0  centre (80,27)  faces [7, 12]
+  Through hole           conf 0.75  D10.0  centre (74,70)  faces [8, 13]
+  Through hole           conf 0.75  D8.0  centre (68,66)  faces [9, 13]
+  Through hole           conf 1.00  D8.0  centre (105,62)  faces [10]
+
+features found (AXIS-FIXED):
+  Blind hole             conf 1.00  D6.0  centre (39,49)  faces [6, 11]
+  Blind hole             conf 1.00  D6.0  centre (80,27)  faces [7, 12]
+  O-ring                 conf 0.62        centre (74,70)  faces [8]
+  O-ring                 conf 0.62        centre (68,66)  faces [9]
+  Through hole           conf 1.00  D8.0  centre (105,62)  faces [10]
+  Blind hole             conf 0.51        centre (72,68)  faces [13]

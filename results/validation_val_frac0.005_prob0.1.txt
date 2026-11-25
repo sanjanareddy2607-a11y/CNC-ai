@@ -1,0 +1,23 @@
+files used: 2000  (skipped 0)   faces: 60042
+groups: 14560  flagged (pattern did not fit): 587  relabeled: 91
+face accuracy   before: 0.9848   after: 0.9846
+macro-F1        before: 0.9763   after: 0.9759
+faces fixed (wrong -> right): 77   faces broken (right -> wrong): 92   net: -15
+per true class (fixed / broken):
+   class  0 Chamfer                    fixed    2  broken    0
+   class  2 Triangular passage         fixed    1  broken    3
+   class  3 Rectangular passage        fixed    0  broken   26
+   class  6 Rectangular through slot   fixed   33  broken    8
+   class  7 Circular through slot      fixed    1  broken    0
+   class  8 Rectangular through step   fixed    7  broken    4
+   class  9 2-sided through step       fixed    4  broken    0
+   class 10 Slanted through step       fixed    6  broken    5
+   class 11 O-ring                     fixed    7  broken    4
+   class 12 Blind hole                 fixed    0  broken   17
+   class 14 Rectangular pocket         fixed    0  broken    2
+   class 16 Circular end pocket        fixed    0  broken    8
+   class 17 Rectangular blind slot     fixed    0  broken    6
+   class 18 Vertical circular end blind slot fixed    8  broken    0
+   class 19 Horizontal circular end blind slot fixed    3  broken    0
+   class 20 Triangular blind step      fixed    0  broken    1
+   class 22 Rectangular blind step     fixed    5  broken    8

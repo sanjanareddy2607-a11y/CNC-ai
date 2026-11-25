@@ -1,0 +1,82 @@
+{
+ "category": "fourholes",
+ "stock": [
+  140,
+  90,
+  20
+ ],
+ "features": [
+  {
+   "kind": "hole",
+   "x": 97.5,
+   "y": 49.1,
+   "d": 10,
+   "depth": 12,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 99.8,
+   "y": 56.8,
+   "d": 12,
+   "depth": 12,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 102.7,
+   "y": 66.5,
+   "d": 12,
+   "depth": 12,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "hole",
+   "x": 104.7,
+   "y": 73.3,
+   "d": 6,
+   "depth": 12,
+   "through": false,
+   "in_overlap": true
+  },
+  {
+   "kind": "pocket",
+   "x": 42.0,
+   "y": 57.6,
+   "sx": 36,
+   "sy": 24,
+   "depth": 8,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 115.2,
+   "y": 16.7,
+   "d": 6,
+   "depth": 12,
+   "through": false,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 102.4,
+   "y": 25.7,
+   "d": 6,
+   "depth": 20,
+   "through": true,
+   "in_overlap": false
+  },
+  {
+   "kind": "hole",
+   "x": 128.9,
+   "y": 11.6,
+   "d": 6,
+   "depth": 15,
+   "through": false,
+   "in_overlap": false
+  }
+ ]
+}

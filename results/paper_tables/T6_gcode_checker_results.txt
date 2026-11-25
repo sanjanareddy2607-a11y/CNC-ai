@@ -1,0 +1,26 @@
+TABLE T6: CNC G-CODE POST-PROCESSOR VERIFICATION RULES
+Sources: results/reg_after_gcode.txt
+         src/check_gcode.py
+Program Summary: 50 of 50 CNC programs passed (25 plates x Strategies A and D)
+===============================================================================================
+#   Rule Verified                                           Checks     Failed   Pass Rate 
+-----------------------------------------------------------------------------------------------
+1   every move has G0 or G1                                 8872       0        100.0     %
+2   not deeper than plate + breakthrough allowance          8872       0        100.0     %
+3   inside plate footprint                                  8817       0        100.0     %
+4   spindle on and tool chosen while cutting                4066       0        100.0     %
+5   tool exists in tool library                             4066       0        100.0     %
+6   sideways rapids stay at safe height                     1054       0        100.0     %
+7   rapid down only into already-cut spots                  870        0        100.0     %
+8   each true hole has a drill of the right diameter        318        0        100.0     %
+9   each true hole has a spot drill                         318        0        100.0     %
+10  no drilling at places without a true hole               318        0        100.0     %
+11  through holes break through                             168        0        100.0     %
+12  blind hole depth correct                                150        0        100.0     %
+13  each true pocket has end-mill cuts                      100        0        100.0     %
+14  pocket depth correct                                    100        0        100.0     %
+15  pocket walls reached by the finishing pass              100        0        100.0     %
+16  starts at safe height                                   50         0        100.0     %
+17  ends with M30                                           50         0        100.0     %
+===============================================================================================
+Result: 0 rule violations across all 50 generated production G-code programs.

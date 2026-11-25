@@ -1,0 +1,23 @@
+﻿data\raw\heldout\twoholes_same010.step: 13 faces (stock faces hidden)
+ face  type radius   area | raw prediction              | axis-fixed prediction
+    6  1     3.0   282.7 | 1 Through hole        0.51 | 12 Blind hole         1.00   <-- differs
+    7  1     4.0   201.1 | 12 Blind hole         0.49 | 12 Blind hole         1.00
+    8  1     5.0   240.4 | 1 Through hole        0.60 | 11 O-ring             0.51   <-- differs
+    9  1     5.0   240.4 | 1 Through hole        0.60 | 11 O-ring             0.51   <-- differs
+   10  0     0.0    28.3 | 1 Through hole        0.73 | 12 Blind hole         1.00   <-- differs
+   11  0     0.0    50.3 | 1 Through hole        0.71 | 12 Blind hole         1.00   <-- differs
+   12  0     0.0   145.1 | 1 Through hole        0.85 | 12 Blind hole         0.58   <-- differs
+
+features found (RAW):
+  Through hole           conf 0.62  D6.0  centre (74,11)  faces [6, 10]
+  Blind hole             conf 0.49  D8.0  centre (53,35)  faces [7]
+  Through hole           conf 0.72  D10.0  centre (150,42)  faces [8, 12]
+  Through hole           conf 0.72  D10.0  centre (151,50)  faces [9, 12]
+  Through hole           conf 0.71        centre (53,35)  faces [11]
+
+features found (AXIS-FIXED):
+  Blind hole             conf 1.00  D6.0  centre (74,11)  faces [6, 10]
+  Blind hole             conf 1.00  D8.0  centre (53,35)  faces [7, 11]
+  O-ring                 conf 0.51        centre (150,42)  faces [8]
+  O-ring                 conf 0.51        centre (151,50)  faces [9]
+  Blind hole             conf 0.58        centre (151,46)  faces [12]

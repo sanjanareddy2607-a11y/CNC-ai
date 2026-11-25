@@ -1,0 +1,21 @@
+﻿data\raw\heldout\twoholes_same006.step: 20 faces
+  0 pred 24 24 Stock                       conf 1.00 | {'type': 0, 'area': 3000.0, 'dir': (-1.0, -0.0, -0.0), 'radius': 0.0}
+  1 pred 24 24 Stock                       conf 1.00 | {'type': 0, 'area': 4800.0, 'dir': (-0.0, -1.0, -0.0), 'radius': 0.0}
+  2 pred 24 24 Stock                       conf 1.00 | {'type': 0, 'area': 15193.64797635161, 'dir': (0.0, 0.0, 1.0), 'radius': 0.0}
+  3 pred 24 24 Stock                       conf 1.00 | {'type': 0, 'area': 4800.0, 'dir': (0.0, 1.0, 0.0), 'radius': 0.0}
+  4 pred 24 24 Stock                       conf 1.00 | {'type': 0, 'area': 15999.999999999996, 'dir': (-0.0, -0.0, -1.0), 'radius': 0.0}
+  5 pred 24 24 Stock                       conf 1.00 | {'type': 0, 'area': 3000.0, 'dir': (1.0, 0.0, 0.0), 'radius': 0.0}
+  6 pred 11 11 O-ring                      conf 0.55 | {'type': 1, 'area': 265.71569227055994, 'dir': (-0.0, -0.0, -1.0), 'radius': 5.0}
+  7 pred 11 11 O-ring                      conf 0.55 | {'type': 1, 'area': 265.71569227062, 'dir': (-0.0, -0.0, -1.0), 'radius': 5.0}
+  8 pred 12 12 Blind hole                  conf 1.00 | {'type': 1, 'area': 301.59289474464, 'dir': (-0.0, -0.0, -1.0), 'radius': 6.0}
+  9 pred 12 12 Blind hole                  conf 1.00 | {'type': 1, 'area': 301.59289474464003, 'dir': (-0.0, -0.0, -1.0), 'radius': 4.0}
+ 10 pred 14 14 Rectangular pocket          conf 1.00 | {'type': 0, 'area': 119.99999999999997, 'dir': (-1.0, 0.0, 0.0), 'radius': 0.0}
+ 11 pred 14 14 Rectangular pocket          conf 1.00 | {'type': 0, 'area': 144.0, 'dir': (0.0, -1.0, 0.0), 'radius': 0.0}
+ 12 pred 14 14 Rectangular pocket          conf 1.00 | {'type': 0, 'area': 144.0, 'dir': (0.0, 1.0, 0.0), 'radius': 0.0}
+ 13 pred 14 14 Rectangular pocket          conf 1.00 | {'type': 0, 'area': 119.99999999999997, 'dir': (1.0, 0.0, -0.0), 'radius': 0.0}
+ 14 pred 12 12 Blind hole                  conf 1.00 | {'type': 1, 'area': 282.7433388231, 'dir': (-0.0, -0.0, -1.0), 'radius': 3.0}
+ 15 pred 12 12 Blind hole                  conf 0.53 | {'type': 0, 'area': 134.7148717794091, 'dir': (0.0, 0.0, 1.0), 'radius': 0.0}
+ 16 pred 12 12 Blind hole                  conf 1.00 | {'type': 0, 'area': 113.09733552923258, 'dir': (0.0, 0.0, 1.0), 'radius': 0.0}
+ 17 pred 12 12 Blind hole                  conf 1.00 | {'type': 0, 'area': 50.26548245743667, 'dir': (0.0, 0.0, 1.0), 'radius': 0.0}
+ 18 pred 14 14 Rectangular pocket          conf 1.00 | {'type': 0, 'area': 480.0, 'dir': (0.0, 0.0, 1.0), 'radius': 0.0}
+ 19 pred 12 12 Blind hole                  conf 1.00 | {'type': 0, 'area': 28.274333882308145, 'dir': (0.0, 0.0, 1.0), 'radius': 0.0}

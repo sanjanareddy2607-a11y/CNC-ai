@@ -1,0 +1,158 @@
+# src/m6_gcode_writer.py
+import math
+from m5_process_planner import (TOOLS_BY_ID, cutting_data, SAFE_CLEAR, R_PLANE, FINISH_ALLOW,
+                                RAPID_MM_MIN, TOOL_CHANGE_S)
+
+TOOL_CHANGE_Z = 20.0     # height above stock top for tool changes
+PECK_CLEAR = 0.5         # after a retract, rapid back down to this far above the last cut depth
+
+
+class Emitter:
+    def __init__(self):
+        self.lines = []
+        self.pos = [0.0, 0.0, TOOL_CHANGE_Z]
+        self.cut_min = 0.0
+        self.rapid_mm = 0.0
+        self.tool_changes = 0
+
+    def raw(self, s):
+        self.lines.append(s)
+
+    def comment(self, s):
+        self.lines.append("(" + s.replace("(", "[").replace(")", "]") + ")")
+
+    def _move(self, x, y, z):
+        new = [self.pos[0] if x is None else x, self.pos[1] if y is None else y,
+               self.pos[2] if z is None else z]
+        d = math.dist(self.pos, new)
+        self.pos = new
+        return d
+
+    @staticmethod
+    def _fmt(x, y, z):
+        s = ""
+        if x is not None:
+            s += f" X{x:.3f}"
+        if y is not None:
+            s += f" Y{y:.3f}"
+        if z is not None:
+            s += f" Z{z:.3f}"
+        return s
+
+    def g0(self, x=None, y=None, z=None):
+        d = self._move(x, y, z)
+        if d < 1e-9:                      # already there: do not print a useless line
+            return
+        self.rapid_mm += d
+        self.lines.append("G0" + self._fmt(x, y, z))
+
+    def g1(self, x=None, y=None, z=None, f=100):
+        self.cut_min += self._move(x, y, z) / f
+        self.lines.append("G1" + self._fmt(x, y, z) + f" F{f:.0f}")
+
+
+def drill_block(em, op, tool, cd):
+    """Drilling written as plain moves (no G81/G83), so every simulator and machine understands it."""
+    x, y, depth = op["x"], op["y"], op["depth"]
+    if em.pos[2] < R_PLANE:
+        em.g0(z=R_PLANE)
+    em.g0(x=x, y=y)
+    em.g0(z=R_PLANE)
+    if op["kind"] == "spot":
+        em.g1(z=-depth, f=cd["feed"])
+        em.g0(z=R_PLANE)
+        return
+    q = max(1.0, float(tool["diameter_mm"]))          # peck depth = one diameter
+    z = 0.0
+    while z > -depth + 1e-6:
+        target = max(z - q, -depth)
+        if z < 0:
+            em.g0(z=z + PECK_CLEAR)                   # rapid down to just above the last depth
+        em.g1(z=target, f=cd["feed"])
+        em.g0(z=R_PLANE)                              # full retract to clear the chips
+        z = target
+
+
+def pocket_block(em, op, tool, cd):
+    x0, y0, x1, y1 = op["bbox2d"]
+    D = float(tool["diameter_mm"])
+    r = D / 2.0
+    xa, xb = x0 + r + FINISH_ALLOW, x1 - r - FINISH_ALLOW
+    ya, yb = y0 + r + FINISH_ALLOW, y1 - r - FINISH_ALLOW
+    if xa > xb or ya > yb:
+        em.comment("SKIPPED: tool too large for this pocket")
+        return
+    depth = op["depth"]
+    ap = max(0.1, min(cd["ap"], depth))
+    ae = max(0.1, cd["ae"])
+    ys, y = [], ya
+    while y < yb - 1e-6:
+        ys.append(y)
+        y += ae
+    ys.append(yb)
+    levels, z = [], 0.0
+    while z > -depth + 1e-6:
+        z = max(z - ap, -depth)
+        levels.append(z)
+    prev = 0.0
+    for z in levels:                                    # roughing, one zig-zag per depth level
+        em.g0(z=R_PLANE)
+        em.g0(x=xa, y=ya)
+        em.g0(z=prev + PECK_CLEAR)                      # rapid down through air / already-cut area
+        em.g1(z=z, f=cd["plunge"])
+        for i, yy in enumerate(ys):
+            if i > 0:
+                em.g1(y=yy, f=cd["feed"])
+            em.g1(x=(xb if i % 2 == 0 else xa), f=cd["feed"])
+        em.g0(z=R_PLANE)
+        prev = z
+    em.comment("finishing pass along the walls at full depth")
+    em.g0(x=xa, y=ya)
+    em.g0(z=-depth + PECK_CLEAR)
+    em.g1(z=-depth, f=cd["plunge"])
+    cx0, cy0, cx1, cy1 = x0 + r, y0 + r, x1 - r, y1 - r
+    for px, py in [(cx0, cy0), (cx1, cy0), (cx1, cy1), (cx0, cy1), (cx0, cy0), (xa, ya)]:
+        em.g1(x=px, y=py, f=cd["feed"])
+    em.g0(z=SAFE_CLEAR)
+
+
+def write_gcode(seq, stock, path, title):
+    sx, sy, sz = stock["xmax"] - stock["xmin"], stock["ymax"] - stock["ymin"], stock["zmax"] - stock["zmin"]
+    em = Emitter()
+    em.comment(title)
+    em.comment("units mm; work zero: X0 Y0 = stock corner (min X, min Y), Z0 = top of stock")
+    em.comment(f"stock size X{sx:.2f} Y{sy:.2f} Z{sz:.2f}")
+    em.comment("drilling is written as plain G0/G1 moves with pecking (no canned cycles)")
+    em.raw("G21 G90 G17 G54 G40 G49 G80 G94")
+    em.raw(f"G0 Z{TOOL_CHANGE_Z:.3f}")                 # start from a safe height
+    current, tools_used = None, []
+    for op in seq:
+        tool = TOOLS_BY_ID[op["tool"]]
+        cd = cutting_data(tool)
+        num = int(op["tool"].lstrip("T"))
+        if op["tool"] != current:
+            em.g0(z=TOOL_CHANGE_Z)
+            em.raw("M5")
+            em.raw(f"T{num} M6")
+            em.raw(f"S{cd['rpm']} M3")
+            em.tool_changes += 1
+            current = op["tool"]
+            tools_used.append({"number": num, "type": tool["type"], "diameter": float(tool["diameter_mm"])})
+        em.comment(op["label"])
+        if op.get("review"):
+            em.comment("REVIEW BEFORE CUTTING: " + op["review"])
+        if op["kind"] in ("spot", "drill"):
+            drill_block(em, op, tool, cd)
+        else:
+            em.g0(z=SAFE_CLEAR)
+            em.g0(x=op["bbox2d"][0], y=op["bbox2d"][1])
+            pocket_block(em, op, tool, cd)
+    em.raw("M5")
+    em.g0(z=TOOL_CHANGE_Z)
+    em.g0(x=0.0, y=0.0)
+    em.raw("M30")
+    with open(path, "w") as f:
+        f.write("\n".join(em.lines) + "\n")
+    est = em.cut_min + em.rapid_mm / RAPID_MM_MIN + em.tool_changes * TOOL_CHANGE_S / 60.0
+    return {"est_min": est, "tool_changes": em.tool_changes, "rapid_mm": em.rapid_mm,
+            "cut_min": em.cut_min, "tools": tools_used, "lines": len(em.lines)}

@@ -1,0 +1,33 @@
+﻿
+PART: part6_plate   faces: 28   features found: 10
+stock: X160.0 x Y100.0 x Z20.0 mm
+
+FEATURES
+   0 Blind hole                 approach +Z    D6.00 6.0x6.0 depth 12.0    conf 1.00  -> machined
+   1 Through hole               approach +Z    D10.00 10.0x10.0 depth 20.0 conf 1.00  -> machined
+   2 Rectangular pocket         approach +Z    30.0x20.0 depth 8.0         conf 1.00  -> machined
+   3 Through hole               approach +Z    D10.00 10.0x10.0 depth 20.0 conf 1.00  -> machined
+   4 Through hole               approach +Z    D10.00 10.0x10.0 depth 20.0 conf 1.00  -> machined
+   5 Through hole               approach +Z    D10.00 10.0x10.0 depth 20.0 conf 1.00  -> machined
+   6 Blind hole                 approach +Z    D6.00 6.0x6.0 depth 12.0    conf 1.00  -> machined
+   7 Rectangular pocket         approach +Z    24.0x16.0 depth 6.0         conf 1.00  -> machined
+   8 Blind hole                 approach +Z    D6.00 6.0x6.0 depth 12.0    conf 1.00  -> machined
+   9 Blind hole                 approach +Z    D6.00 6.0x6.0 depth 12.0    conf 1.00  -> machined
+
+STRATEGY COMPARISON (same operations; time in minutes, rough estimate)
+  strategy                                       changes  travel mm  t@1.2s    t@3s    t@8s   t@15s
+  A naive: feature by feature, found order            18      444.9    1.54    2.08    3.58    5.68
+  B feature order optimized, no tool grouping         18      370.7    1.51    2.05    3.55    5.65
+  C tool-grouped, found order                          5     1172.8    1.32    1.47    1.89    2.47
+  D tool-grouped + shortest route (ours)               5      849.8    1.26    1.41    1.82    2.41
+
+  ours (D) vs naive (A): tool changes 72% less, XY travel 91% MORE
+    time at 1.2 s per tool change: 19% less
+    time at 3 s per tool change: 32% less
+    time at 8 s per tool change: 49% less
+    time at 15 s per tool change: 58% less
+  (t@Xs = estimated total minutes if one tool change takes X seconds)
+
+wrote data\gcode_out\part6_plate.nc  (234 lines)
+wrote data\gcode_out\part6_plate_naive.nc
+wrote data\gcode_out\part6_plate_camotics_setup.txt

@@ -1,0 +1,168 @@
+class 0 Chamfer: 777 groups, 15 different signatures
+    82.2%  faces=1 planes=1 cyl=0 other=0 approach=none
+     6.2%  faces=1 planes=0 cyl=0 other=1 approach=none
+     4.0%  faces=4 planes=2 cyl=0 other=2 approach=none
+     1.5%  faces=2 planes=2 cyl=0 other=0 approach=none
+     1.5%  faces=3 planes=1 cyl=0 other=2 approach=none
+     0.9%  faces=3 planes=2 cyl=0 other=1 approach=none
+class 1 Through hole: 898 groups, 16 different signatures
+    33.4%  faces=1 planes=0 cyl=1 other=0 approach=+X
+    29.7%  faces=1 planes=0 cyl=1 other=0 approach=+Y
+    29.3%  faces=1 planes=0 cyl=1 other=0 approach=+Z
+     2.3%  faces=2 planes=0 cyl=2 other=0 approach=+Z
+     1.6%  faces=2 planes=0 cyl=2 other=0 approach=+X
+     1.4%  faces=2 planes=0 cyl=2 other=0 approach=+Y
+class 2 Triangular passage: 823 groups, 8 different signatures
+    87.5%  faces=3 planes=3 cyl=0 other=0 approach=none
+     8.0%  faces=4 planes=4 cyl=0 other=0 approach=none
+     3.0%  faces=2 planes=2 cyl=0 other=0 approach=none
+     0.6%  faces=1 planes=1 cyl=0 other=0 approach=none
+     0.5%  faces=5 planes=5 cyl=0 other=0 approach=none
+     0.1%  faces=4 planes=4 cyl=0 other=0 approach=+X
+class 3 Rectangular passage: 739 groups, 18 different signatures
+    73.9%  faces=4 planes=4 cyl=0 other=0 approach=none
+    16.1%  faces=5 planes=5 cyl=0 other=0 approach=none
+     4.2%  faces=6 planes=6 cyl=0 other=0 approach=none
+     0.8%  faces=7 planes=7 cyl=0 other=0 approach=none
+     0.7%  faces=3 planes=3 cyl=0 other=0 approach=+Y
+     0.5%  faces=3 planes=3 cyl=0 other=0 approach=-Z
+class 4 6-sided passage: 777 groups, 14 different signatures
+    75.5%  faces=6 planes=6 cyl=0 other=0 approach=none
+     4.9%  faces=7 planes=7 cyl=0 other=0 approach=none
+     4.2%  faces=9 planes=9 cyl=0 other=0 approach=none
+     4.1%  faces=2 planes=2 cyl=0 other=0 approach=none
+     3.6%  faces=8 planes=8 cyl=0 other=0 approach=none
+     2.4%  faces=10 planes=10 cyl=0 other=0 approach=none
+class 5 Triangular through slot: 271 groups, 9 different signatures
+    86.3%  faces=2 planes=2 cyl=0 other=0 approach=none
+     7.4%  faces=3 planes=3 cyl=0 other=0 approach=none
+     3.3%  faces=1 planes=1 cyl=0 other=0 approach=none
+     1.1%  faces=1 planes=1 cyl=0 other=0 approach=+Z
+     0.4%  faces=1 planes=1 cyl=0 other=0 approach=-X
+     0.4%  faces=1 planes=1 cyl=0 other=0 approach=-Z
+class 6 Rectangular through slot: 299 groups, 30 different signatures
+    12.7%  faces=3 planes=3 cyl=0 other=0 approach=+Z
+    12.0%  faces=3 planes=3 cyl=0 other=0 approach=-X
+    11.0%  faces=3 planes=3 cyl=0 other=0 approach=+X
+    10.7%  faces=3 planes=3 cyl=0 other=0 approach=-Z
+    10.0%  faces=3 planes=3 cyl=0 other=0 approach=-Y
+     9.7%  faces=4 planes=4 cyl=0 other=0 approach=none
+class 7 Circular through slot: 251 groups, 6 different signatures
+    37.1%  faces=1 planes=0 cyl=1 other=0 approach=+Y
+    28.7%  faces=1 planes=0 cyl=1 other=0 approach=+X
+    23.9%  faces=1 planes=0 cyl=1 other=0 approach=+Z
+     9.2%  faces=2 planes=1 cyl=1 other=0 approach=none
+     0.8%  faces=3 planes=2 cyl=1 other=0 approach=none
+     0.4%  faces=3 planes=1 cyl=2 other=0 approach=none
+class 8 Rectangular through step: 829 groups, 17 different signatures
+    29.1%  faces=2 planes=2 cyl=0 other=0 approach=-Z
+    27.6%  faces=2 planes=2 cyl=0 other=0 approach=+Z
+    15.0%  faces=2 planes=2 cyl=0 other=0 approach=+X
+    14.0%  faces=2 planes=2 cyl=0 other=0 approach=-X
+     2.8%  faces=3 planes=3 cyl=0 other=0 approach=-Z
+     2.1%  faces=1 planes=1 cyl=0 other=0 approach=+Y
+class 9 2-sided through step: 745 groups, 29 different signatures
+    18.7%  faces=3 planes=3 cyl=0 other=0 approach=+Z
+    17.6%  faces=3 planes=3 cyl=0 other=0 approach=-Z
+    15.2%  faces=3 planes=3 cyl=0 other=0 approach=-X
+    13.0%  faces=3 planes=3 cyl=0 other=0 approach=+X
+    11.8%  faces=3 planes=3 cyl=0 other=0 approach=-Y
+    11.1%  faces=3 planes=3 cyl=0 other=0 approach=+Y
+class 10 Slanted through step: 754 groups, 24 different signatures
+    20.8%  faces=2 planes=2 cyl=0 other=0 approach=-Z
+    17.0%  faces=2 planes=2 cyl=0 other=0 approach=+Z
+    16.0%  faces=2 planes=2 cyl=0 other=0 approach=+X
+    13.0%  faces=2 planes=2 cyl=0 other=0 approach=-X
+     9.3%  faces=2 planes=2 cyl=0 other=0 approach=+Y
+     7.6%  faces=2 planes=2 cyl=0 other=0 approach=-Y
+class 11 O-ring: 700 groups, 37 different signatures
+    15.7%  faces=3 planes=1 cyl=2 other=0 approach=-Z
+    14.4%  faces=3 planes=1 cyl=2 other=0 approach=+Z
+    14.3%  faces=3 planes=1 cyl=2 other=0 approach=+Y
+    14.1%  faces=3 planes=1 cyl=2 other=0 approach=+X
+    13.6%  faces=3 planes=1 cyl=2 other=0 approach=-X
+    13.1%  faces=3 planes=1 cyl=2 other=0 approach=-Y
+class 12 Blind hole: 730 groups, 28 different signatures
+    16.6%  faces=2 planes=1 cyl=1 other=0 approach=-Y
+    16.4%  faces=2 planes=1 cyl=1 other=0 approach=-X
+    16.0%  faces=2 planes=1 cyl=1 other=0 approach=-Z
+    15.1%  faces=2 planes=1 cyl=1 other=0 approach=+X
+    14.8%  faces=2 planes=1 cyl=1 other=0 approach=+Z
+    12.6%  faces=2 planes=1 cyl=1 other=0 approach=+Y
+class 13 Triangular pocket: 762 groups, 20 different signatures
+    19.2%  faces=4 planes=4 cyl=0 other=0 approach=-X
+    16.7%  faces=4 planes=4 cyl=0 other=0 approach=+Y
+    14.8%  faces=4 planes=4 cyl=0 other=0 approach=+X
+    14.6%  faces=4 planes=4 cyl=0 other=0 approach=-Y
+    14.3%  faces=4 planes=4 cyl=0 other=0 approach=+Z
+    13.4%  faces=4 planes=4 cyl=0 other=0 approach=-Z
+class 14 Rectangular pocket: 776 groups, 32 different signatures
+    16.4%  faces=5 planes=5 cyl=0 other=0 approach=-Z
+    16.1%  faces=5 planes=5 cyl=0 other=0 approach=-X
+    15.2%  faces=5 planes=5 cyl=0 other=0 approach=+Y
+    13.7%  faces=5 planes=5 cyl=0 other=0 approach=-Y
+    13.3%  faces=5 planes=5 cyl=0 other=0 approach=+Z
+    12.5%  faces=5 planes=5 cyl=0 other=0 approach=+X
+class 15 6-sided pocket: 746 groups, 34 different signatures
+    15.3%  faces=7 planes=7 cyl=0 other=0 approach=-Z
+    15.0%  faces=7 planes=7 cyl=0 other=0 approach=-Y
+    15.0%  faces=7 planes=7 cyl=0 other=0 approach=-X
+    14.9%  faces=7 planes=7 cyl=0 other=0 approach=+Z
+    14.3%  faces=7 planes=7 cyl=0 other=0 approach=+Y
+    13.8%  faces=7 planes=7 cyl=0 other=0 approach=+X
+class 16 Circular end pocket: 757 groups, 52 different signatures
+    15.1%  faces=5 planes=3 cyl=2 other=0 approach=-Y
+    14.5%  faces=5 planes=3 cyl=2 other=0 approach=-Z
+    14.5%  faces=5 planes=3 cyl=2 other=0 approach=+Z
+    14.1%  faces=5 planes=3 cyl=2 other=0 approach=+Y
+    14.0%  faces=5 planes=3 cyl=2 other=0 approach=+X
+    12.7%  faces=5 planes=3 cyl=2 other=0 approach=-X
+class 17 Rectangular blind slot: 207 groups, 15 different signatures
+    31.4%  faces=4 planes=4 cyl=0 other=0 approach=+Z
+    25.1%  faces=4 planes=4 cyl=0 other=0 approach=-Z
+    16.9%  faces=4 planes=4 cyl=0 other=0 approach=-X
+    12.6%  faces=4 planes=4 cyl=0 other=0 approach=+X
+     3.4%  faces=5 planes=5 cyl=0 other=0 approach=+Z
+     1.9%  faces=5 planes=5 cyl=0 other=0 approach=+X
+class 18 Vertical circular end blind slot: 151 groups, 22 different signatures
+    15.2%  faces=4 planes=3 cyl=1 other=0 approach=+X
+    14.6%  faces=4 planes=3 cyl=1 other=0 approach=+Y
+    14.6%  faces=4 planes=3 cyl=1 other=0 approach=+Z
+    13.9%  faces=4 planes=3 cyl=1 other=0 approach=-Z
+    13.9%  faces=4 planes=3 cyl=1 other=0 approach=-X
+     9.9%  faces=4 planes=3 cyl=1 other=0 approach=-Y
+class 19 Horizontal circular end blind slot: 135 groups, 17 different signatures
+    17.8%  faces=4 planes=2 cyl=2 other=0 approach=-Y
+    14.8%  faces=4 planes=2 cyl=2 other=0 approach=+X
+    14.8%  faces=4 planes=2 cyl=2 other=0 approach=-Z
+    14.1%  faces=4 planes=2 cyl=2 other=0 approach=-X
+    11.9%  faces=4 planes=2 cyl=2 other=0 approach=+Y
+    11.1%  faces=4 planes=2 cyl=2 other=0 approach=+Z
+class 20 Triangular blind step: 770 groups, 18 different signatures
+    16.6%  faces=2 planes=2 cyl=0 other=0 approach=+Z
+    16.6%  faces=2 planes=2 cyl=0 other=0 approach=-X
+    15.5%  faces=2 planes=2 cyl=0 other=0 approach=+Y
+    14.7%  faces=2 planes=2 cyl=0 other=0 approach=+X
+    13.4%  faces=2 planes=2 cyl=0 other=0 approach=-Y
+    12.6%  faces=2 planes=2 cyl=0 other=0 approach=-Z
+class 21 Circular blind step: 718 groups, 21 different signatures
+    16.7%  faces=2 planes=1 cyl=1 other=0 approach=+Z
+    16.2%  faces=2 planes=1 cyl=1 other=0 approach=+Y
+    15.6%  faces=2 planes=1 cyl=1 other=0 approach=-X
+    15.6%  faces=2 planes=1 cyl=1 other=0 approach=-Z
+    14.2%  faces=2 planes=1 cyl=1 other=0 approach=+X
+    12.4%  faces=2 planes=1 cyl=1 other=0 approach=-Y
+class 22 Rectangular blind step: 783 groups, 19 different signatures
+    46.0%  faces=3 planes=3 cyl=0 other=0 approach=-Z
+    41.9%  faces=3 planes=3 cyl=0 other=0 approach=+Z
+     3.8%  faces=4 planes=4 cyl=0 other=0 approach=+Z
+     2.7%  faces=4 planes=4 cyl=0 other=0 approach=-Z
+     0.8%  faces=1 planes=1 cyl=0 other=0 approach=+X
+     0.6%  faces=4 planes=4 cyl=0 other=0 approach=+X
+class 23 Round: 245 groups, 10 different signatures
+    26.5%  faces=1 planes=0 cyl=1 other=0 approach=+Y
+    26.5%  faces=1 planes=0 cyl=1 other=0 approach=+X
+    24.1%  faces=1 planes=0 cyl=1 other=0 approach=+Z
+    13.1%  faces=1 planes=0 cyl=1 other=0 approach=none
+     6.1%  faces=1 planes=0 cyl=0 other=1 approach=none
+     1.6%  faces=2 planes=0 cyl=1 other=1 approach=+X

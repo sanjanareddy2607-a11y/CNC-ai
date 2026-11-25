@@ -1,0 +1,43 @@
+TABLE T4: RECOGNITION PERFORMANCE ON OVERLAPPING FEATURES ACROSS SETS 1, 2, AND 3
+Sources: results/overlap_eval_v3.csv (Set 1: DEVELOPMENT)
+         results/heldout_eval_v3.csv (Set 2: DEVELOPMENT)
+         results/fresh3_eval.csv (Set 3: EVIDENCE)
+========================================================================================================================
+Dataset          Role         Mode           Subset             Parts  GT     Found  ClsOk  FP    Recall  Prec    F1      ClsRec  Fail  Sil  FARate 
+------------------------------------------------------------------------------------------------------------------------
+Set 1 (overlap)  DEVELOPMENT  raw_norule     Clean Parts        50     312    312    312    156   1.000   0.667   0.800   1.000   50    0    0.503  
+Set 1 (overlap)  DEVELOPMENT  raw_norule     Overlapping Parts  50     222    222    209    63    1.000   0.779   0.876   0.941   43    0    0.368  
+Set 1 (overlap)  DEVELOPMENT  raw_norule     All Parts          100    534    534    521    219   1.000   0.709   0.830   0.976   93    0    0.449  
+Set 1 (overlap)  DEVELOPMENT  raw_rule       Clean Parts        50     312    312    312    156   1.000   0.667   0.800   1.000   50    0    0.503  
+Set 1 (overlap)  DEVELOPMENT  raw_rule       Overlapping Parts  50     222    222    209    63    1.000   0.779   0.876   0.941   43    0    0.368  
+Set 1 (overlap)  DEVELOPMENT  raw_rule       All Parts          100    534    534    521    219   1.000   0.709   0.830   0.976   93    0    0.449  
+Set 1 (overlap)  DEVELOPMENT  fixed_norule   Clean Parts        50     312    312    312    0     1.000   1.000   1.000   1.000   0     0    0.000  
+Set 1 (overlap)  DEVELOPMENT  fixed_norule   Overlapping Parts  50     222    221    221    2     0.996   0.991   0.993   0.996   1     0    0.054  
+Set 1 (overlap)  DEVELOPMENT  fixed_norule   All Parts          100    534    533    533    2     0.998   0.996   0.997   0.998   1     0    0.022  
+Set 1 (overlap)  DEVELOPMENT  fixed_rule     Clean Parts        50     312    312    312    0     1.000   1.000   1.000   1.000   0     0    0.000  
+Set 1 (overlap)  DEVELOPMENT  fixed_rule     Overlapping Parts  50     222    221    221    2     0.996   0.991   0.993   0.996   1     0    0.054  
+Set 1 (overlap)  DEVELOPMENT  fixed_rule     All Parts          100    534    533    533    2     0.998   0.996   0.997   0.998   1     0    0.022  
+Set 2 (heldout)  DEVELOPMENT  raw_norule     Clean Parts        40     249    249    248    127   1.000   0.662   0.797   0.996   40    0    0.516  
+Set 2 (heldout)  DEVELOPMENT  raw_norule     Overlapping Parts  120    554    535    485    178   0.966   0.750   0.845   0.875   107   0    0.427  
+Set 2 (heldout)  DEVELOPMENT  raw_norule     All Parts          160    803    784    733    305   0.976   0.720   0.829   0.913   147   0    0.457  
+Set 2 (heldout)  DEVELOPMENT  raw_rule       Clean Parts        40     249    249    248    127   1.000   0.662   0.797   0.996   40    0    0.516  
+Set 2 (heldout)  DEVELOPMENT  raw_rule       Overlapping Parts  120    554    550    500    173   0.993   0.761   0.861   0.902   106   0    0.444  
+Set 2 (heldout)  DEVELOPMENT  raw_rule       All Parts          160    803    799    748    300   0.995   0.727   0.840   0.931   146   0    0.468  
+Set 2 (heldout)  DEVELOPMENT  fixed_norule   Clean Parts        40     249    249    249    0     1.000   1.000   1.000   1.000   0     0    0.000  
+Set 2 (heldout)  DEVELOPMENT  fixed_norule   Overlapping Parts  120    554    522    522    19    0.942   0.965   0.953   0.942   14    7    0.098  
+Set 2 (heldout)  DEVELOPMENT  fixed_norule   All Parts          160    803    771    771    19    0.960   0.976   0.968   0.960   14    7    0.066  
+Set 2 (heldout)  DEVELOPMENT  fixed_rule     Clean Parts        40     249    249    249    0     1.000   1.000   1.000   1.000   0     0    0.000  
+Set 2 (heldout)  DEVELOPMENT  fixed_rule     Overlapping Parts  120    554    549    549    9     0.991   0.984   0.987   0.991   4     0    0.142  
+Set 2 (heldout)  DEVELOPMENT  fixed_rule     All Parts          160    803    798    798    9     0.994   0.989   0.991   0.994   4     0    0.098  
+Set 3 (fresh3)   EVIDENCE     raw_norule     Clean Parts        40     268    268    267    122   1.000   0.687   0.815   0.996   39    0    0.461  
+Set 3 (fresh3)   EVIDENCE     raw_norule     Overlapping Parts  155    778    683    580    239   0.878   0.741   0.803   0.746   143   0    0.440  
+Set 3 (fresh3)   EVIDENCE     raw_norule     All Parts          195    1046   951    847    361   0.909   0.725   0.807   0.810   182   0    0.446  
+Set 3 (fresh3)   EVIDENCE     raw_rule       Clean Parts        40     268    268    267    122   1.000   0.687   0.815   0.996   39    0    0.461  
+Set 3 (fresh3)   EVIDENCE     raw_rule       Overlapping Parts  155    778    767    664    216   0.986   0.780   0.871   0.854   140   0    0.510  
+Set 3 (fresh3)   EVIDENCE     raw_rule       All Parts          195    1046   1035   931    338   0.990   0.754   0.856   0.890   179   0    0.496  
+Set 3 (fresh3)   EVIDENCE     fixed_norule   Clean Parts        40     268    268    268    0     1.000   1.000   1.000   1.000   0     0    0.000  
+Set 3 (fresh3)   EVIDENCE     fixed_norule   Overlapping Parts  155    778    648    648    48    0.833   0.931   0.879   0.833   45    14   0.116  
+Set 3 (fresh3)   EVIDENCE     fixed_norule   All Parts          195    1046   916    916    48    0.876   0.950   0.911   0.876   45    14   0.082  
+Set 3 (fresh3)   EVIDENCE     fixed_rule     Clean Parts        40     268    268    268    0     1.000   1.000   1.000   1.000   0     0    0.000  
+Set 3 (fresh3)   EVIDENCE     fixed_rule     Overlapping Parts  155    778    775    775    6     0.996   0.992   0.994   0.996   3     1    0.261  
+Set 3 (fresh3)   EVIDENCE     fixed_rule     All Parts          195    1046   1043   1043   6     0.997   0.994   0.996   0.997   3     1    0.194  

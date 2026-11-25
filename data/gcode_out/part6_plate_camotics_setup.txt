@@ -1,0 +1,8 @@
+CAMotics setup (metric, mm)
+Workpiece bounds: X 0 to 160.000, Y 0 to 100.000, Z -20.000 to 0
+Tools (shape: cylindrical):
+  T1: center_drill, diameter 3.0 mm
+  T5: drill, diameter 6.0 mm
+  T7: drill, diameter 10.0 mm
+  T11: end_mill, diameter 8.0 mm
+  T12: end_mill, diameter 10.0 mm

@@ -1,0 +1,66 @@
+{
+  "1": {
+    "number": 1,
+    "units": "metric",
+    "shape": "cylindrical",
+    "length": 6.0,
+    "radius": 1.5,
+    "description": "T1 center_drill D3"
+  },
+  "5": {
+    "number": 5,
+    "units": "metric",
+    "shape": "cylindrical",
+    "length": 57.0,
+    "radius": 3.0,
+    "description": "T5 drill D6"
+  },
+  "6": {
+    "number": 6,
+    "units": "metric",
+    "shape": "cylindrical",
+    "length": 75.0,
+    "radius": 4.0,
+    "description": "T6 drill D8"
+  },
+  "7": {
+    "number": 7,
+    "units": "metric",
+    "shape": "cylindrical",
+    "length": 87.0,
+    "radius": 5.0,
+    "description": "T7 drill D10"
+  },
+  "8": {
+    "number": 8,
+    "units": "metric",
+    "shape": "cylindrical",
+    "length": 101.0,
+    "radius": 6.0,
+    "description": "T8 drill D12"
+  },
+  "11": {
+    "number": 11,
+    "units": "metric",
+    "shape": "cylindrical",
+    "length": 19.0,
+    "radius": 4.0,
+    "description": "T11 end_mill D8"
+  },
+  "12": {
+    "number": 12,
+    "units": "metric",
+    "shape": "cylindrical",
+    "length": 22.0,
+    "radius": 5.0,
+    "description": "T12 end_mill D10"
+  },
+  "13": {
+    "number": 13,
+    "units": "metric",
+    "shape": "cylindrical",
+    "length": 26.0,
+    "radius": 6.0,
+    "description": "T13 end_mill D12"
+  }
+}

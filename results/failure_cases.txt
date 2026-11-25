@@ -1,0 +1,165 @@
+# Failure Case Analysis for Overlapping Feature Recognition
+
+This document provides a detailed investigation of all failing parts identified during evaluation:
+- 3 failing parts on Set 3 (EVIDENCE: data/raw/fresh3)
+- 4 failing parts on Set 2 (DEVELOPMENT: data/raw/heldout)
+
+Every explanation that is an inference rather than directly measured in data is explicitly marked as [Hypothesis].
+
+---
+
+## 1. Summary of Failing Cases
+
+| Part ID | Dataset | True Features | Detected Features | Review Flag | Silent? | Primary Cause |
+|---------|---------|---------------|-------------------|-------------|---------|---------------|
+| `threeholes020` | Set 3 (EVIDENCE) | 4 (3 ov through, 1 clean blind) | 5 (4 through, 1 blind) | NOT Flagged | YES (Silent) | Geometric cylinder splitting into 2 disjoint fragments |
+| `twoholes_same013` | Set 3 (EVIDENCE) | 5 (2 ov blind, 1 through, 2 clean blind) | 5 (2 O-ring, 1 through, 2 blind) | Flagged (conf 0.62) | NO | GNN label mismatch between cylinder (11) and floor (12) |
+| `twoholes_same025` | Set 3 (EVIDENCE) | 4 (2 ov blind, 2 clean blind) | 5 (2 O-ring, 3 blind) | Flagged (conf 0.59) | NO | GNN label mismatch between cylinder (11) and floor (12) |
+| `twoholes_same005` | Set 2 (DEVELOPMENT) | 3 (2 ov blind, 1 clean through) | 4 (2 O-ring, 1 through, 1 blind) | Flagged (conf 0.61) | NO | GNN label mismatch between cylinder (11) and floor (12) |
+| `twoholes_same006` | Set 2 (DEVELOPMENT) | 6 (2 ov blind, 3 clean blind, 1 pocket) | 7 (2 O-ring, 4 blind, 1 pocket) | Flagged (conf 0.55) | NO | GNN label mismatch between cylinder (11) and floor (12) |
+| `twoholes_same010` | Set 2 (DEVELOPMENT) | 4 (2 ov blind, 2 clean blind) | 5 (2 O-ring, 3 blind) | Flagged (conf 0.51) | NO | GNN label mismatch between cylinder (11) and floor (12) |
+| `twoholes_same015` | Set 2 (DEVELOPMENT) | 3 (2 ov blind, 1 clean blind) | 4 (2 O-ring, 2 blind) | Flagged (conf 0.55) | NO | GNN label mismatch between cylinder (11) and floor (12) |
+
+---
+
+## 2. Detailed Per-Part Diagnostics
+
+### Case 1: `threeholes020` (Set 3: EVIDENCE)
+- **Ground Truth**:
+  - Hole 1: Through hole, x=104.3, y=56.8, d=6.0, depth=20.0 (in_overlap=True)
+  - Hole 2: Through hole, x=102.3, y=62.3, d=10.0, depth=20.0 (in_overlap=True)
+  - Hole 3: Through hole, x=99.5, y=70.0, d=10.0, depth=20.0 (in_overlap=True)
+  - Hole 4: Blind hole, x=122.0, y=15.7, d=10.0, depth=15.0 (in_overlap=False)
+- **Pipeline Output (with Axis Fix + O-ring Rule)**:
+  - Through hole: centre=(104.3, 56.4), D=6.0, conf=1.00, faces=[9] -> Matches Hole 1
+  - Through hole: centre=(99.9, 70.3), D=10.0, conf=1.00, faces=[8] -> Matches Hole 3
+  - Blind hole: centre=(122.0, 15.7), D=10.0, conf=1.00, faces=[6, 11] -> Matches Hole 4
+  - Extra Through hole: centre=(105.1, 63.1), D=10.0, conf=1.00, faces=[7] -> Flag: False
+  - Extra Through hole: centre=(99.5, 61.5), D=10.0, conf=1.00, faces=[10] -> Flag: False
+- **Model Predictions**:
+  - Face 7: Cylinder (R=5.0, area=199.3 mm^2), predicted Through hole (class 1), conf=1.00
+  - Face 10: Cylinder (R=5.0, area=199.3 mm^2), predicted Through hole (class 1), conf=1.00
+- **Review Flag**:
+  - Did NOT fire (silent failure). Both face 7 and face 10 individually exhibit standard through-hole cylinder signatures with conf=1.00.
+- **Analysis**:
+  - [Fact]: The middle hole (Hole 2, D10) is intersected on opposite sides by Hole 1 (D6) and Hole 3 (D10).
+  - [Fact]: In OpenCASCADE / CadQuery B-Rep modeling, cutting two intersecting cylinders through Hole 2 partitions Hole 2's cylindrical surface into two disconnected cylindrical faces (Face 7 and Face 10).
+  - [Fact]: Because Face 7 and Face 10 do not share an edge (they are separated by empty space inside the cutting voids), connected component face grouping (`group_faces`) places them into two independent feature candidates.
+  - [Fact]: Center of Face 7 is (105.1, 63.1), center of Face 10 is (99.5, 61.5). Neither center matches the true Hole 2 center (102.3, 62.3) within the 3.0 mm tolerance.
+  - [Hypothesis]: When three through holes overlap tightly in a linear chain, the middle cylinder will always be geometrically bisected into disjoint patches unless a geometric recombining stage merges coaxial cylindrical fragments sharing the same axis and radius.
+
+---
+
+### Case 2: `twoholes_same013` (Set 3: EVIDENCE)
+- **Ground Truth**:
+  - Hole 1: Blind hole, x=68.3, y=65.6, d=8.0, depth=12.0 (in_overlap=True)
+  - Hole 2: Blind hole, x=73.7, y=70.2, d=10.0, depth=12.0 (in_overlap=True)
+  - Clean Hole 3: Through hole, x=105.4, y=62.4, d=8.0, depth=20.0
+  - Clean Hole 4: Blind hole, x=79.5, y=26.6, d=6.0, depth=12.0
+  - Clean Hole 5: Blind hole, x=39.4, y=49.1, d=6.0, depth=15.0
+- **Pipeline Output (with Axis Fix + O-ring Rule)**:
+  - Clean holes 3, 4, 5 correctly detected and matched.
+  - Extra O-ring: centre=(73.7, 70.2), conf=0.62, faces=[8], flag=True
+  - Extra O-ring: centre=(68.3, 65.6), conf=0.62, faces=[9], flag=True
+  - Extra Blind hole: centre=(72.0, 68.4), conf=0.51, faces=[13] (planar floor), flag=True
+  - Missed: True blind holes at (68.3, 65.6) and (73.7, 70.2).
+- **Model Predictions**:
+  - Face 8 (cylinder R=5.0): Class 11 (O-ring), conf=0.62
+  - Face 9 (cylinder R=4.0): Class 11 (O-ring), conf=0.62
+  - Face 13 (planar floor, area=121.7 mm^2): Class 12 (Blind hole), conf=0.51
+- **Review Flag**:
+  - FIRED on all three wrong features (`conf < 0.90` and unusual signature). Non-silent failure.
+- **Analysis**:
+  - [Fact]: The O-ring rule (`overlapping_blind_holes`) inspects connected components that the model predicted as class 11 (O-ring).
+  - [Fact]: The rule checks whether the component contains: (1) two or more cylinders on different axes pointing the same way, AND (2) a planar floor perpendicular to the cylinder axis.
+  - [Fact]: Because the GNN predicted Face 13 as Class 12 (Blind hole) rather than Class 11 (O-ring), Face 13 was not grouped into the Class 11 connected component with Faces 8 and 9.
+  - [Fact]: Lacking the planar floor face in the component, `overlapping_blind_holes` returned `False`, leaving the cylindrical faces mislabeled as O-ring.
+  - [Hypothesis]: When the shared floor of two equal-depth blind holes has a complex figure-8 boundary, the GNN edge convolutions assign lower confidence (0.51) and predict class 12, whereas the adjoining cylindrical surfaces receive class 11, causing a label disconnect across the concave cylinder-floor edge.
+
+---
+
+### Case 3: `twoholes_same025` (Set 3: EVIDENCE)
+- **Ground Truth**:
+  - Hole 1: Blind hole, x=77.9, y=28.5, d=8.0, depth=10.0 (in_overlap=True)
+  - Hole 2: Blind hole, x=76.3, y=34.9, d=10.0, depth=10.0 (in_overlap=True)
+  - Clean Hole 3: Blind hole, x=56.5, y=35.9, d=6.0, depth=10.0
+  - Clean Hole 4: Blind hole, x=116.1, y=81.5, d=6.0, depth=12.0
+- **Pipeline Output (with Axis Fix + O-ring Rule)**:
+  - Clean holes 3 and 4 correctly detected and matched.
+  - Extra O-ring: centre=(77.9, 28.5), conf=0.59, faces=[7], flag=True
+  - Extra O-ring: centre=(76.3, 34.9), conf=0.60, faces=[8], flag=True
+  - Extra Blind hole: centre=(76.9, 32.3), conf=0.51, faces=[11] (planar floor), flag=True
+  - Missed: True blind holes at (77.9, 28.5) and (76.3, 34.9).
+- **Model Predictions**:
+  - Face 7 (cylinder R=4.0): Class 11 (O-ring), conf=0.59
+  - Face 8 (cylinder R=5.0): Class 11 (O-ring), conf=0.60
+  - Face 11 (planar floor, area=118.8 mm^2): Class 12 (Blind hole), conf=0.51
+- **Review Flag**:
+  - FIRED on all three wrong features (conf < 0.90). Non-silent failure.
+- **Analysis**:
+  - [Fact]: Identical mechanism to `twoholes_same013`. The shared floor (Face 11) is predicted as class 12, separating it from the cylinder faces (Faces 7 and 8) predicted as class 11.
+  - [Fact]: Because the component of Faces 7 and 8 does not contain a floor, the O-ring rule is bypassed.
+  - [Hypothesis]: The GNN's training distribution (MFCAD++) never contained overlapping holes; an isolated figure-8 floor has 2 concave loop segments that resemble a pocket floor or blind hole floor more than an O-ring floor.
+
+---
+
+### Case 4: `twoholes_same005` (Set 2: DEVELOPMENT)
+- **Ground Truth**:
+  - Hole 1: Blind hole, x=105.4, y=67.1, d=6.0, depth=10.0 (in_overlap=True)
+  - Hole 2: Blind hole, x=112.3, y=65.0, d=12.0, depth=10.0 (in_overlap=True)
+  - Clean Hole 3: Through hole, x=66.0, y=33.3, d=6.0, depth=25.0
+- **Pipeline Output (with Axis Fix + O-ring Rule)**:
+  - Extra O-ring: centre=(112.3, 65.0), conf=0.61, faces=[7], flag=True
+  - Extra O-ring: centre=(105.4, 67.1), conf=0.61, faces=[8], flag=True
+  - Extra Blind hole: centre=(110.1, 65.4), conf=0.51, faces=[9] (floor), flag=True
+  - Missed: Blind holes at (105.4, 67.1) and (112.3, 65.0).
+- **Model Predictions**:
+  - Face 7 (cylinder R=6.0): Class 11 (O-ring), conf=0.61
+  - Face 8 (cylinder R=3.0): Class 11 (O-ring), conf=0.61
+  - Face 9 (planar floor, area=134.0 mm^2): Class 12 (Blind hole), conf=0.51
+- **Review Flag**: FIRED on all wrong features (0 silent).
+- **Analysis**: Floor predicted as class 12 (conf 0.51) while cylinders predicted as class 11 (conf 0.61). Component lacks planar floor, bypassing rule.
+
+---
+
+### Case 5: `twoholes_same006` (Set 2: DEVELOPMENT)
+- **Ground Truth**:
+  - Hole 1: Blind hole, x=43.1, y=15.1, d=10.0, depth=10.0 (in_overlap=True)
+  - Hole 2: Blind hole, x=46.2, y=20.0, d=10.0, depth=10.0 (in_overlap=True)
+  - Plus 3 clean blind holes and 1 clean rectangular pocket.
+- **Pipeline Output**: Clean features correctly identified. Overlapping holes output as two O-rings (centre (46,20) and (43,15), conf 0.55) and an orphaned floor Blind hole (centre (45,17), conf 0.53).
+- **Model Predictions**: Faces 6, 7 (cylinders R=5.0) predicted O-ring (conf 0.55). Face 15 (floor) predicted Blind hole (conf 0.53).
+- **Review Flag**: FIRED on all wrong features (0 silent).
+
+---
+
+### Case 6: `twoholes_same010` (Set 2: DEVELOPMENT)
+- **Ground Truth**:
+  - Hole 1: Blind hole, x=150.2, y=41.9, d=10.0, depth=10.0 (in_overlap=True)
+  - Hole 2: Blind hole, x=150.8, y=49.6, d=10.0, depth=10.0 (in_overlap=True)
+  - Plus 2 clean blind holes.
+- **Pipeline Output**: Overlapping holes output as two O-rings (conf 0.51) and one Blind hole floor (conf 0.58).
+- **Model Predictions**: Faces 8, 9 (cylinders R=5.0) predicted O-ring (conf 0.51). Face 12 (floor) predicted Blind hole (conf 0.58).
+- **Review Flag**: FIRED on all wrong features (0 silent).
+
+---
+
+### Case 7: `twoholes_same015` (Set 2: DEVELOPMENT)
+- **Ground Truth**:
+  - Hole 1: Blind hole, x=132.3, y=65.7, d=12.0, depth=12.0 (in_overlap=True)
+  - Hole 2: Blind hole, x=132.0, y=73.5, d=6.0, depth=12.0 (in_overlap=True)
+  - Plus 1 clean blind hole.
+- **Pipeline Output**: Overlapping holes output as two O-rings (conf 0.56, 0.55) and one Blind hole floor (conf 0.57).
+- **Model Predictions**: Faces 6, 7 predicted O-ring. Face 9 predicted Blind hole (conf 0.57).
+- **Review Flag**: FIRED on all wrong features (0 silent).
+
+---
+
+## 3. Selected Instructive Cases for Paper
+
+1. **Case A (Set 3: EVIDENCE) — `threeholes020`**:
+   - *Why instructive*: Illustrates a purely geometric limitation. When three through holes overlap tightly, the CAD boolean kernel physically bisects the central cylinder into two disjoint cylindrical faces. Because each face has an intact single-cylinder through-hole signature and conf=1.00, it passes all review rules undetected, resulting in a **silent failure**. This demonstrates the boundary of what graph-level topology without geometric reconnection can achieve.
+2. **Case B (Set 3: EVIDENCE) — `twoholes_same013`**:
+   - *Why instructive*: Demonstrates the failure boundary of the heuristic O-ring relabeling rule. The rule assumes that a misclassified blind-hole cluster will form a single connected component where all faces share label 11 (O-ring). In this part, the GNN splits labels at the cylinder-floor boundary (cylinders=11, floor=12), fragmenting the component and causing the rule to be bypassed. However, because both confidences drop to ~0.51-0.62, the review flag catches the failure reliably.
+3. **Case C (Set 2: DEVELOPMENT) — `twoholes_same005`**:
+   - *Why instructive*: Demonstrates the exact same floor/cylinder label split on the development set across asymmetric hole diameters (D6 and D12). It confirms that the label split is not an isolated artifact of Set 3, but a systematic property of how the GNN responds to figure-8 floor geometries. Clearly labeled as DEVELOPMENT set evidence.

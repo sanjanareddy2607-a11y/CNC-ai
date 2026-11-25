@@ -1,0 +1,71 @@
+﻿bench01 D: PASS (814 checks)
+bench01 A: PASS (828 checks)
+bench02 D: PASS (551 checks)
+bench02 A: PASS (603 checks)
+bench03 D: PASS (645 checks)
+bench03 A: PASS (668 checks)
+bench04 D: PASS (955 checks)
+bench04 A: PASS (972 checks)
+bench05 D: PASS (730 checks)
+bench05 A: PASS (759 checks)
+bench06 D: PASS (758 checks)
+bench06 A: PASS (782 checks)
+bench07 D: PASS (732 checks)
+bench07 A: PASS (750 checks)
+bench08 D: PASS (872 checks)
+bench08 A: PASS (894 checks)
+bench09 D: PASS (495 checks)
+bench09 A: PASS (509 checks)
+bench10 D: PASS (739 checks)
+bench10 A: PASS (749 checks)
+bench11 D: PASS (831 checks)
+bench11 A: PASS (881 checks)
+bench12 D: PASS (595 checks)
+bench12 A: PASS (596 checks)
+bench13 D: PASS (966 checks)
+bench13 A: PASS (1004 checks)
+bench14 D: PASS (669 checks)
+bench14 A: PASS (705 checks)
+bench15 D: PASS (1050 checks)
+bench15 A: PASS (1092 checks)
+bench16 D: PASS (991 checks)
+bench16 A: PASS (1013 checks)
+bench17 D: PASS (706 checks)
+bench17 A: PASS (756 checks)
+bench18 D: PASS (933 checks)
+bench18 A: PASS (971 checks)
+bench19 D: PASS (503 checks)
+bench19 A: PASS (513 checks)
+bench20 D: PASS (687 checks)
+bench20 A: PASS (730 checks)
+bench21 D: PASS (822 checks)
+bench21 A: PASS (872 checks)
+bench22 D: PASS (955 checks)
+bench22 A: PASS (997 checks)
+bench23 D: PASS (640 checks)
+bench23 A: PASS (658 checks)
+bench24 D: PASS (708 checks)
+bench24 A: PASS (718 checks)
+bench25 D: PASS (449 checks)
+bench25 A: PASS (473 checks)
+
+PROGRAMS PASSED: 50 of 50   (D = ours, A = naive order)
+
+  rule                                                            checks  failed
+  blind hole depth correct                                           150       0
+  each true hole has a drill of the right diameter                   318       0
+  each true hole has a spot drill                                    318       0
+  each true pocket has end-mill cuts                                 100       0
+  ends with M30                                                       50       0
+  every move has G0 or G1                                           8872       0
+  inside plate footprint                                            8817       0
+  no drilling at places without a true hole                          318       0
+  not deeper than plate + breakthrough allowance                    8872       0
+  pocket depth correct                                               100       0
+  pocket walls reached by the finishing pass                         100       0
+  rapid down only into already-cut spots                             870       0
+  sideways rapids stay at safe height                               1054       0
+  spindle on and tool chosen while cutting                          4066       0
+  starts at safe height                                               50       0
+  through holes break through                                        168       0
+  tool exists in tool library                                       4066       0

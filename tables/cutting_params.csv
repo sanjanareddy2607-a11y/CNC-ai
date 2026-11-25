@@ -1,0 +1,14 @@
+tool_id,vc_m_min,fz_mm_per_tooth,fr_mm_per_rev,ap_factor,ae_factor,plunge_factor,basis
+T1,103.6,0,0.070,0,0,1,assumed same as the 3 mm drill; no spot drill source found
+T2,103.6,0,0.070,0,0,1,Amana interpolated; speed inside Amana and OSG ranges
+T3,103.6,0,0.103,0,0,1,Amana interpolated
+T4,103.6,0,0.135,0,0,1,Amana interpolated
+T5,103.6,0,0.167,0,0,1,Amana interpolated
+T6,103.6,0,0.211,0,0,1,Amana interpolated
+T7,103.6,0,0.251,0,0,1,Amana interpolated
+T8,103.6,0,0.291,0,0,1,Amana interpolated
+T9,244,0.025,0,0.2,0.5,0.3,RoundTool 6061-T6 D4; speed Harvey 800 SFM
+T10,244,0.038,0,0.2,0.5,0.3,RoundTool 6061-T6 D6; speed Harvey 800 SFM
+T11,244,0.050,0,0.2,0.5,0.3,RoundTool 6061-T6 D8; speed Harvey 800 SFM
+T12,244,0.050,0,0.2,0.5,0.3,RoundTool 6061-T6 D10; speed Harvey 800 SFM
+T13,244,0.076,0,0.2,0.5,0.3,RoundTool 6061-T6 D12; speed Harvey 800 SFM

@@ -1,0 +1,70 @@
+{
+      "units": "metric",
+      "resolution-mode": "medium",
+      "resolution": 1,
+      "tools": {
+        "1": {
+          "units": "metric",
+          "shape": "cylindrical",
+          "length": 6.0015,
+          "diameter": 3,
+          "description": "T1 center_drill D3"
+        },
+        "5": {
+          "units": "metric",
+          "shape": "cylindrical",
+          "length": 57,
+          "diameter": 6,
+          "description": "T5 drill D6"
+        },
+        "6": {
+          "units": "metric",
+          "shape": "cylindrical",
+          "length": 75,
+          "diameter": 8,
+          "description": "T6 drill D8"
+        },
+        "7": {
+          "units": "metric",
+          "shape": "cylindrical",
+          "length": 87,
+          "diameter": 10,
+          "description": "T7 drill D10"
+        },
+        "8": {
+          "units": "metric",
+          "shape": "cylindrical",
+          "length": 100.968277,
+          "diameter": 12,
+          "description": "T8 drill D12"
+        },
+        "11": {
+          "units": "metric",
+          "shape": "cylindrical",
+          "length": 18.997793,
+          "diameter": 8,
+          "description": "T11 end_mill D8"
+        },
+        "12": {
+          "units": "metric",
+          "shape": "cylindrical",
+          "length": 22,
+          "diameter": 10,
+          "description": "T12 end_mill D10"
+        },
+        "13": {
+          "units": "metric",
+          "shape": "cylindrical",
+          "length": 26,
+          "diameter": 12,
+          "description": "T13 end_mill D12"
+        }
+      },
+      "workpiece": {
+        "automatic": true,
+        "margin": 5
+      },
+      "files": [
+        "bench04_D.nc"
+      ]
+    }

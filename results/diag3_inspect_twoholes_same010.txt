@@ -1,0 +1,14 @@
+﻿data\raw\heldout\twoholes_same010.step: 13 faces
+  0 pred 24 24 Stock                       conf 1.00 | {'type': 0, 'area': 1799.9999999999998, 'dir': (-1.0, -0.0, -0.0), 'radius': 0.0}
+  1 pred 24 24 Stock                       conf 1.00 | {'type': 0, 'area': 3999.999999999999, 'dir': (-0.0, -1.0, -0.0), 'radius': 0.0}
+  2 pred 24 24 Stock                       conf 1.00 | {'type': 0, 'area': 17776.362224027896, 'dir': (0.0, 0.0, 1.0), 'radius': 0.0}
+  3 pred 24 24 Stock                       conf 1.00 | {'type': 0, 'area': 3999.999999999999, 'dir': (0.0, 1.0, 0.0), 'radius': 0.0}
+  4 pred 24 24 Stock                       conf 1.00 | {'type': 0, 'area': 18000.0, 'dir': (-0.0, -0.0, -1.0), 'radius': 0.0}
+  5 pred 24 24 Stock                       conf 1.00 | {'type': 0, 'area': 1799.9999999999998, 'dir': (1.0, 0.0, 0.0), 'radius': 0.0}
+  6 pred 12 12 Blind hole                  conf 1.00 | {'type': 1, 'area': 282.7433388231, 'dir': (-0.0, -0.0, -1.0), 'radius': 3.0}
+  7 pred 12 12 Blind hole                  conf 1.00 | {'type': 1, 'area': 201.06192982976, 'dir': (-0.0, -0.0, -1.0), 'radius': 4.0}
+  8 pred 11 11 O-ring                      conf 0.51 | {'type': 1, 'area': 240.42685256450002, 'dir': (-0.0, -0.0, -1.0), 'radius': 5.0}
+  9 pred 11 11 O-ring                      conf 0.51 | {'type': 1, 'area': 240.4268525644, 'dir': (-0.0, -0.0, -1.0), 'radius': 5.0}
+ 10 pred 12 12 Blind hole                  conf 1.00 | {'type': 0, 'area': 28.274333882308145, 'dir': (0.0, 0.0, 1.0), 'radius': 0.0}
+ 11 pred 12 12 Blind hole                  conf 1.00 | {'type': 0, 'area': 50.26548245743667, 'dir': (0.0, 0.0, 1.0), 'radius': 0.0}
+ 12 pred 12 12 Blind hole                  conf 0.58 | {'type': 0, 'area': 145.097959631293, 'dir': (0.0, 0.0, 1.0), 'radius': 0.0}

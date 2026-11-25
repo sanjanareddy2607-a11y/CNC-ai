@@ -1,0 +1,44 @@
+ALLOY: 6061-T6
+
+SOURCE 1 - Harvey Tool, "General Machining Guidelines", carbide end mills, non-ferrous table
+https://www.harveytool.com/resources/general-machining-guidelines
+Row "Aluminum: 2024-T4/T6, 2014, 6061-T6/T651, 7075-T6": 800-1500 SFM (about 244-457 m/min)
+Chip load per tooth (inch) by cutter diameter: 1/8" .001 | 3/16" .002 | 1/4" .002 | 3/8" .003 | 1/2" .004 | 5/8" .005 | 3/4" .006 | 1" .007
+Formulas printed: RPM = (3.82 x SFM) / D ; IPM = RPM x IPT x T
+The page gives NO depth of cut or width of cut.
+
+SOURCE 2 - RoundTool Laboratories, RoundToolMain.pdf rev2021.1, page 33 (metric table)  [*check D10 and D12 rows]
+6061-T6 uncoated carbide end mills. fz: D4 0.025 | D6 0.038 | D8 0.050 | D10 0.050 | D12 0.076 mm/tooth
+Peripheral milling (ae up to 10% of D, full flute length): speed up to 600 m/min (maximum)
+Slot milling (ae = 100% of D, ap under 20% of D): speed up to 450 m/min (maximum)
+RoundTool's table ends at D12.
+
+SOURCE 3 - Amana Tool, solid carbide 4-facet drills, speed and feed chart
+https://www.amanatool.com/pub/media/productattachments/SCFD-material-speed-and-feed-chart.pdf
+Row "Aluminum/Aluminum Alloys": 300-600 SFM (about 91-183 m/min). It says generic aluminium, NOT 6061 specifically.
+Feed per revolution (inch): 1/16" .0008 | 1/8" .003 | 1/4" .007 | 1/2" .012 | 3/4" .015
+The chart says its values are recommendations only.
+
+SOURCE 4 - Queen's University Belfast data page for MFCAD++
+https://pure.qub.ac.uk/en/datasets/mfcad-dataset-dataset-for-paper-hierarchical-cadnet-learning-from/
+59,665 models; train 41,766 / val 8,950 / test 8,949; asks users to cite: Colligan AR, Robinson TR, Nolan DC, Hua Y, Cao W, "Hierarchical CADNet: Learning from B-Reps for Machining Feature Recognition", Computer-Aided Design, 2022.  [*read the license line on that page yourself]
+
+NOT FOUND: spot (center) drill speeds and feeds; official Haas VF-2 data page.
+
+SOURCE 5 - Haas Automation, VF Series (Small) brochure V20181005
+https://www.haascnc.com/content/dam/haascnc/machines/vertical-mills/vf-series/assets/Vertical_VFSeriesSmall.pdf
+Standard spindle 8100-rpm inline; VF-2SS 12,000-rpm inline; 30+1 side-mount changer tagged SS & TR.  [*check it names the VF-2]
+
+SOURCE 6 - Harvey Performance, "Depth of Cut" article
+https://www.harveyperformance.com/in-the-loupe/depth-of-cut/
+Side milling roughing: radial engagement 30-50% of cutter diameter (generic).
+
+SOURCE 7 - OSG HY-PRO CARB 3D/5D (HP243/HP245), p.336
+https://osgtool.com/content/literature/8002024CA/Tech%20pg.%20List%20(s)-%20HP243_%20HP245.pdf
+Aluminum alloy 200-380 SFM; 3 mm: 9,380 rpm, 0.003-0.005 IPR.  (different series than the ALD-3D)
+
+SOURCE 8 - DN Solutions DNM 4500 brochure (EN 240705 SU), p.6 and p.22 (hosted on a dealer site)
+https://images.machineryhouse.com.au/products/M8415/PDF/DNM%20Series%20_4th%20Gen._%20_7__1731027798.pdf
+Tool-to-tool 1.2 s; chip-to-chip 4.1 s with ATC shutter, 3.2 s without.
+
+MY CHOICES: end mill 244 m/min (800 SFM); drills 103.6 m/min (340 SFM); end mill ap 0.2 x D (RoundTool slotting limit, check), ae 0.5 x D; fz from RoundTool D4-D12; drill feed interpolated from Amana; spot drill = 3 mm drill values (no source); 3 flutes on all end mills; peck = one diameter; plunge feed = 30% of cutting feed; rapid 5000 mm/min (estimate only); tool-change test points 3/8/15 s.

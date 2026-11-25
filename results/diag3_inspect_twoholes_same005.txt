@@ -1,0 +1,11 @@
+﻿data\raw\heldout\twoholes_same005.step: 10 faces
+  0 pred 24 24 Stock                       conf 1.00 | {'type': 0, 'area': 2250.0, 'dir': (-1.0, -0.0, -0.0), 'radius': 0.0}
+  1 pred 24 24 Stock                       conf 1.00 | {'type': 0, 'area': 3500.0, 'dir': (-0.0, -1.0, -0.0), 'radius': 0.0}
+  2 pred 24 24 Stock                       conf 1.00 | {'type': 0, 'area': 12437.700493570044, 'dir': (0.0, 0.0, 1.0), 'radius': 0.0}
+  3 pred 24 24 Stock                       conf 1.00 | {'type': 0, 'area': 3500.0, 'dir': (0.0, 1.0, 0.0), 'radius': 0.0}
+  4 pred 24 24 Stock                       conf 1.00 | {'type': 0, 'area': 12571.725666117693, 'dir': (-0.0, -0.0, -1.0), 'radius': 0.0}
+  5 pred 24 24 Stock                       conf 1.00 | {'type': 0, 'area': 2250.0, 'dir': (1.0, 0.0, 0.0), 'radius': 0.0}
+  6 pred  1 1 Through hole                 conf 1.00 | {'type': 1, 'area': 471.23889803849994, 'dir': (-0.0, -0.0, -1.0), 'radius': 3.0}
+  7 pred 11 11 O-ring                      conf 0.61 | {'type': 1, 'area': 388.49525647516793, 'dir': (-0.0, -0.0, -1.0), 'radius': 6.0}
+  8 pred 11 11 O-ring                      conf 0.61 | {'type': 1, 'area': 151.85452819697997, 'dir': (-0.0, -0.0, -1.0), 'radius': 3.0}
+  9 pred 12 12 Blind hole                  conf 0.51 | {'type': 0, 'area': 134.02517254827356, 'dir': (0.0, 0.0, 1.0), 'radius': 0.0}

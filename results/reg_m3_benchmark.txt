@@ -1,0 +1,48 @@
+﻿bench01: truth 7  correct 7  extra 0  ops 11  changes A 10 -> D 5  t@8s A 2.941 -> D 2.303
+bench02: truth 10  correct 10  extra 0  ops 19  changes A 19 -> D 5  t@8s A 3.368 -> D 1.413
+bench03: truth 7  correct 7  extra 0  ops 13  changes A 13 -> D 5  t@8s A 2.738 -> D 1.642
+bench04: truth 9  correct 9  extra 0  ops 15  changes A 15 -> D 8  t@8s A 3.423 -> D 2.512
+bench05: truth 8  correct 8  extra 0  ops 14  changes A 14 -> D 5  t@8s A 2.96 -> D 1.754
+bench06: truth 8  correct 8  extra 0  ops 14  changes A 14 -> D 6  t@8s A 2.838 -> D 1.785
+bench07: truth 6  correct 6  extra 0  ops 10  changes A 10 -> D 5  t@8s A 2.299 -> D 1.629
+bench08: truth 8  correct 8  extra 0  ops 13  changes A 13 -> D 6  t@8s A 2.842 -> D 1.884
+bench09: truth 6  correct 6  extra 0  ops 11  changes A 11 -> D 6  t@8s A 2.324 -> D 1.652
+bench10: truth 7  correct 7  extra 0  ops 12  changes A 12 -> D 7  t@8s A 2.741 -> D 2.115
+bench11: truth 12  correct 12  extra 0  ops 22  changes A 22 -> D 7  t@8s A 4.121 -> D 2.133
+bench12: truth 6  correct 6  extra 0  ops 10  changes A 10 -> D 7  t@8s A 2.244 -> D 1.844
+bench13: truth 10  correct 10  extra 0  ops 17  changes A 17 -> D 6  t@8s A 3.639 -> D 2.185
+bench14: truth 8  correct 8  extra 0  ops 15  changes A 15 -> D 5  t@8s A 3.019 -> D 1.638
+bench15: truth 10  correct 10  extra 0  ops 17  changes A 17 -> D 6  t@8s A 4.047 -> D 2.566
+bench16: truth 9  correct 9  extra 0  ops 15  changes A 14 -> D 7  t@8s A 3.761 -> D 2.856
+bench17: truth 11  correct 11  extra 0  ops 21  changes A 21 -> D 6  t@8s A 3.772 -> D 1.72
+bench18: truth 10  correct 10  extra 0  ops 17  changes A 17 -> D 6  t@8s A 3.684 -> D 2.258
+bench19: truth 6  correct 6  extra 0  ops 11  changes A 11 -> D 6  t@8s A 2.14 -> D 1.494
+bench20: truth 10  correct 10  extra 0  ops 18  changes A 18 -> D 6  t@8s A 3.38 -> D 1.724
+bench21: truth 10  correct 10  extra 0  ops 18  changes A 18 -> D 5  t@8s A 3.688 -> D 1.918
+bench22: truth 11  correct 11  extra 0  ops 20  changes A 20 -> D 7  t@8s A 3.987 -> D 2.238
+bench23: truth 6  correct 6  extra 0  ops 10  changes A 10 -> D 5  t@8s A 2.34 -> D 1.663
+bench24: truth 7  correct 7  extra 0  ops 12  changes A 11 -> D 6  t@8s A 2.381 -> D 1.752
+bench25: truth 7  correct 7  extra 0  ops 13  changes A 13 -> D 5  t@8s A 2.497 -> D 1.415
+
+RECOGNITION on 25 synthetic plates (truth = the cuts used to build them)
+  features correct: 209 of 209   extra wrong detections: 0
+  plates fully correct: 25 of 25
+
+STRATEGIES, average over 25 plates
+  strategy  changes  travel mm  t@1.2s    t@3s    t@8s   t@15s
+  A            14.6      445.7    1.43    1.87    3.09    4.79
+  B            14.5      312.3    1.40    1.84    3.05    4.74
+  C             5.9      967.7    1.29    1.47    1.96    2.65
+  D             5.9      779.0    1.25    1.43    1.92    2.61
+
+AVERAGE PERCENT SAVED (negative = worse)
+  tool changes  A->D   57.2%
+  XY travel     A->D  -75.3%    C->D   17.7%
+  time at  1.2 s   A->D   12.7%    C->D    3.1%
+  time at    3 s   A->D   23.3%    C->D    2.8%
+  time at    8 s   A->D   36.6%    C->D    2.1%
+  time at   15 s   A->D   43.8%    C->D    1.5%
+  plates where D is faster than A even at 1.2 s per change: 25 of 25
+  plates where D is faster than A even if a tool change took 0 s: 14 of 25
+
+saved results\benchmark_strategies.csv

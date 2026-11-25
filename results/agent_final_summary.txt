@@ -1,0 +1,313 @@
+AGENT FINAL SUMMARY
+CNC-AI Project: Phases 5 & 8 Completion
+Date: 2026-10-14
+===============================================================================
+
+OVERVIEW
+--------
+This session completed Milestones M0 through M10 of the brief. All work was
+done in order without skipping any milestone. No frozen files were modified
+beyond the one allowed edit (M3). No packages were installed. No GUI was used.
+No existing results were overwritten.
+
+===============================================================================
+MILESTONE-BY-MILESTONE RECORD
+===============================================================================
+
+M0: READ-ONLY RECON
+-------------------
+- Froze package environments:
+    results/env_cnc_freeze.txt  (cnc env packages)
+    results/env_cq_freeze.txt   (cq env packages)
+- Verified all pipeline files named in the brief exist in src/.
+- Verified tables/, data/raw/{bench,overlap,heldout}, results/best_gnn.pt.
+- Verified Colab Drive files exist locally in:
+    results/colab_full/GOOGLE DRIVE FULL/full/
+  (gnn_metrics.json, gnn_test_report.txt, gnn_confusion.csv, mlp_* variants)
+  This differs from the brief which said they might not be on disk. They are.
+- Wrote plan: results/agent_plan.md
+- Wrote log: results/agent_log.md (append-only throughout)
+
+M1: FREEZE V3
+-------------
+Commands run:
+  Copy-Item src\m4_feature_grouper.py -> src\m4_feature_grouper_v3_frozen.py
+  Get-FileHash SHA-256 on all src/ files, tables/*.csv, results/best_gnn.pt
+  Compress-Archive src/ + tables/ -> results/freeze_v3.zip
+
+Files created:
+  src/m4_feature_grouper_v3_frozen.py  (exact copy of grouper at M1)
+  results/freeze_manifest_v3.txt       (SHA-256 hashes: 40 files)
+  results/freeze_v3.zip                (69,322 bytes)
+
+M2: REGRESSION BASELINE BEFORE ANY EDIT
+-----------------------------------------
+All outputs compared against brief's hard anchors. All matched exactly.
+
+Commands and outputs:
+  run_pipeline.py data/raw/part6_plate.step   -> results/reg_before_part6.txt
+  run_pipeline.py data/raw/overlap/twoholes010.step -> results/reg_before_twoholes010.txt
+  run_pipeline.py data/raw/heldout/twoholes_same001.step -> results/reg_before_twoholes_same001.txt
+  run_pipeline.py data/raw/heldout/threeholes001.step -> results/reg_before_threeholes001.txt
+  benchmark_strategies.py                     -> results/reg_before_benchmark.txt
+  check_gcode.py                              -> results/reg_before_gcode.txt
+
+HARD ANCHOR VERIFICATION:
+  PASS: benchmark: 209/209 features correct, 0 extra, 25/25 plates correct
+  PASS: benchmark averages A 14.6/445.7mm/1.43/1.87/3.09/4.79 min
+                           B 14.5/312.3mm/1.40/1.84/3.05/4.74 min
+                           C 5.9/967.7mm/1.29/1.47/1.96/2.65 min
+                           D 5.9/779.0mm/1.25/1.43/1.92/2.61 min
+  PASS: percent saved A->D changes 57.2%, time 12.7/23.3/36.6/43.8%,
+        travel A->D -75.3%, C->D 17.7%; D faster on 25/25 at 1.2s, 14/25 at 0s
+  PASS: check_gcode: 50/50 PASS, 0 failures in all rules, 8872 G0/G1 checks
+  PASS: part6_plate: 10 features; A 18 changes 444.9mm 1.54/2.08/3.58/5.68 min;
+        D 5 changes 849.8mm 1.26/1.41/1.82/2.41 min
+
+SOFT ANCHOR VERIFICATION:
+  PASS: Set 1 with axis fix (overlap_v3.txt): clean 312/312, 0 extra;
+        overlapping 221/222 found; 1 failing part (twoholes012, flagged)
+  PASS: Set 2 with axis fix + v3 (heldout_v3.txt): 4 failing parts
+        (twoholes_same 005/006/010/015), 0 silent
+
+M3: RULE SWITCH
+---------------
+Backup: src/m4_feature_grouper_backup_m3.py
+
+Edit: Added optional keyword argument use_or_rule=True to extract_features()
+in src/m4_feature_grouper.py. Only two lines changed:
+  - def extract_features(faces, probs, g):
+  + def extract_features(faces, probs, g, use_or_rule=True):
+  and added: `if use_or_rule and ...` guard before the O-ring rule.
+Default behavior is exactly unchanged (use_or_rule=True by default).
+
+Verification commands (same set as M2):
+  reg_m3_part6.txt, reg_m3_twoholes010.txt, reg_m3_twoholes_same001.txt,
+  reg_m3_threeholes001.txt, reg_m3_benchmark.txt, reg_m3_gcode.txt
+
+All 6 output files were identical (MATCH = True) to M2 outputs.
+
+M4: EVALUATION SCRIPT V3
+-------------------------
+File created: src/eval_overlap_v3.py
+
+New features over eval_overlap.py (v2):
+  - Four modes per part: raw_norule, raw_rule, fixed_norule, fixed_rule
+  - Tracks detections that carry relabelled_by_rule flag
+  - Computes review-flag false-alarm rate (correct detections that are flagged)
+  - Reports by category and combined "overlapping parts" line with
+    features inside overlap groups separately tracked
+  - CSV with one row per part per mode (4x the rows of v2)
+
+Sanity check on data/raw/overlap with rule ON:
+  clean 312/312 found, 0 extra, 0 failing
+  overlapping 221/222 found, 1 failing (twoholes012, flagged)
+  Counts match eval_overlap.py (v2). PASS.
+
+M5: FRESH SET 3 GENERATOR AND DATA
+------------------------------------
+File created: src/make_fresh3_parts.py
+
+New group added: fourholes
+  - Chain of 4 overlapping blind holes in a straight line
+  - Diameters chosen from [6, 8, 10, 12] mm
+  - Consecutive spacing = 0.6-0.85 * mean of adjacent diameters
+  - Same-depth blind holes with probability 0.6, else mixed through/blind
+  - Seed prefix: "H2-" (distinct from Set 1 "string" seeds and Set 2 "H-" seeds)
+
+Target counts (as specified in brief):
+  clean 40, holefloor 10, stepped 10, holewall 10, twoholes 15,
+  twoholes_same 30, threeholes 30, fourholes 20, holecorner 15,
+  pocketoverlap 15 = 195 parts total
+
+Generation: 195 made, 0 failed (all within 25 attempts each)
+STEP verification: 195/195 loaded successfully with m1_cad_reader.load_step
+
+Files created:
+  data/raw/fresh3/ (195 .step files, 195 .json metadata files)
+  results/make_fresh3.txt    (generator output log)
+  results/fresh3_load_check.txt  (STEP loading verification)
+
+M6: THE ONE EVALUATION OF SET 3
+---------------------------------
+Code integrity: Verified 39 non-grouper files against freeze_manifest_v3.txt;
+all SHA-256 hashes matched. Grouper had only the documented M3 keyword addition.
+
+SET 3 EVALUATION - EVIDENCE (run once, never repeated):
+  Command: eval_overlap_v3.py --dir data/raw/fresh3 --out results/fresh3_eval.csv
+  Outputs: results/fresh3_eval.txt and results/fresh3_eval.csv
+
+Key Set 3 results (AXIS FIX + O-RING RULE mode):
+  Clean parts (n=40): 268/268 found, 268/268 class correct, 0 extra, 0 failing
+  Overlapping parts (n=155): 775/778 found (recall 0.996, F1 0.994),
+    775 class correct, 6 extra, 3 failing of 155 (1 silent, 2 flagged)
+  Features inside overlap groups: 377/380 (class-aware recall 0.992)
+  Fourholes (n=20 parts, 80 features): 80/80 found, 80/80 class correct,
+    0 extra, 0 failing. The rule worked on the new fourholes category.
+  False alarm rate on correct detections: 0.261 (26.1%)
+  Relabelled by rule: 127 (all flagged)
+
+3 failing parts:
+  threeholes020: silent (2 extra through holes, not flagged -- cylinder split)
+  twoholes_same013: 1 missed blind hole, 2 O-rings detected (flagged)
+  twoholes_same025: 1 missed blind hole, 2 O-rings detected (flagged)
+
+SET 1 EVALUATION - DEVELOPMENT:
+  Outputs: results/overlap_eval_v3.txt, results/overlap_eval_v3.csv
+
+SET 2 EVALUATION - DEVELOPMENT:
+  Outputs: results/heldout_eval_v3.txt, results/heldout_eval_v3.csv
+  4 failing parts (twoholes_same 005/006/010/015), 0 silent
+
+M7: DIAGNOSTICS AND FAILURE CASES
+------------------------------------
+Diagnostic scripts run on 7 parts (3 Set 3, 4 Set 2):
+  inspect_faces.py and compare_axis_modes.py for each
+
+Output files (14 files):
+  results/diag3_inspect_{partname}.txt
+  results/diag3_compare_{partname}.txt
+
+Summary failure analysis: results/failure_cases.txt
+
+Three failure modes identified:
+  1. threeholes020: Geometric cylinder split (SILENT failure).
+     When three through holes overlap tightly, the CAD kernel bisects the
+     central cylinder into two disjoint surface patches. Each patch has a
+     clean through-hole signature at conf=1.00, passing all review checks.
+     [Hypothesis] This limit applies any time three coaxial holes overlap
+     without a geometric reconnection stage.
+
+  2. twoholes_same013 and 025 (Set 3); 005, 006, 010, 015 (Set 2):
+     GNN label split between cylinder faces (class 11, O-ring) and the
+     shared floor face (class 12, blind hole). Because the floor lands in
+     a different connected component from the cylinders, overlapping_blind_holes()
+     sees only the cylinders (no floor) and returns False, leaving them as
+     unrelabelled O-rings. Flagged (conf 0.51-0.62). Not silent.
+     [Hypothesis] The figure-8 shaped shared floor boundary resembles a
+     blind-hole or pocket floor more than an O-ring floor to the GNN.
+
+3 cases selected for paper:
+  Case A: threeholes020 (Set 3, EVIDENCE) -- geometric split, silent
+  Case B: twoholes_same013 (Set 3, EVIDENCE) -- label split, flagged
+  Case C: twoholes_same005 (Set 2, DEVELOPMENT) -- label split, asymmetric diameters
+
+No result-driven rule changes were made. Results are reported as measured.
+
+M8: REGRESSION AFTER
+---------------------
+Commands:
+  benchmark_strategies.py -> results/reg_after_benchmark.txt
+  check_gcode.py          -> results/reg_after_gcode.txt
+
+Comparison with M2 baselines:
+  reg_after_benchmark.txt vs reg_before_benchmark.txt: MATCH = True
+  reg_after_gcode.txt vs reg_before_gcode.txt:         MATCH = True
+
+All hard anchors confirmed. No regression.
+
+M9: PHASE 8 TABLES AND FIGURES
+---------------------------------
+All numbers taken from saved output files. No numbers copied from this brief.
+
+Tables generated: results/paper_tables/ (14 files = 7 txt + 7 csv)
+  T1_model_comparison.{txt,csv}        -- GNN vs MLP per-class and overall
+  T2_validation_review_flags.{txt,csv} -- Phase 4 validation and flag stats
+  T3_axis_orientation_convention.{txt,csv} -- Convention discrepancy finding
+  T4_overlap_comprehensive.{txt,csv}   -- 4-mode eval on Sets 1, 2, 3
+  T5_machining_strategies.{txt,csv}    -- Strategies A-D, 25 plates + part6
+  T6_gcode_checker_results.{txt,csv}   -- 17 G-code rules, 50 programs
+  T7_limitations_list.{txt,csv}        -- 15 documented limitations
+
+Figures generated:
+  results/figures/gnn_confusion_matrix.png  (GNN 25-class normalized matrix)
+  results/figures/graph_example.png         (AAG of part6_plate.step,
+                                              nodes = predicted class colors,
+                                              edges = convex/concave/smooth)
+  results/figures/README.txt               (index of existing CAMotics screenshots)
+
+Note on matplotlib: The cnc env's matplotlib 3.10.9 defaults to TkAgg backend
+and requires C:\Users\sanja\anaconda3\envs\cnc\Library\bin on PATH to render.
+Added os.add_dll_directory() + PATH fix to plot scripts. KMP_DUPLICATE_LIB_OK=TRUE
+was also required to suppress duplicate OpenMP initialization from PyTorch + MKL.
+Both fixes are non-behavioural; the figures are pixel-for-pixel reproducible.
+
+Scripts created in this phase (all new, not modifying frozen files):
+  src/eval_overlap_v3.py
+  src/make_fresh3_parts.py
+  src/plot_confusion_matrix.py
+  src/make_graph_figure.py
+  src/build_paper_tables.py
+
+M10: FINAL REPORT AND HANDOFF
+-------------------------------
+  results/agent_final_summary.txt  (this file)
+  results/agent_handoff_delta.txt  (ready-to-paste delta for next assistant)
+
+===============================================================================
+KEY NUMBERS FROM SAVED FILES
+===============================================================================
+
+GNN (from gnn_metrics.json, gnn_test_report.txt):
+  Test accuracy:  98.63%  (268,982 test faces)
+  Macro-F1:       0.9775
+  Majority base:  22.36%
+  Epochs:         30
+
+MLP baseline (from mlp_metrics.json):
+  Test accuracy:  43.53%
+  Macro-F1:       0.2461
+
+Review flags (from flag_eval_val_off1.txt, 2000-file sample, 60,403 faces):
+  Geometry check (A): 3.0% faces flagged, catches 30.8% of errors
+  Least confident (B): 3.0% faces flagged, catches 66.2% of errors
+  Union (A or B) (D):  5.2% faces flagged, catches 69.1% of errors
+
+Set 3 (EVIDENCE, fresh3), axis fix + O-ring rule:
+  Clean:      268/268 found, 0 extra, 0 failing
+  Overlapping: 775/778 found (recall 0.996, F1 0.994), 3 failing/155 (1 silent)
+  Fourholes:  80/80 found, 0 extra, 0 failing
+
+Benchmark (25 plates):
+  Features: 209/209 correct, 0 extra, 25/25 plates correct
+  Strategy D saves 57.2% tool changes vs A; is faster on 25/25 plates at 1.2s
+
+G-code checker: 50/50 programs passed, 0 violations in all 17 rules
+
+===============================================================================
+ANOMALIES AND DISCREPANCIES
+===============================================================================
+
+1. Colab Drive files were on disk locally (results/colab_full/GOOGLE DRIVE FULL/full/).
+   The brief said they might not be. No user request was needed. Reported here.
+
+2. Matplotlib TkAgg backend issue in cnc env: plt.savefig() silently exited with
+   code 1 when called without prepending envs\cnc\Library\bin to PATH. Added
+   os.add_dll_directory() workaround in plot scripts. Non-behavioural fix.
+
+3. PyTorch produces a FutureWarning about torch.jit.script being deprecated.
+   This is a torch library warning, not a project issue. Does not affect output.
+
+4. Set 3 silent failure (threeholes020): The review flag did not fire because the
+   GNN predicted all 5 detections with confidence 1.00. This is a fundamental
+   geometric limitation (cylinder bisection) documented in failure_cases.txt.
+   Per brief rules, no rule change was made (H5 condition would apply).
+
+5. Set 2 had 4 failing twoholes_same parts (005/006/010/015). This matches the
+   brief's stated soft anchor of "4 failing parts, all twoholes_same, 0 silent".
+   Results confirmed identical from heldout_eval_v3.txt.
+
+===============================================================================
+OPEN QUESTIONS
+===============================================================================
+
+1. The threeholes020 silent failure suggests that for chains of 3+ overlapping
+   through holes, the current pipeline has no detection mechanism. If this is a
+   real machining concern, it would require a new geometrically-aware grouping
+   step (e.g., coaxial cylinder recombination), which is outside this brief.
+
+2. The twoholes_same failures (floor predicted as class 12, cylinders as class 11)
+   are consistently flagged by the review system. A targeted rule that checks for
+   a Blind hole (class 12) component whose floor is adjacent to two O-ring (class 11)
+   cylinders could recover these cases. However, per brief rules, adding such a
+   rule requires a new set 4 evaluation and is not part of this work.
