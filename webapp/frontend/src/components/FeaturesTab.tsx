@@ -2,6 +2,24 @@ import React from "react";
 import type { FeatureItem, SummaryCounters } from "../types";
 import { getFeatureColor } from "./Viewer3D";
 
+// Approval badge text. Deliberately distinct from the machinability pill: the
+// geometry can be machinable while the operation is still waiting for a human.
+const APPROVAL_PILL: Record<string, string> = {
+  auto_approved: "APPROVED (DEFAULT)",
+  approved: "APPROVED BY EXPERT",
+  pending_review: "AWAITING APPROVAL",
+  rejected: "REJECTED",
+  excluded: "NOT APPROVABLE",
+};
+
+const APPROVAL_COLOUR: Record<string, string> = {
+  auto_approved: "var(--accent-green)",
+  approved: "var(--accent-green)",
+  pending_review: "var(--accent-amber)",
+  rejected: "var(--accent-vermilion)",
+  excluded: "var(--text-muted)",
+};
+
 // Short, unambiguous feasibility labels. These describe whether the part can be
 // cut, which is a different question from how sure the model is about the class.
 const CATEGORY_PILL: Record<string, string> = {
@@ -21,6 +39,9 @@ interface FeaturesTabProps {
   onSelectFeature: (id: number | null) => void;
   isolatedFeatureId: number | null;
   onToggleIsolate: (id: number | null) => void;
+  onApproval: (featureIds: number[], decision: "approve" | "reject") => Promise<void>;
+  approving?: boolean;
+  approvalError?: string | null;
 }
 
 export const FeaturesTab: React.FC<FeaturesTabProps> = ({
@@ -30,7 +51,11 @@ export const FeaturesTab: React.FC<FeaturesTabProps> = ({
   onSelectFeature,
   isolatedFeatureId,
   onToggleIsolate,
+  onApproval,
+  approving = false,
+  approvalError = null,
 }) => {
+  const awaiting = summary.awaiting_approval ?? summary.approval?.pending_review ?? 0;
   return (
     <div className="tab-pane features-tab">
       {/* Summary KPI Counters */}
@@ -61,6 +86,29 @@ export const FeaturesTab: React.FC<FeaturesTabProps> = ({
         library. A 100% prediction can still be unmanufacturable, and a skipped feature
         is not necessarily a misprediction.
       </p>
+
+      <p className="feasibility-note">
+        <strong>Approval is a third, separate step.</strong> Only approved operations are
+        written into the executable program. {summary.approved_operations ?? 0} of{" "}
+        {summary.proposed_operations ?? 0} proposed operation(s) are approved
+        {awaiting > 0 && (
+          <>
+            {" "}
+            — <strong>{awaiting} feature(s) await expert approval</strong> and are absent
+            from the program (their proposed toolpath is downloadable for review on the
+            G-Code tab).
+          </>
+        )}
+        . Approval records who signed off, when and on which model checksum; it does not
+        certify the prediction.
+      </p>
+
+      {approvalError && (
+        <div className="review-warning-banner">
+          <div className="banner-icon">⚠️</div>
+          <div className="banner-text">{approvalError}</div>
+        </div>
+      )}
 
       {/* Mandatory Review Warning Banner if any feature is flagged */}
       {summary.flagged > 0 && (
@@ -117,6 +165,15 @@ export const FeaturesTab: React.FC<FeaturesTabProps> = ({
                         PREDICTION UNCERTAIN
                       </span>
                     )}
+                  {feat.approval && (
+                    <span
+                      className="rule-pill"
+                      style={{ color: APPROVAL_COLOUR[feat.approval.state] }}
+                      title={feat.approval.reason}
+                    >
+                      {APPROVAL_PILL[feat.approval.state] ?? feat.approval.state}
+                    </span>
+                  )}
                   {feat.relabelled_by_rule && (
                     <span className="rule-pill" title="Decomposed by multi-axis blind hole geometric rule">
                       RULE APPLIED
@@ -229,6 +286,32 @@ export const FeaturesTab: React.FC<FeaturesTabProps> = ({
                 >
                   {isIsolated ? "Show All Faces" : "Isolate in 3D"}
                 </button>
+                {feat.approval?.approvable &&
+                  (feat.approval.state === "pending_review" ||
+                    feat.approval.state === "rejected") && (
+                    <button
+                      type="button"
+                      className="btn-secondary btn-sm"
+                      disabled={approving}
+                      onClick={() => onApproval([feat.id], "approve")}
+                      title="Add this proposed operation to the executable program"
+                    >
+                      {approving ? "Recording…" : "Approve for cutting"}
+                    </button>
+                  )}
+                {feat.approval?.approvable &&
+                  (feat.approval.state === "approved" ||
+                    feat.approval.state === "auto_approved") && (
+                    <button
+                      type="button"
+                      className="btn-secondary btn-sm"
+                      disabled={approving}
+                      onClick={() => onApproval([feat.id], "reject")}
+                      title="Remove this operation from the executable program"
+                    >
+                      Withdraw approval
+                    </button>
+                  )}
               </div>
             </div>
           );

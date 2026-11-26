@@ -46,9 +46,86 @@ export interface PartInfo {
   stock_size: StockSize;
   bbox: BoundingBox;
   elapsed_s: number;
+  part_key?: string;
+  model_version?: string;
   step_meta?: StepMeta;
   diagnostics?: PartDiagnostics;
   setup_summary?: SetupSummary;
+  assembly?: AssemblyInfo;
+  recognition?: RecognitionAudit;
+  stage_timings?: Record<string, number>;
+}
+
+/** Approval state of one detected feature. Detection, geometry, machinability and
+ *  approval are separate questions and are reported separately. */
+export type ApprovalState =
+  | "auto_approved"
+  | "pending_review"
+  | "approved"
+  | "rejected"
+  | "excluded";
+
+export interface FeatureApproval {
+  state: ApprovalState;
+  reason: string;
+  in_program: boolean;
+  reviewer?: string | null;
+  decided_at?: string | null;
+  model_version?: string;
+  approvable: boolean;
+  confidence: number;
+  disclaimer: string;
+}
+
+export interface SolidRecord {
+  index: number;
+  face_count: number;
+  bbox: number[] | null;
+  volume_mm3: number;
+  surface_area_mm2: number;
+  surface_types_sampled?: Record<string, number>;
+  face_index_range?: (number | null)[];
+}
+
+export interface AssemblyInfo {
+  solid_count: number;
+  shell_count: number;
+  orphan_faces?: number;
+  solids: SolidRecord[];
+  cross_solid_features: number[];
+  unmapped_features: number[];
+  features_per_solid: Record<string, number>;
+  interpretation: {
+    uncertain: boolean;
+    workpiece: number | null;
+    roles: Record<string, string>;
+    evidence: string[];
+  };
+  per_solid_gnn: boolean;
+  note: string;
+}
+
+export interface RecognitionAudit {
+  raw_candidates: number;
+  split_subfeatures: number;
+  unique_features: number;
+  duplicate_count: number;
+  duplicate_candidates: { a: number; b: number; class: number; centre_distance_mm: number }[];
+  shared_face_count: number;
+  shared_faces: Record<string, number[]>;
+  stock_like_groups: number[];
+  cross_solid_groups: number[];
+  uncertain_predictions: number[];
+  invalid_geometry: number[];
+  unsupported: number[];
+  machinable: number[];
+  counts: Record<string, number>;
+  faces: { total: number; in_features: number; stock: number; unassigned: number };
+  per_solid: Record<string, Record<string, number>>;
+  findings: string[];
+  method: string;
+  out_of_distribution?: boolean;
+  ood_note?: string;
 }
 
 export interface SummaryCounters {
@@ -58,6 +135,11 @@ export interface SummaryCounters {
   flagged: number;
   review_required?: number;
   by_category?: Record<string, number>;
+  /** Approval states counted over every detected feature. */
+  approval?: Record<string, number>;
+  proposed_operations?: number;
+  approved_operations?: number;
+  awaiting_approval?: number;
 }
 
 export type MachinabilityCategory =
@@ -123,6 +205,9 @@ export interface FeatureItem {
   review_flags: string[];
   relabelled_by_rule: boolean;
   machinability?: Machinability;
+  approval?: FeatureApproval;
+  solid?: number | null;
+  shares_face_with_other_features?: boolean;
   bbox: number[];
   diameter?: number;
   depth?: number;
@@ -142,6 +227,10 @@ export interface StrategyData {
   times_at: Record<string, number>;
   line_count: number;
   excluded_features?: number;
+  proposed_operations?: number;
+  approved_operations?: number;
+  proposed_download_url?: string;
+  operations_note?: string;
   reason?: string;
 }
 
@@ -152,6 +241,11 @@ export interface GcodeData {
   download_url: string;
   available?: boolean;
   reason?: string;
+  approved_operation_count?: number;
+  proposed_operation_count?: number;
+  awaiting_approval?: number;
+  proposed_download_url?: string;
+  proposed_label?: string;
 }
 
 export interface ToolpathData {
@@ -230,6 +324,29 @@ export interface VerificationReport {
   };
   checks_not_completed?: string[];
   disclaimer?: string;
+  approval?: {
+    established: boolean;
+    operation_markers: number;
+    operation_features: number[];
+    unapproved_cutting_operations: {
+      line: number;
+      feature: number;
+      approval: string;
+      detail: string;
+    }[];
+    cutting_moves_without_marker: number;
+    note?: string;
+  };
+  approval_gate?: {
+    counts: Record<string, number>;
+    features_awaiting_approval: number[];
+    features_rejected: number[];
+    features_excluded_by_geometry: number[];
+    unapproved_operations: { feature: number; kind: string; tool: string; state: string }[];
+    stale_decisions: { feature: number; decision: string; reason: string }[];
+    note: string;
+    disclaimer: string;
+  };
 }
 
 /* ---------- Multi-objective optimizer ---------- */

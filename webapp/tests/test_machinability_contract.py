@@ -32,6 +32,8 @@ CATEGORIES = {
     "unsupported_feature_type", "tool_incompatible", "too_deep", "unmeasurable",
 }
 
+APPROVAL_STATES = {"auto_approved", "approved", "pending_review", "rejected", "excluded"}
+
 failures = []
 
 
@@ -52,8 +54,27 @@ def contract(result, label, expect_machinable):
     check(cats <= CATEGORIES, f"all categories known ({sorted(cats)})")
     check(sum(summary["by_category"].values()) == summary["found"],
           "category counts add up to the feature count")
-    check(summary["machined"] == summary["by_category"].get("machinable", 0),
-          "machined count equals the machinable category count")
+    check(summary["machined"] <= summary["by_category"].get("machinable", 0),
+          "machined count never exceeds the machinable category count")
+
+    # Approval is a separate question from geometry: a geometrically machinable
+    # feature may still be pending expert review and therefore absent from the
+    # program. "Machined" means "in the approved program", never "has an operation".
+    check(all("approval" in f for f in feats),
+          "every feature carries an approval record")
+    states = {f["approval"]["state"] for f in feats}
+    check(states <= APPROVAL_STATES, f"all approval states known ({sorted(states)})")
+    appr = summary["approval"]
+    check(sum(appr.values()) == summary["found"],
+          "approval states add up to the feature count")
+    check(summary["machined"] == appr.get("approved", 0) + appr.get("auto_approved", 0),
+          "machined count equals the approved feature count")
+    check(all(f["approval"]["in_program"] == (f["approval"]["state"] in
+                                              ("approved", "auto_approved"))
+              for f in feats), "in_program agrees with the approval state")
+    check(all(not f["approval"]["in_program"] for f in feats
+              if not f["machinability"]["feasible"]),
+          "no geometrically excluded feature is in the program")
 
     bad = [f for f in feats
            if f["machinability"]["feasible"] and (f.get("depth") or 0) <= 1e-6]
@@ -62,6 +83,13 @@ def contract(result, label, expect_machinable):
     available = [s for s in result["strategies"].values() if s.get("available")]
     if expect_machinable:
         check(summary["machined"] > 0, f"features machined ({summary['machined']})")
+        # The program must contain exactly the approved operations.
+        for s in result["strategies"].values():
+            if s.get("available"):
+                check(s["approved_operations"] == len(s["sequence"]),
+                      f"strategy {s['key']} sequence is entirely approved operations")
+        check((result["verification"].get("approval") or {}).get("established") is True,
+              "digital twin establishes approval from the program markers")
         check(len(available) == 4, "all four strategies have a program")
         for s in available:
             check(isinstance(s["est_minutes"], (int, float)) and s["est_minutes"] > 0,

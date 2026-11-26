@@ -9,7 +9,7 @@ import { GcodeTab } from "./components/GcodeTab";
 import { AboutTab } from "./components/AboutTab";
 import { ResearchTab } from "./components/ResearchTab";
 import type { AnalysisResponse } from "./types";
-import { analyzeCAD } from "./api";
+import { analyzeCAD, approveFeature } from "./api";
 
 export const App: React.FC = () => {
   // Theme state
@@ -28,6 +28,8 @@ export const App: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingStage, setLoadingStage] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
+  const [approving, setApproving] = useState(false);
+  const [approvalError, setApprovalError] = useState<string | null>(null);
 
   // Tab & Selection state
   const [activeTab, setActiveTab] = useState<
@@ -91,6 +93,26 @@ export const App: React.FC = () => {
     } finally {
       clearInterval(timer);
       setIsLoading(false);
+    }
+  };
+
+  // Expert approval / rejection of a proposed operation. The backend rebuilds the
+  // program, toolpath, twin and Pareto front from the same cached geometry, so the
+  // analysis does not have to be re-run.
+  const handleApproval = async (
+    featureIds: number[],
+    decision: "approve" | "reject"
+  ) => {
+    if (!result) return;
+    setApproving(true);
+    setApprovalError(null);
+    try {
+      const data = await approveFeature(result.gcode.job_id, featureIds, decision);
+      setResult(data);
+    } catch (err: any) {
+      setApprovalError(err.message || "The approval could not be recorded.");
+    } finally {
+      setApproving(false);
     }
   };
 
@@ -263,6 +285,9 @@ export const App: React.FC = () => {
                       onSelectFeature={setSelectedFeatureId}
                       isolatedFeatureId={isolatedFeatureId}
                       onToggleIsolate={setIsolatedFeatureId}
+                      onApproval={handleApproval}
+                      approving={approving}
+                      approvalError={approvalError}
                     />
                   )}
                   {activeTab === "plan" && (

@@ -35,9 +35,11 @@ for p in (str(SRC_DIR), str(WEBAPP_DIR)):
 # Ensure CWD is project root
 os.chdir(str(PROJECT_ROOT))
 
-from backend.pipeline_service import run_pipeline_analysis, init_service  # noqa: E402
+from backend.pipeline_service import (run_pipeline_analysis, init_service,  # noqa: E402
+                                      apply_approval, approval_log)
 from backend.step_lab import inspect_step  # noqa: E402
 from backend import pipeline_service  # noqa: E402
+from backend import approval_gate  # noqa: E402
 
 RUNTIME_DIR = PROJECT_ROOT / "webapp" / "runtime"
 RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
@@ -310,8 +312,12 @@ async def analyze_part(
             temp_upload_path.unlink(missing_ok=True)
         background_tasks.add_task(cleanup_runtime_dir)
 
-    result["gcode"]["download_url"] = f"/api/gcode/{job_id}/D.nc"
+    # The service already sets these; only keep the download link when a program exists.
     result["gcode"]["job_id"] = job_id
+    if result["gcode"].get("available"):
+        result["gcode"]["download_url"] = f"/api/gcode/{job_id}/D.nc"
+    else:
+        result["gcode"]["download_url"] = ""
     return result
 
 
@@ -347,9 +353,65 @@ async def step_lab(
     return report
 
 
+# ── Machining approval (safety gate, Priority 1) ─────────────────────────
+class ApprovalRequest(BaseModel):
+    job_id: str
+    feature_ids: List[int]
+    decision: str = Field(description="'approve' or 'reject'")
+    reviewer: str = "expert"
+    note: Optional[str] = None
+
+
+@app.post("/api/approve")
+def approve_operations(req: ApprovalRequest):
+    """Records an expert decision and returns the rebuilt analysis payload.
+
+    Approving is only possible for a feature that already produced a geometrically
+    valid operation. A feature excluded by the planner (unsupported setup, wrong
+    tool, zero measured depth) is refused with 422: an expert sign-off cannot
+    create an executable operation where no valid toolpath exists.
+    """
+    try:
+        return apply_approval(req.job_id, req.feature_ids, req.decision,
+                              reviewer=req.reviewer, note=req.note)
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail="That analysis is no longer cached on the server. Re-run the part, "
+                   "then approve the feature. Approvals already recorded are kept.",
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Approval failed: {e}")
+
+
+@app.get("/api/approvals")
+def get_approvals(job_id: Optional[str] = None):
+    """Approval/rejection records (append-only log) for one job or the whole log."""
+    return approval_log(job_id)
+
+
+@app.get("/api/proposed/{job_id}/{strategy}.nc")
+def download_proposed_gcode(job_id: str, strategy: str = "D"):
+    """The PROPOSED (unapproved) program, for expert review only."""
+    strat = strategy.upper()
+    if strat not in ("A", "B", "C", "D"):
+        strat = "D"
+    clean_job_id = "".join(c for c in job_id if c.isalnum() or c in ("_", "-"))
+    path = RUNTIME_DIR / f"{clean_job_id}_{strat}_proposed.nc"
+    if not path.exists():
+        raise HTTPException(status_code=404,
+                            detail="No proposed program exists for this job/strategy.")
+    return FileResponse(path=str(path),
+                        filename=f"{clean_job_id}_strategy_{strat}_PROPOSED.nc",
+                        media_type="text/plain")
+
+
 # ── Human-in-the-loop feedback (research feature 2) ─────────────────────────
 class FeedbackItem(BaseModel):
     job_id: Optional[str] = None
+    part_key: Optional[str] = None
     feature_id: int
     predicted_class: int
     corrected_class: int
@@ -372,7 +434,12 @@ def _model_version() -> str:
 @app.post("/api/feedback")
 def submit_feedback(item: FeedbackItem):
     """Stores an expert correction. Corrections are recorded as UNVERIFIED and are
-    never used to retrain the live model automatically."""
+    never used to retrain the live model automatically.
+
+    Duplicate handling: an identical correction (same part fingerprint, feature id,
+    predicted class, corrected class and model checksum) is not appended twice; the
+    existing record is returned and the response says so.
+    """
     FEEDBACK_DIR.mkdir(parents=True, exist_ok=True)
     record = {
         "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -381,9 +448,28 @@ def submit_feedback(item: FeedbackItem):
         "used_for_training": False,
         **item.model_dump(),
     }
+    if FEEDBACK_FILE.exists():
+        with open(FEEDBACK_FILE, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    prev = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if (prev.get("feature_id") == record["feature_id"]
+                        and prev.get("corrected_class") == record["corrected_class"]
+                        and prev.get("predicted_class") == record["predicted_class"]
+                        and prev.get("model_version") == record["model_version"]
+                        and (prev.get("part_key") or None) == (record.get("part_key") or None)):
+                    return {"stored": False, "duplicate": True, "record": prev,
+                            "note": ("This identical correction is already recorded; it was "
+                                     "not stored twice. Duplicate corrections would bias the "
+                                     "training set toward one part.")}
     with open(FEEDBACK_FILE, "a", encoding="utf-8") as f:
         f.write(json.dumps(record) + "\n")
-    return {"stored": True, "record": record,
+    return {"stored": True, "duplicate": False, "record": record,
             "note": "Correction stored as unverified. It enters training only through "
                     "the explicit retraining workflow (src/feedback_retrain.py)."}
 
@@ -414,8 +500,14 @@ def feedback_summary():
         "by_feature": {str(k): v for k, v in
                        ((fid, sum(1 for r in rows if r.get("feature_id") == fid))
                         for fid in {r.get("feature_id") for r in rows})},
-        "note": "Corrections are unverified until an expert reviews them; the live "
-                "model is never retrained automatically.",
+        "parts_without_fingerprint": sum(1 for r in rows if not r.get("part_key")),
+        "current_model": _model_version(),
+        "stale_for_current_model": sum(1 for r in rows
+                                       if r.get("model_version") != _model_version()),
+        "note": ("Corrections are unverified until an expert reviews them; the live model "
+                 "is never retrained automatically. Records without a part_key (stored "
+                 "before part fingerprints were added) can only be matched to a part by "
+                 "job id or bounding box, which is weaker than a content hash."),
     }
 
 

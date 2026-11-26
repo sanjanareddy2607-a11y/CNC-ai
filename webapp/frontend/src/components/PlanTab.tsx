@@ -124,6 +124,16 @@ export const PlanTab: React.FC<PlanTabProps> = ({
       {/* Strategy Comparison Bars */}
       <div className="strategy-bars-section">
         <h3>Machining Strategy Comparison</h3>
+        <p className="feasibility-note">
+          All four strategies are built from the <strong>same approved operation set</strong>
+          {typeof strategies["D"]?.approved_operations === "number"
+            ? ` (${strategies["D"].approved_operations} approved of ${
+                strategies["D"].proposed_operations ?? 0
+              } proposed)`
+            : ""}
+          . Pending and rejected operations are excluded from every strategy, so the
+          comparison never contains a toolpath that was not approved for cutting.
+        </p>
 
         {/* 1. Tool Changes */}
         <div className="metric-bar-group">

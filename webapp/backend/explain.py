@@ -24,7 +24,7 @@ Decision policy (explicit, documented, not a fake score):
               predicted class is not allowed to drive G-code silently.
 """
 import math
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 
@@ -61,22 +61,41 @@ def _top_alternatives(mean_probs: np.ndarray, names: List[str], k: int = 3):
     ]
 
 
-def _edge_convexity_mix(group_faces_set, g) -> Dict[str, int]:
-    """Counts internal edges of the feature by convexity (0 convex, 1 concave, 2 smooth)."""
-    mix = {"convex": 0, "concave": 0, "smooth": 0}
+def build_edge_cache(g) -> Optional[Dict[int, list]]:
+    """Face -> [(neighbour, convexity), ...] for the whole graph, built once.
+
+    Scanning every edge for every feature made this stage O(features x edges): on a
+    815-feature assembly that alone took 7 s. The per-face adjacency list produces
+    exactly the same counts while visiting each directed edge a constant number of
+    times.
+    """
     ei, ea = g.get("edge_index"), g.get("edge_attr")
     if ei is None or ea is None or len(ea) == 0:
-        return mix
+        return None
     conv = ea[:, :3].argmax(1)
-    names = {0: "convex", 1: "concave", 2: "smooth"}
+    adj: Dict[int, list] = {}
     for e in range(ei.shape[1]):
         a, b = int(ei[0, e]), int(ei[1, e])
-        if a in group_faces_set and b in group_faces_set:
-            mix[names[int(conv[e])]] += 1
+        adj.setdefault(a, []).append((b, int(conv[e])))
+    return adj
+
+
+def _edge_convexity_mix(group_faces_set, g, edge_cache=None) -> Dict[str, int]:
+    """Counts internal edges of the feature by convexity (0 convex, 1 concave, 2 smooth)."""
+    mix = {"convex": 0, "concave": 0, "smooth": 0}
+    names = {0: "convex", 1: "concave", 2: "smooth"}
+    adj = edge_cache if edge_cache is not None else build_edge_cache(g)
+    if adj is None:
+        return mix
+    for a in group_faces_set:
+        for b, c in adj.get(a, ()):
+            if b in group_faces_set:
+                mix[names[c]] += 1
     return mix
 
 
-def explain_feature(feature, faces, probs, g, names, extra_infos=None):
+def explain_feature(feature, faces, probs, g, names, extra_infos=None,
+                    edge_cache=None):
     """Builds the explanation dictionary for one feature.
 
     feature : dict produced by m4_feature_grouper.make_feature
@@ -177,7 +196,7 @@ def explain_feature(feature, faces, probs, g, names, extra_infos=None):
         evidence.append("Mixed planar/cylindrical topology is consistent with a hole "
                         "plus its floor or chamfer")
 
-    mix = _edge_convexity_mix(set(face_ids), g)
+    mix = _edge_convexity_mix(set(face_ids), g, edge_cache)
     if sum(mix.values()):
         evidence.append(
             f"Internal edges: {mix['convex']} convex, {mix['concave']} concave, "

@@ -6,6 +6,17 @@ from m5_process_planner import (TOOLS_BY_ID, cutting_data, SAFE_CLEAR, R_PLANE, 
 TOOL_CHANGE_Z = 20.0     # height above stock top for tool changes
 PECK_CLEAR = 0.5         # after a retract, rapid back down to this far above the last cut depth
 
+# States that may appear in an executable program (see webapp/backend/approval_gate.py).
+CUTTABLE_APPROVAL = ("approved", "auto_approved")
+
+
+class UnapprovedOperationError(RuntimeError):
+    """Raised instead of writing a cutting move for an operation that is not approved.
+
+    This is the last line of defence: even if a caller forgets to filter, the writer
+    itself refuses to emit unapproved or zero-depth cutting commands.
+    """
+
 
 class Emitter:
     def __init__(self):
@@ -20,6 +31,11 @@ class Emitter:
 
     def comment(self, s):
         self.lines.append("(" + s.replace("(", "[").replace(")", "]") + ")")
+
+    def op_marker(self, op):
+        """Machine-readable approval marker read independently by the digital twin."""
+        self.comment(f"OP feature={op['feature']} approval={op.get('approval') or 'unapproved'}"
+                     f" kind={op['kind']} tool={op['tool']}")
 
     def _move(self, x, y, z):
         new = [self.pos[0] if x is None else x, self.pos[1] if y is None else y,
@@ -116,10 +132,39 @@ def pocket_block(em, op, tool, cd):
     em.g0(z=SAFE_CLEAR)
 
 
-def write_gcode(seq, stock, path, title):
+def _check_program_ops(seq, require_approval):
+    """Refuses to write a program that contains an unapproved or invalid operation.
+
+    Runs before a single line is written so a refusal never leaves a partial file.
+    """
+    if not require_approval:
+        return
+    bad = []
+    for op in seq:
+        state = op.get("approval")
+        if state not in CUTTABLE_APPROVAL:
+            bad.append(f"feature {op['feature']} ({op['kind']}) has approval state "
+                       f"'{state or 'none'}'")
+            continue
+        try:
+            depth = float(op.get("depth") or 0.0)
+        except (TypeError, ValueError):
+            depth = 0.0
+        if depth <= 1e-6:
+            bad.append(f"feature {op['feature']} ({op['kind']}) has depth {depth:g} mm")
+    if bad:
+        raise UnapprovedOperationError(
+            "Refusing to write executable G-code: " + "; ".join(bad[:6]) +
+            (f" (+{len(bad) - 6} more)" if len(bad) > 6 else ""))
+
+
+def write_gcode(seq, stock, path, title, require_approval=True):
+    _check_program_ops(seq, require_approval)
     sx, sy, sz = stock["xmax"] - stock["xmin"], stock["ymax"] - stock["ymin"], stock["zmax"] - stock["zmin"]
     em = Emitter()
     em.comment(title)
+    if not require_approval:
+        em.comment("PROPOSED ONLY - NOT APPROVED FOR CUTTING; do not run this file")
     em.comment("units mm; work zero: X0 Y0 = stock corner (min X, min Y), Z0 = top of stock")
     em.comment(f"stock size X{sx:.2f} Y{sy:.2f} Z{sz:.2f}")
     em.comment("drilling is written as plain G0/G1 moves with pecking (no canned cycles)")
@@ -138,9 +183,10 @@ def write_gcode(seq, stock, path, title):
             em.tool_changes += 1
             current = op["tool"]
             tools_used.append({"number": num, "type": tool["type"], "diameter": float(tool["diameter_mm"])})
+        em.op_marker(op)
         em.comment(op["label"])
         if op.get("review"):
-            em.comment("REVIEW BEFORE CUTTING: " + op["review"])
+            em.comment("REVIEW NOTES: " + op["review"])
         if op["kind"] in ("spot", "drill"):
             drill_block(em, op, tool, cd)
         else:
@@ -155,4 +201,6 @@ def write_gcode(seq, stock, path, title):
         f.write("\n".join(em.lines) + "\n")
     est = em.cut_min + em.rapid_mm / RAPID_MM_MIN + em.tool_changes * TOOL_CHANGE_S / 60.0
     return {"est_min": est, "tool_changes": em.tool_changes, "rapid_mm": em.rapid_mm,
-            "cut_min": em.cut_min, "tools": tools_used, "lines": len(em.lines)}
+            "cut_min": em.cut_min, "tools": tools_used, "lines": len(em.lines),
+            "approved": bool(require_approval),
+            "operation_count": len(seq)}

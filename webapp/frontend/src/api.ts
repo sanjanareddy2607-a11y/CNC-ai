@@ -117,6 +117,7 @@ export async function fetchStepLab(
 
 export interface FeedbackPayload {
   job_id?: string;
+  part_key?: string;
   feature_id: number;
   predicted_class: number;
   corrected_class: number;
@@ -140,6 +141,29 @@ export async function submitFeedback(payload: FeedbackPayload) {
   return resp.json();
 }
 
+export async function approveFeature(
+  jobId: string,
+  featureIds: number[],
+  decision: "approve" | "reject",
+  note?: string,
+  reviewer: string = "browser-expert"
+): Promise<AnalysisResponse> {
+  let resp: Response;
+  try {
+    resp = await fetch(`${API_BASE_URL}/api/approve`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ job_id: jobId, feature_ids: featureIds, decision, note, reviewer }),
+    });
+  } catch (err) {
+    throw new Error(connectionHint(err));
+  }
+  if (!resp.ok) {
+    throw new Error(await errorDetail(resp, `Approval rejected (${resp.status})`));
+  }
+  return resp.json();
+}
+
 export async function fetchFeedbackSummary(): Promise<FeedbackSummary> {
   const resp = await fetch(`${API_BASE_URL}/api/feedback`);
   if (!resp.ok) {
@@ -150,4 +174,8 @@ export async function fetchFeedbackSummary(): Promise<FeedbackSummary> {
 
 export function getGcodeDownloadUrl(jobId: string, strategy: string = "D"): string {
   return `${API_BASE_URL}/api/gcode/${jobId}/${strategy}.nc`;
+}
+
+export function getProposedGcodeUrl(jobId: string, strategy: string = "D"): string {
+  return `${API_BASE_URL}/api/proposed/${jobId}/${strategy}.nc`;
 }

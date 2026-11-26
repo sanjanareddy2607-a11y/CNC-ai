@@ -39,6 +39,11 @@ WORD_RE = r"([A-Za-z])\s*([-+]?(?:\d+\.?\d*|\.\d+))"
 import re
 WORD = re.compile(WORD_RE)
 COMMENT = re.compile(r"\([^)]*\)")
+# The writer marks every operation block with its approval state; the twin reads
+# that marker itself instead of trusting the generator's bookkeeping.
+OP_MARKER = re.compile(r"\(\s*OP\s+feature\s*=\s*(\d+)\s+approval\s*=\s*([A-Za-z_]+)",
+                       re.IGNORECASE)
+CUTTABLE_APPROVAL = ("approved", "auto_approved")
 MAX_FEED_MM_MIN = 20000.0     # above this a feed word is treated as a programming error
 ALLOWED_G = {0, 1, 17, 20, 21, 40, 49, 54, 55, 56, 57, 58, 59, 80, 90, 94}
 DEMO_ONLY_G = {2, 3, 18, 19, 73, 81, 82, 83, 91}
@@ -62,9 +67,14 @@ def parse_program(text: str) -> Dict[str, Any]:
     }
     unknown_g, unknown_m, issues = [], [], []
     tool_changes = []
+    op_markers = []
     line_count = 0
 
     for lineno, raw in enumerate(text.splitlines(), 1):
+        marker = OP_MARKER.search(raw)
+        if marker:
+            op_markers.append({"line": lineno, "feature": int(marker.group(1)),
+                               "approval": marker.group(2).lower()})
         line = _strip(raw)
         if not line:
             continue
@@ -149,6 +159,7 @@ def parse_program(text: str) -> Dict[str, Any]:
             "spindle_on": state["spindle_on"],
             "feed": state["feed"],
             "work_offset": state["work_offset"],
+            "op": op_markers[-1] if op_markers else None,
             "raw": raw,
         })
         state["pos"] = end
@@ -159,6 +170,7 @@ def parse_program(text: str) -> Dict[str, Any]:
         "unknown_g": unknown_g,
         "unknown_m": unknown_m,
         "issues": issues,
+        "op_markers": op_markers,
         "line_count": line_count,
         "final_state": {k: v for k, v in state.items() if k != "pos"},
         "ended": bool(state.get("ended")),
@@ -301,6 +313,8 @@ def verify_gcode(gcode_text: str, stock: Dict[str, float],
     overcut: List[Dict[str, Any]] = []
     critical: List[str] = []
     recommendations: List[str] = []
+    unapproved_cuts: List[Dict[str, Any]] = []
+    unmarked_cuts = 0
 
     # ---- per-move checks ---------------------------------------------------
     cut_positions: Dict[Tuple[float, float], float] = {}
@@ -360,6 +374,24 @@ def verify_gcode(gcode_text: str, stock: Dict[str, float],
         elif m["motion"] == 1 and z1 < -1e-9:
             key = (round(x1, 3), round(y1, 3))
             cut_positions[key] = min(cut_positions.get(key, 0.0), z1)
+
+        # Approval gate: a cutting move must belong to an explicitly approved
+        # operation block. This is measured from the program text, not from the
+        # pipeline's own state, so a program that acquired an unapproved block by
+        # any route is caught here.
+        if m["motion"] == 1 and z1 < -1e-9:
+            marker = m.get("op")
+            if marker is None:
+                unmarked_cuts += 1
+            elif marker["approval"] not in CUTTABLE_APPROVAL:
+                unapproved_cuts.append({
+                    "line": line,
+                    "feature": marker["feature"],
+                    "approval": marker["approval"],
+                    "detail": (f"cutting move at Z{z1:.3f} belongs to feature "
+                               f"{marker['feature']} whose approval state is "
+                               f"'{marker['approval']}'"),
+                })
 
     if not parsed["ended"]:
         critical.append("The program has no M30 / end-of-program stop.")
@@ -455,8 +487,20 @@ def verify_gcode(gcode_text: str, stock: Dict[str, float],
             "detail": "material removed outside every recognised feature footprint",
         })
 
+    approval_established = bool(parsed["op_markers"]) and unmarked_cuts == 0
+    if unapproved_cuts:
+        critical.append(
+            f"{len(unapproved_cuts)} cutting move(s) belong to operations that are not "
+            "approved for cutting."
+        )
+    elif not approval_established and sim["cut_moves"] > 0:
+        critical.append(
+            "The program cuts material but carries no approval markers, so approval "
+            "cannot be established from the file."
+        )
+
     # ---- overall verdict ---------------------------------------------------
-    if violations or collisions:
+    if violations or collisions or unapproved_cuts:
         status = "fail"
     elif critical or unmachined or overcut:
         status = "review"
@@ -483,12 +527,19 @@ def verify_gcode(gcode_text: str, stock: Dict[str, float],
             "No intended-feature list was supplied, so overcut/unmachined comparison "
             "against the CAD model was skipped."
         )
+    if unapproved_cuts:
+        recommendations.append(
+            "Remove the unapproved operation blocks or obtain an explicit expert "
+            "approval for them; the program must not be run as it stands."
+        )
     recommendations.append(
         "Run an air cut / graphic dry run on the machine. Tool-length offsets, work "
         "offsets, fixture and holder geometry are not simulated."
     )
 
     checks_not_completed = [
+        "whether the approved operation actually matches the design intent (the twin "
+        "checks geometry and approval state, not engineering correctness)",
         "tool-holder and fixture collision (no holder or clamp geometry available)",
         "controller-specific macro and subprogram semantics",
         "machine kinematics, acceleration and servo limits",
@@ -507,6 +558,16 @@ def verify_gcode(gcode_text: str, stock: Dict[str, float],
         "potential_collisions": collisions,
         "overcut": overcut,
         "unmachined_features": unmachined,
+        "approval": {
+            "established": approval_established,
+            "operation_markers": len(parsed["op_markers"]),
+            "operation_features": sorted({m["feature"] for m in parsed["op_markers"]}),
+            "unapproved_cutting_operations": unapproved_cuts,
+            "cutting_moves_without_marker": unmarked_cuts,
+            "note": ("Approval is read from the (OP feature=.. approval=..) markers that "
+                     "precede each operation block. A cutting move under a marker that "
+                     "is not approved/auto_approved is reported as a failure."),
+        },
         "intended_features_checked": int(intended_total),
         "unsupported_commands": (parsed["unknown_g"] + parsed["unknown_m"]),
         "critical_warnings": critical,

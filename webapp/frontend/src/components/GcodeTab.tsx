@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import type { GcodeData, StrategyData, VerificationReport } from "../types";
-import { getGcodeDownloadUrl } from "../api";
+import { getGcodeDownloadUrl, getProposedGcodeUrl } from "../api";
 
 interface GcodeTabProps {
   gcode: GcodeData;
@@ -36,6 +36,34 @@ export const GcodeTab: React.FC<GcodeTabProps> = ({ gcode, strategies, verificat
             {gcode.reason ||
               "No G-code was generated for this part: no detected feature was machinable."}
           </span>
+        </div>
+      )}
+
+      {/* Approval state of this program: pending operations are not in it */}
+      {(gcode.proposed_operation_count ?? 0) > 0 && (
+        <div className="gcode-meta">
+          <span>
+            Operations: <strong>{gcode.approved_operation_count ?? 0}</strong> approved of{" "}
+            {gcode.proposed_operation_count} proposed
+            {(gcode.awaiting_approval ?? 0) > 0 && (
+              <>
+                {" "}
+                — <strong>{gcode.awaiting_approval}</strong> feature(s) await expert approval
+                and are not in this file
+              </>
+            )}
+            .
+          </span>
+          {gcode.proposed_download_url && (
+            <a
+              href={getProposedGcodeUrl(gcode.job_id, selectedStrat)}
+              download={`${gcode.job_id}_strategy_${selectedStrat}_PROPOSED.nc`}
+              className="btn-secondary btn-sm"
+              title="Proposed toolpath for expert review only. Marked NOT APPROVED FOR CUTTING."
+            >
+              ⬇️ Proposed program (not for cutting)
+            </a>
+          )}
         </div>
       )}
 
@@ -94,6 +122,8 @@ export const GcodeTab: React.FC<GcodeTabProps> = ({ gcode, strategies, verificat
             — {verification.violations?.length ?? 0} violations,{" "}
             {verification.potential_collisions?.length ?? 0} collision risks,{" "}
             {verification.unmachined_features?.length ?? 0} unmachined
+            {verification.approval &&
+              `, approval markers: ${verification.approval.operation_markers}`}
           </span>
         </div>
       )}

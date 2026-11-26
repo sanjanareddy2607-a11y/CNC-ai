@@ -78,6 +78,7 @@ export const ResearchTab: React.FC<ResearchTabProps> = ({ result }) => {
     try {
       const res = await submitFeedback({
         job_id: result.gcode.job_id,
+        part_key: result.part.part_key,
         feature_id: featureId,
         predicted_class: selected.class,
         corrected_class: correctedClass,
@@ -168,6 +169,229 @@ export const ResearchTab: React.FC<ResearchTabProps> = ({ result }) => {
           </>
         ) : (
           <p>No diagnostics were returned for this analysis.</p>
+        )}
+      </div>
+
+      {/* ---------------- Approval gate ---------------- */}
+      <div className="about-section">
+        <h3>Machining Approval Gate</h3>
+        <p>
+          Detection, machinability, proposal and approval are four different questions. A
+          detected feature is not automatically machinable, a machinable feature is only
+          proposed, and only an approved operation is written into the executable program.
+          The expert decision, its time, reviewer and the model checksum are stored in an
+          append-only log.
+        </p>
+        <div className="spec-table">
+          {Object.entries(result.summary.approval || {}).map(([state, count]) => (
+            <div className="spec-row" key={state}>
+              <span className="spec-name">{state.replace(/_/g, " ")}:</span>
+              <span className="spec-val">{count}</span>
+            </div>
+          ))}
+          <div className="spec-row">
+            <span className="spec-name">Operations approved / proposed:</span>
+            <span className="spec-val">
+              {result.summary.approved_operations ?? 0} /{" "}
+              {result.summary.proposed_operations ?? 0}
+            </span>
+          </div>
+          {ver?.approval && (
+            <div className="spec-row">
+              <span className="spec-name">Twin: approval markers in program:</span>
+              <span className="spec-val">
+                {ver.approval.operation_markers}{" "}
+                {ver.approval.established ? "(approval established)" : "(not established)"}
+              </span>
+            </div>
+          )}
+        </div>
+        {(ver?.approval_gate?.features_awaiting_approval?.length ?? 0) > 0 && (
+          <div className="research-warning-list">
+            <div className="research-warning-item">
+              ⏳ Awaiting expert approval (excluded from the program):{" "}
+              {ver?.approval_gate?.features_awaiting_approval.slice(0, 40).join(", ")}
+              {(ver?.approval_gate?.features_awaiting_approval.length ?? 0) > 40 ? " …" : ""}
+            </div>
+          </div>
+        )}
+        {(ver?.approval_gate?.stale_decisions?.length ?? 0) > 0 && (
+          <div className="research-warning-list">
+            {ver?.approval_gate?.stale_decisions.slice(0, 5).map((s, i) => (
+              <div key={`stale-${i}`} className="research-warning-item">
+                ⚠️ Approval of feature {s.feature} was not applied: {s.reason}
+              </div>
+            ))}
+          </div>
+        )}
+        <p className="table-caption">{ver?.approval_gate?.disclaimer}</p>
+      </div>
+
+      {/* ---------------- Feature recognition audit ---------------- */}
+      <div className="about-section">
+        <h3>Feature Recognition Audit</h3>
+        {result.part.recognition ? (
+          <>
+            <p>
+              Measured on this model, not asserted: raw face groups, the extra features
+              created by the split rules, duplicates, faces shared by two features and
+              groups that span the whole stock box.
+            </p>
+            <div className="spec-table">
+              {Object.entries(result.part.recognition.counts).map(([k, v]) => (
+                <div className="spec-row" key={k}>
+                  <span className="spec-name">{k.replace(/_/g, " ")}:</span>
+                  <span className="spec-val">{v}</span>
+                </div>
+              ))}
+              <div className="spec-row">
+                <span className="spec-name">Faces in / stock / unassigned:</span>
+                <span className="spec-val">
+                  {result.part.recognition.faces.in_features} /{" "}
+                  {result.part.recognition.faces.stock} /{" "}
+                  {result.part.recognition.faces.unassigned} of{" "}
+                  {result.part.recognition.faces.total}
+                </span>
+              </div>
+            </div>
+            {result.part.recognition.findings.length > 0 && (
+              <div className="research-warning-list">
+                {result.part.recognition.findings.map((f, i) => (
+                  <div key={i} className="research-warning-item">
+                    🔎 {f}
+                  </div>
+                ))}
+              </div>
+            )}
+            {result.part.recognition.ood_note && (
+              <p className="table-caption">{result.part.recognition.ood_note}</p>
+            )}
+            <p className="table-caption">{result.part.recognition.method}</p>
+          </>
+        ) : (
+          <p>No recognition audit was returned for this analysis.</p>
+        )}
+      </div>
+
+      {/* ---------------- Per-solid assembly layer ---------------- */}
+      <div className="about-section">
+        <h3>Per-Solid Assembly Layer</h3>
+        {result.part.assembly ? (
+          <>
+            <div className="spec-table">
+              <div className="spec-row">
+                <span className="spec-name">Solids / shells:</span>
+                <span className="spec-val">
+                  {result.part.assembly.solid_count} / {result.part.assembly.shell_count}
+                </span>
+              </div>
+              <div className="spec-row">
+                <span className="spec-name">Workpiece interpretation:</span>
+                <span className="spec-val">
+                  {result.part.assembly.interpretation.uncertain
+                    ? "UNCERTAIN"
+                    : `solid ${result.part.assembly.interpretation.workpiece}`}
+                </span>
+              </div>
+              <div className="spec-row">
+                <span className="spec-name">Per-solid GNN prediction:</span>
+                <span className="spec-val">
+                  {result.part.assembly.per_solid_gnn ? "yes" : "no (merged graph)"}
+                </span>
+              </div>
+              <div className="spec-row">
+                <span className="spec-name">Cross-solid feature groups:</span>
+                <span className="spec-val">
+                  {result.part.assembly.cross_solid_features.length}
+                </span>
+              </div>
+            </div>
+            <div className="research-warning-list">
+              {result.part.assembly.interpretation.evidence.map((e, i) => (
+                <div key={i} className="research-warning-item">
+                  📦 {e}
+                </div>
+              ))}
+            </div>
+            {result.part.assembly.solids.length > 1 && (
+              <div className="table-responsive">
+                <table className="benchmark-table">
+                  <thead>
+                    <tr>
+                      <th>Solid</th>
+                      <th>Faces</th>
+                      <th>Volume (mm³)</th>
+                      <th>Features</th>
+                      <th>Role</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.part.assembly.solids.slice(0, 15).map((s) => (
+                      <tr key={s.index}>
+                        <td>{s.index}</td>
+                        <td>{s.face_count}</td>
+                        <td>{s.volume_mm3.toFixed(1)}</td>
+                        <td>
+                          {result.part.assembly?.features_per_solid[
+                            String(s.index)
+                          ] ?? 0}
+                        </td>
+                        <td>
+                          {result.part.assembly?.interpretation.roles[String(s.index)] ??
+                            "unresolved"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <p className="table-caption">{result.part.assembly.note}</p>
+          </>
+        ) : (
+          <p>No per-solid data was returned for this analysis.</p>
+        )}
+      </div>
+
+      {/* ---------------- Stage timings ---------------- */}
+      <div className="about-section">
+        <h3>Pipeline Stage Timings</h3>
+        <p>
+          Measured with <code>perf_counter</code> for this exact analysis, so the
+          bottleneck is visible instead of being summarised as one total.
+        </p>
+        {result.part.stage_timings ? (
+          <div className="table-responsive">
+            <table className="benchmark-table">
+              <thead>
+                <tr>
+                  <th>Stage</th>
+                  <th>Seconds</th>
+                  <th>Share</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(() => {
+                  const t = result.part.stage_timings || {};
+                  const total = Math.max(
+                    Object.values(t).reduce((a, b) => a + b, 0),
+                    1e-6
+                  );
+                  return Object.entries(t)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([k, v]) => (
+                      <tr key={k}>
+                        <td>{k}</td>
+                        <td>{v.toFixed(3)}</td>
+                        <td>{((v / total) * 100).toFixed(0)}%</td>
+                      </tr>
+                    ));
+                })()}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p>No timings were returned for this analysis.</p>
         )}
       </div>
 

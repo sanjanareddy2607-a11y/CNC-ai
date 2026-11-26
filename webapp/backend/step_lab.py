@@ -54,8 +54,15 @@ def _boxes_overlap(a, b, margin=1e-6):
                 a[5] < b[2] - margin or b[5] < a[2] - margin)
 
 
-def inspect_step(path) -> Dict[str, Any]:
-    """Geometry-only diagnostics for one STEP file (no machine learning)."""
+def inspect_step(path, shape=None, meta: Optional[Dict[str, Any]] = None,
+                 face_infos: Optional[List[Dict[str, Any]]] = None,
+                 solid_reports: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """Geometry-only diagnostics for one STEP file (no machine learning).
+
+    `shape` and `meta` let a caller that has already translated the file reuse
+    that geometry. Re-translating a large assembly here used to double the STEP
+    load time of every analysis for no additional information.
+    """
     t0 = time.perf_counter()
     report: Dict[str, Any] = {
         "file_name": Path(path).name,
@@ -80,16 +87,18 @@ def inspect_step(path) -> Dict[str, Any]:
         or "SHAPE_REPRESENTATION_WITH_PARAMETERS" in text.upper()
     )
 
-    try:
-        shape = load_step(path)
-    except Exception as e:
-        report["errors"].append(str(e))
-        report["stage_failed"] = "STEP translation"
-        report["verdict"] = "unreadable_geometry"
-        report["elapsed_s"] = round(time.perf_counter() - t0, 3)
-        return report
-
-    meta = dict(LAST_STEP_META)
+    if shape is None:
+        try:
+            shape = load_step(path)
+        except Exception as e:
+            report["errors"].append(str(e))
+            report["stage_failed"] = "STEP translation"
+            report["verdict"] = "unreadable_geometry"
+            report["elapsed_s"] = round(time.perf_counter() - t0, 3)
+            return report
+        meta = dict(LAST_STEP_META)
+    else:
+        meta = dict(meta or LAST_STEP_META)
     report.update({
         "schema": meta.get("schema", "unknown"),
         "unit": meta.get("unit", "unknown"),
@@ -104,13 +113,16 @@ def inspect_step(path) -> Dict[str, Any]:
     topexp.MapShapes(shape, TopAbs_FACE, fmap)
     report["edge_count"] = _count_edges(shape)
 
-    _, faces = get_faces(shape)
-    infos = []
-    for f in faces:
-        try:
-            infos.append(face_info(f))
-        except Exception:
-            infos.append({"type": 5, "area": 0.0, "dir": (0.0, 0.0, 0.0), "radius": 0.0})
+    if face_infos is not None and len(face_infos) == report["face_count"]:
+        infos = face_infos
+    else:
+        _, faces = get_faces(shape)
+        infos = []
+        for f in faces:
+            try:
+                infos.append(face_info(f))
+            except Exception:
+                infos.append({"type": 5, "area": 0.0, "dir": (0.0, 0.0, 0.0), "radius": 0.0})
 
     hist = Counter(SURFACE_NAMES[i["type"]] if i["type"] < len(SURFACE_NAMES) else "other"
                    for i in infos)
@@ -126,7 +138,7 @@ def inspect_step(path) -> Dict[str, Any]:
             "z": round(bbox[5] - bbox[2], 2),
         }
 
-    solids = _solid_reports(shape)
+    solids = solid_reports if solid_reports is not None else _solid_reports(shape)
     report["solids"] = solids
     if len(solids) > 1:
         clusters = _connected_groups([s["bbox"] for s in solids])
