@@ -32,10 +32,16 @@ class Emitter:
     def comment(self, s):
         self.lines.append("(" + s.replace("(", "[").replace(")", "]") + ")")
 
-    def op_marker(self, op):
-        """Machine-readable approval marker read independently by the digital twin."""
+    def op_marker(self, op, operation=None):
+        """Machine-readable approval marker read independently by the digital twin.
+
+        `operation` is the 1-based index of this block in the program. A feature can
+        produce more than one operation (a hole is spot-drilled, then drilled), so the
+        feature id alone is not a unique operation identifier.
+        """
+        suffix = f" op={operation}" if operation is not None else ""
         self.comment(f"OP feature={op['feature']} approval={op.get('approval') or 'unapproved'}"
-                     f" kind={op['kind']} tool={op['tool']}")
+                     f" kind={op['kind']} tool={op['tool']}{suffix}")
 
     def _move(self, x, y, z):
         new = [self.pos[0] if x is None else x, self.pos[1] if y is None else y,
@@ -171,7 +177,7 @@ def write_gcode(seq, stock, path, title, require_approval=True):
     em.raw("G21 G90 G17 G54 G40 G49 G80 G94")
     em.raw(f"G0 Z{TOOL_CHANGE_Z:.3f}")                 # start from a safe height
     current, tools_used = None, []
-    for op in seq:
+    for op_index, op in enumerate(seq, 1):
         tool = TOOLS_BY_ID[op["tool"]]
         cd = cutting_data(tool)
         num = int(op["tool"].lstrip("T"))
@@ -183,7 +189,7 @@ def write_gcode(seq, stock, path, title, require_approval=True):
             em.tool_changes += 1
             current = op["tool"]
             tools_used.append({"number": num, "type": tool["type"], "diameter": float(tool["diameter_mm"])})
-        em.op_marker(op)
+        em.op_marker(op, op_index)
         em.comment(op["label"])
         if op.get("review"):
             em.comment("REVIEW NOTES: " + op["review"])

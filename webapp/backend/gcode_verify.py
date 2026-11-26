@@ -41,7 +41,8 @@ WORD = re.compile(WORD_RE)
 COMMENT = re.compile(r"\([^)]*\)")
 # The writer marks every operation block with its approval state; the twin reads
 # that marker itself instead of trusting the generator's bookkeeping.
-OP_MARKER = re.compile(r"\(\s*OP\s+feature\s*=\s*(\d+)\s+approval\s*=\s*([A-Za-z_]+)",
+OP_MARKER = re.compile(r"\(\s*OP\s+feature\s*=\s*(\d+)\s+approval\s*=\s*([A-Za-z_]+)"
+                       r"(?:[^)]*?\bop\s*=\s*(\d+))?",
                        re.IGNORECASE)
 CUTTABLE_APPROVAL = ("approved", "auto_approved")
 MAX_FEED_MM_MIN = 20000.0     # above this a feed word is treated as a programming error
@@ -74,7 +75,8 @@ def parse_program(text: str) -> Dict[str, Any]:
         marker = OP_MARKER.search(raw)
         if marker:
             op_markers.append({"line": lineno, "feature": int(marker.group(1)),
-                               "approval": marker.group(2).lower()})
+                               "approval": marker.group(2).lower(),
+                               "operation": int(marker.group(3)) if marker.group(3) else None})
         line = _strip(raw)
         if not line:
             continue
@@ -488,6 +490,10 @@ def verify_gcode(gcode_text: str, stock: Dict[str, float],
         })
 
     approval_established = bool(parsed["op_markers"]) and unmarked_cuts == 0
+    op_ids = [m["operation"] for m in parsed["op_markers"] if m["operation"] is not None]
+    op_id_counts = {}
+    for i in op_ids:
+        op_id_counts[i] = op_id_counts.get(i, 0) + 1
     if unapproved_cuts:
         critical.append(
             f"{len(unapproved_cuts)} cutting move(s) belong to operations that are not "
@@ -562,11 +568,19 @@ def verify_gcode(gcode_text: str, stock: Dict[str, float],
             "established": approval_established,
             "operation_markers": len(parsed["op_markers"]),
             "operation_features": sorted({m["feature"] for m in parsed["op_markers"]}),
+            "operation_ids": op_ids,
+            "duplicate_operation_ids": sorted(i for i, n in op_id_counts.items()
+                                             if i is not None and n > 1),
+            "markers_without_operation_id": sum(1 for m in parsed["op_markers"]
+                                                if m["operation"] is None),
             "unapproved_cutting_operations": unapproved_cuts,
             "cutting_moves_without_marker": unmarked_cuts,
             "note": ("Approval is read from the (OP feature=.. approval=..) markers that "
                      "precede each operation block. A cutting move under a marker that "
-                     "is not approved/auto_approved is reported as a failure."),
+                     "is not approved/auto_approved is reported as a failure. `op` is the "
+                     "1-based operation index: one feature can own several operations "
+                     "(spot drill + drill), so operation_markers can exceed "
+                     "len(operation_features)."),
         },
         "intended_features_checked": int(intended_total),
         "unsupported_commands": (parsed["unknown_g"] + parsed["unknown_m"]),

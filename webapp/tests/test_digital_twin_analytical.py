@@ -101,6 +101,17 @@ print(f"   simulated {vol:.1f} mm3 vs analytic L*W*d {analytic:.1f} mm3, "
       f"{rep['cutting_moves']} cutting moves")
 check(err < 0.10, f"pocket volume within 10% of L*W*d ({err * 100:.1f}%)")
 
+# Operation identity: a program written by the writer must number its operation
+# blocks, because one feature can own several operations (spot drill + drill).
+ap = rep["approval"]
+check(ap["operation_ids"] == list(range(1, ap["operation_markers"] + 1)),
+      f"writer numbers its operation blocks 1..N ({ap['operation_ids']})")
+check(not ap["duplicate_operation_ids"], "no duplicate operation id")
+check(ap["markers_without_operation_id"] == 0,
+      "every marker from the writer carries an operation id")
+check(ap["operation_features"] == [0],
+      "one feature owning one operation is still reported as one feature")
+
 print("\n== 4. move outside the stock")
 rep = verify_gcode(program("G0 X150.000 Y10.000\nG0 Z2.000\n"), STOCK, TOOLS)
 types = {v["type"] for v in rep["violations"]}
@@ -150,6 +161,10 @@ rep = verify_gcode(two, STOCK, {"T1": {"diameter": 5.0, "type": "drill"},
 check(rep["tool_changes"] == 2, f"both tool changes tracked ({rep['tool_changes']})")
 check(rep["tools_used"] == ["T1", "T2"], f"tools used {rep['tools_used']}")
 check(rep["approval"]["operation_markers"] == 2, "two approval markers found")
+# This program is hand-written, so its markers carry no op id: the twin must still
+# parse it (old files keep working) and say so instead of inventing an id.
+check(rep["approval"]["markers_without_operation_id"] == 2,
+      "legacy markers without an operation id are parsed and reported as such")
 check(not rep["approval"]["unapproved_cutting_operations"],
       "no unapproved operation in this program")
 

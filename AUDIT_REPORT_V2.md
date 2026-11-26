@@ -257,6 +257,13 @@ The pocket error is the 2.5D height-field discretisation (0.5 mm grid) plus the
 corner radius left by the finisher, not a logic error: the writer keeps the tool
 inside the pocket box.
 
+> **Round 3 correction (measured).** That attribution was wrong. The corner radius
+> is essentially the whole 5.2 %; the discretisation component at 0.5 mm is 0.12 %.
+> Against the reachable volume (ideal minus `(4−π)r²d`) the twin is within 0.07–0.45 %
+> for Ø4–Ø10 cutters, and the error does not shrink as the grid is refined, which it
+> would if it were discretisation. Full tables, the grid-convergence sweep and the
+> acceptance tolerances A1–A5 are in `docs/TWIN_TOLERANCES.md`.
+
 ### 6.4 Recognition audit (measurement, no suppression)
 
 | Part | raw candidates | unique | duplicate pairs | shared faces | machinable | unsupported | invalid geometry |
