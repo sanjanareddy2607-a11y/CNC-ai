@@ -1,0 +1,134 @@
+{
+  "world": {
+    "encoding": "world",
+    "temperature": 1.0472941228206265,
+    "ood": {
+      "clean": {
+        "accuracy": 0.964387182028411,
+        "mean_confidence": 0.9681455549241273,
+        "prediction_agreement": 1.0,
+        "faces": 30270
+      },
+      "rot_x_90": {
+        "accuracy": 0.9641559299636604,
+        "mean_confidence": 0.9682509173103513,
+        "prediction_agreement": 0.9891641889659729,
+        "faces": 30270
+      },
+      "rot_x_37": {
+        "accuracy": 0.778790882061447,
+        "mean_confidence": 0.8399676209862477,
+        "prediction_agreement": 0.7914436736042286,
+        "faces": 30270
+      },
+      "rot_z_90": {
+        "accuracy": 0.9644202180376611,
+        "mean_confidence": 0.967342998547758,
+        "prediction_agreement": 0.986785596299967,
+        "faces": 30270
+      },
+      "rot_y_61": {
+        "accuracy": 0.808391146349521,
+        "mean_confidence": 0.8722942272829768,
+        "prediction_agreement": 0.8216385860588041,
+        "faces": 30270
+      },
+      "mirror_x": {
+        "accuracy": 0.9640898579451602,
+        "mean_confidence": 0.9675028440931902,
+        "prediction_agreement": 0.9875123885034688,
+        "faces": 30270
+      },
+      "random3d": {
+        "accuracy": 0.7102411628675256,
+        "mean_confidence": 0.8107959706194642,
+        "prediction_agreement": 0.7210439378923026,
+        "faces": 30270
+      },
+      "compound_2_bodies": {
+        "accuracy": 0.9551040634291378,
+        "mean_confidence": 0.9546690734653306,
+        "prediction_agreement": 0.9833828873472085,
+        "faces": 30270
+      },
+      "compound_5_bodies": {
+        "accuracy": 0.8754872811364387,
+        "mean_confidence": 0.898282233296071,
+        "prediction_agreement": 0.891212421539478,
+        "faces": 30270
+      },
+      "compound_10_bodies": {
+        "accuracy": 0.749587049884374,
+        "mean_confidence": 0.8377437888202627,
+        "prediction_agreement": 0.7604889329369012,
+        "faces": 30270
+      }
+    }
+  },
+  "canon": {
+    "encoding": "canonical_v1",
+    "temperature": 1.0472941228206265,
+    "ood": {
+      "clean": {
+        "accuracy": 0.9541790551701355,
+        "mean_confidence": 0.9537664954814723,
+        "prediction_agreement": 1.0,
+        "faces": 30270
+      },
+      "rot_x_90": {
+        "accuracy": 0.9541790551701355,
+        "mean_confidence": 0.9537664955673129,
+        "prediction_agreement": 1.0,
+        "faces": 30270
+      },
+      "rot_x_37": {
+        "accuracy": 0.9541790551701355,
+        "mean_confidence": 0.9537664937437288,
+        "prediction_agreement": 1.0,
+        "faces": 30270
+      },
+      "rot_z_90": {
+        "accuracy": 0.9541790551701355,
+        "mean_confidence": 0.9537664954625511,
+        "prediction_agreement": 1.0,
+        "faces": 30270
+      },
+      "rot_y_61": {
+        "accuracy": 0.9541790551701355,
+        "mean_confidence": 0.9537664954791866,
+        "prediction_agreement": 1.0,
+        "faces": 30270
+      },
+      "mirror_x": {
+        "accuracy": 0.9541790551701355,
+        "mean_confidence": 0.9537664954814723,
+        "prediction_agreement": 1.0,
+        "faces": 30270
+      },
+      "random3d": {
+        "accuracy": 0.9541790551701355,
+        "mean_confidence": 0.9537664849183182,
+        "prediction_agreement": 1.0,
+        "faces": 30270
+      },
+      "compound_2_bodies": {
+        "accuracy": 0.9454575487281136,
+        "mean_confidence": 0.9380970028011127,
+        "prediction_agreement": 0.9781631978856954,
+        "faces": 30270
+      },
+      "compound_5_bodies": {
+        "accuracy": 0.9277832837793195,
+        "mean_confidence": 0.9145220713692237,
+        "prediction_agreement": 0.9549058473736373,
+        "faces": 30270
+      },
+      "compound_10_bodies": {
+        "accuracy": 0.9171126527915427,
+        "mean_confidence": 0.9003507705017643,
+        "prediction_agreement": 0.9408985794516023,
+        "faces": 30270
+      }
+    }
+  }
+}

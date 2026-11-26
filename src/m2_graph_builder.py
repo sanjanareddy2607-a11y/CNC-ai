@@ -3,7 +3,7 @@ import os, sys, glob, json, math
 import numpy as np
 import torch
 from torch_geometric.data import Data
-from OCC.Core.TopAbs import TopAbs_FACE, TopAbs_EDGE, TopAbs_REVERSED
+from OCC.Core.TopAbs import TopAbs_FACE, TopAbs_EDGE, TopAbs_REVERSED, TopAbs_SOLID
 from OCC.Core.TopExp import TopExp_Explorer, topexp
 from OCC.Core.TopTools import TopTools_IndexedMapOfShape
 from OCC.Core.TopoDS import topods
@@ -79,15 +79,54 @@ def _edge_attr(edge, f1, f2):
     return conv, angle, props.Mass()
 
 
+def _face_solid_ids(shape):
+    """face index -> solid index, or None when the shape holds one solid.
+
+    A compound with N solids used to normalise every face area by the area of
+    the WHOLE compound, so each face's area fraction shrank by roughly 1/N and
+    the face vectors left the distribution the model was trained on (single
+    solids only). Normalising per solid makes each body look like the part it
+    is. For a single solid the result is bit-identical to the old behaviour.
+    """
+    smap = TopTools_IndexedMapOfShape()
+    topexp.MapShapes(shape, TopAbs_SOLID, smap)
+    if smap.Extent() <= 1:
+        return None
+    fmap, faces = get_faces(shape)
+    ids = [0] * len(faces)
+    for si in range(1, smap.Extent() + 1):
+        solid = topods.Solid(smap.FindKey(si))
+        exp = TopExp_Explorer(solid, TopAbs_FACE)
+        while exp.More():
+            k = fmap.FindIndex(exp.Current())
+            if 1 <= k <= len(faces):
+                ids[k - 1] = si
+            exp.Next()
+    return ids
+
+
 def build_graph(shape):
     fmap, faces = get_faces(shape)
     diag = _bbox_diag(shape)
     infos = [face_info(f) for f in faces]
     total_area = sum(i["area"] for i in infos) or 1.0
 
+    solid_ids = _face_solid_ids(shape)
+    if solid_ids is None:
+        area_of = {0: total_area}
+        face_solid = [0] * len(faces)
+        normalisation = "global"
+    else:
+        face_solid = solid_ids
+        area_of = {}
+        for sid, inf in zip(solid_ids, infos):
+            area_of[sid] = area_of.get(sid, 0.0) + inf["area"]
+        normalisation = "per_solid"
+
     x = []
-    for i in infos:
-        x.append(_onehot(i["type"], 6) + [i["area"] / total_area]
+    for n, i in enumerate(infos):
+        denom = area_of.get(face_solid[n]) or total_area
+        x.append(_onehot(i["type"], 6) + [i["area"] / denom]
                  + list(i["dir"]) + [i["radius"] / diag])
 
     # Pass 1: for every edge, remember which faces use it (plain Python, no OCC lists)
@@ -131,6 +170,8 @@ def build_graph(shape):
         "edge_index": np.array([src, dst], dtype=np.int64),
         "edge_attr": np.array(eattr, dtype=np.float32).reshape(-1, 5),
         "n_faces": len(faces),
+        "solid_of_face": face_solid,
+        "area_normalisation": normalisation,
     }
 
 

@@ -1,0 +1,71 @@
+C:\Users\sanja\anaconda3\envs\cnc_web\lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+raw graphs: train=18000 val=3000 test=8949
+encoding=world  prepared in 0.0s
+device: cpu
+parameters: 157977
+epoch  1  train loss 1.2179  val acc 0.8849  val macro-F1 0.7335  (159s)
+  saved ../results/gen_study\best_gnn_world.pt
+epoch  2  train loss 0.4435  val acc 0.9349  val macro-F1 0.8358  (185s)
+  saved ../results/gen_study\best_gnn_world.pt
+epoch  3  train loss 0.3244  val acc 0.9466  val macro-F1 0.8588  (162s)
+  saved ../results/gen_study\best_gnn_world.pt
+epoch  4  train loss 0.2688  val acc 0.9526  val macro-F1 0.8727  (128s)
+  saved ../results/gen_study\best_gnn_world.pt
+epoch  5  train loss 0.2334  val acc 0.9561  val macro-F1 0.8791  (120s)
+  saved ../results/gen_study\best_gnn_world.pt
+epoch  6  train loss 0.2067  val acc 0.9627  val macro-F1 0.8907  (114s)
+  saved ../results/gen_study\best_gnn_world.pt
+epoch  7  train loss 0.1891  val acc 0.9626  val macro-F1 0.8914  (110s)
+  saved ../results/gen_study\best_gnn_world.pt
+epoch  8  train loss 0.1749  val acc 0.9670  val macro-F1 0.9003  (107s)
+  saved ../results/gen_study\best_gnn_world.pt
+best validation macro-F1 0.9003 (epoch 8)
+temperature (fitted on val): 1.047  val NLL 0.1124
+
+TEST (gnn, encoding=world): 268982 faces
+  accuracy 0.9570  macro-F1 0.8830  (always guessing the most common class: 0.2236)
+  ECE 0.0104 -> 0.0076 after temperature scaling (1.047); mean confidence 0.967
+              precision    recall  f1-score   support
+
+           0     0.8943    0.5389    0.6725      3704
+           1     0.9496    0.9556    0.9526      3945
+           2     0.9646    0.9881    0.9762     11408
+           3     0.9532    0.9685    0.9608     15300
+           4     0.9878    0.9959    0.9918     22763
+           5     0.9228    0.8914    0.9068      2588
+           6     0.8545    0.8301    0.8421      4097
+           7     0.7461    0.9526    0.8368      1391
+           8     0.9453    0.8546    0.8977      7017
+           9     0.9355    0.9784    0.9565     10214
+          10     0.8855    0.8469    0.8657      7039
+          11     0.9081    0.9891    0.9468     10328
+          12     0.9636    0.8718    0.9154      6716
+          13     0.9840    0.9906    0.9873     13426
+          14     0.9717    0.9702    0.9709     16971
+          15     0.9832    0.9965    0.9898     22101
+          16     0.9642    0.9857    0.9748     15954
+          17     0.7892    0.8812    0.8327      3603
+          18     0.7393    0.9348    0.8257      2761
+          19     0.9398    0.9493    0.9445      2287
+          20     0.9110    0.9612    0.9354      6951
+          21     0.9637    0.9850    0.9742      6546
+          22     0.9618    0.8928    0.9260     10516
+          23     0.0000    0.0000    0.0000      1209
+          24     0.9899    0.9953    0.9926     60147
+
+    accuracy                         0.9570    268982
+   macro avg     0.8843    0.8882    0.8830    268982
+weighted avg     0.9535    0.9570    0.9541    268982
+
+re-orientation robustness (same parts, rigidly re-authored):
+  clean     accuracy 0.9644  confidence 0.968  agreement with clean 1.0000
+  rot_x_90  accuracy 0.9642  confidence 0.968  agreement with clean 0.9892
+  rot_x_37  accuracy 0.7788  confidence 0.840  agreement with clean 0.7914
+  rot_z_90  accuracy 0.9644  confidence 0.967  agreement with clean 0.9868
+  rot_y_61  accuracy 0.8084  confidence 0.872  agreement with clean 0.8216
+  mirror_x  accuracy 0.9641  confidence 0.968  agreement with clean 0.9875
+  random3d  accuracy 0.7102  confidence 0.811  agreement with clean 0.7210
+canonical-frame ambiguity on the evaluated graphs: 0.021
+
+wrote ../results/gen_study/gnn_world_metrics.json

@@ -9,7 +9,7 @@ from OCC.Core.GeomAbs import GeomAbs_Cylinder
 from m1_cad_reader import load_step, get_faces, face_info
 from m2_graph_builder import build_graph, to_pyg
 from m2c_canonical import canonical_axes
-from m3_predict import load_model, NAMES
+from m3_predict import load_model, NAMES, predict_probs as _predict_probs
 
 STOCK = 24
 OR_CLASS = 11                   # O-ring
@@ -22,10 +22,14 @@ AXES = [("+Z", (0, 0, 1)), ("-Z", (0, 0, -1)), ("+X", (1, 0, 0)),
 AXIS_INDEX = {"+X": 0, "-X": 0, "+Y": 1, "-Y": 1, "+Z": 2, "-Z": 2}
 
 
-def predict_probs(model, g):
-    data = to_pyg(g)
-    with torch.no_grad():
-        return torch.softmax(model(data), 1).numpy()
+def predict_probs(model, g, temperature=None):
+    """Probabilities for one graph.
+
+    Delegates to m3_predict.predict_probs so the checkpoint's face encoding and
+    calibration temperature are always applied; a model trained on the
+    frame-invariant vector cannot be fed world-coordinate features here.
+    """
+    return _predict_probs(model, g, temperature=temperature)
 
 
 def _dot(a, b):

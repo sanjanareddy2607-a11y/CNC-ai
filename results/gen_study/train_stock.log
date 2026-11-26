@@ -1,0 +1,74 @@
+C:\Users\sanja\anaconda3\envs\cnc_web\lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+raw graphs: train=18000 val=3000 test=8949
+encoding=canonical_v2  prepared in 14.0s
+device: cpu
+parameters: 157977
+epoch  1  train loss 1.2632  val acc 0.8756  val macro-F1 0.7168  (68s)
+  saved ../results/gen_study\best_gnn_stock.pt
+epoch  2  train loss 0.4567  val acc 0.9275  val macro-F1 0.8281  (63s)
+  saved ../results/gen_study\best_gnn_stock.pt
+epoch  3  train loss 0.3384  val acc 0.9374  val macro-F1 0.8479  (89s)
+  saved ../results/gen_study\best_gnn_stock.pt
+epoch  4  train loss 0.2867  val acc 0.9455  val macro-F1 0.8618  (79s)
+  saved ../results/gen_study\best_gnn_stock.pt
+epoch  5  train loss 0.2543  val acc 0.9506  val macro-F1 0.8719  (78s)
+  saved ../results/gen_study\best_gnn_stock.pt
+epoch  6  train loss 0.2294  val acc 0.9560  val macro-F1 0.8823  (79s)
+  saved ../results/gen_study\best_gnn_stock.pt
+epoch  7  train loss 0.2117  val acc 0.9558  val macro-F1 0.8834  (83s)
+  saved ../results/gen_study\best_gnn_stock.pt
+epoch  8  train loss 0.1960  val acc 0.9595  val macro-F1 0.9123  (78s)
+  saved ../results/gen_study\best_gnn_stock.pt
+best validation macro-F1 0.9123 (epoch 8)
+temperature (fitted on val): 1.097  val NLL 0.1357
+
+TEST (gnn, encoding=canonical_v2): 268982 faces
+  accuracy 0.9522  macro-F1 0.8812  (always guessing the most common class: 0.2236)
+  ECE 0.0112 -> 0.0050 after temperature scaling (1.097); mean confidence 0.963
+              precision    recall  f1-score   support
+
+           0     0.9173    0.5478    0.6859      3704
+           1     0.9712    0.9569    0.9640      3945
+           2     0.9577    0.9840    0.9706     11408
+           3     0.9409    0.9704    0.9554     15300
+           4     0.9809    0.9929    0.9869     22763
+           5     0.9519    0.8559    0.9013      2588
+           6     0.8819    0.7452    0.8078      4097
+           7     0.8279    0.9375    0.8793      1391
+           8     0.9105    0.7654    0.8317      7017
+           9     0.9408    0.9678    0.9541     10214
+          10     0.7910    0.8317    0.8108      7039
+          11     0.9201    0.9792    0.9487     10328
+          12     0.9522    0.8932    0.9218      6716
+          13     0.9887    0.9884    0.9886     13426
+          14     0.9636    0.9748    0.9692     16971
+          15     0.9834    0.9952    0.9893     22101
+          16     0.9671    0.9846    0.9758     15954
+          17     0.7955    0.8671    0.8297      3603
+          18     0.7157    0.9565    0.8188      2761
+          19     0.8233    0.9348    0.8755      2287
+          20     0.9261    0.9302    0.9282      6951
+          21     0.9756    0.9844    0.9800      6546
+          22     0.9288    0.9022    0.9153     10516
+          23     0.8818    0.0802    0.1471      1209
+          24     0.9898    0.9965    0.9931     60147
+
+    accuracy                         0.9522    268982
+   macro avg     0.9153    0.8809    0.8812    268982
+weighted avg     0.9528    0.9522    0.9497    268982
+
+re-orientation robustness (same parts, rigidly re-authored):
+  clean     accuracy 0.9589  confidence 0.959  agreement with clean 1.0000
+  rot_x_90  accuracy 0.9589  confidence 0.959  agreement with clean 1.0000
+  rot_x_37  accuracy 0.9589  confidence 0.959  agreement with clean 1.0000
+  rot_z_90  accuracy 0.9589  confidence 0.959  agreement with clean 1.0000
+  rot_y_61  accuracy 0.9589  confidence 0.959  agreement with clean 1.0000
+  mirror_x  accuracy 0.9589  confidence 0.959  agreement with clean 1.0000
+  random3d  accuracy 0.9589  confidence 0.959  agreement with clean 1.0000
+  compound_2_bodies accuracy 0.9544  confidence 0.947  agreement with clean 0.9871
+  compound_5_bodies accuracy 0.9439  confidence 0.929  agreement with clean 0.9731
+  compound_10_bodies accuracy 0.9374  confidence 0.920  agreement with clean 0.9656
+canonical-frame ambiguity on the evaluated graphs: 0.021
+
+wrote ../results/gen_study/gnn_stock_metrics.json

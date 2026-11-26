@@ -1,0 +1,124 @@
+{
+  "mfcad_train_sample": {
+    "graphs": 3000,
+    "faces": 90825,
+    "faces_per_part_mean": 30.275,
+    "directed_edges_per_face": 5.165361959812827,
+    "fully_axis_aligned_parts": 1577,
+    "fully_axis_aligned_share": 0.5256666666666666,
+    "ambiguous_frame_share": 0.026,
+    "class_support": {
+      "Chamfer": 1331,
+      "Through hole": 1347,
+      "Triangular passage": 3865,
+      "Rectangular passage": 4898,
+      "6-sided passage": 7956,
+      "Triangular through slot": 951,
+      "Rectangular through slot": 1334,
+      "Circular through slot": 470,
+      "Rectangular through step": 2433,
+      "2-sided through step": 3389,
+      "Slanted through step": 2328,
+      "O-ring": 3537,
+      "Blind hole": 2290,
+      "Triangular pocket": 4443,
+      "Rectangular pocket": 5893,
+      "6-sided pocket": 7693,
+      "Circular end pocket": 5387,
+      "Rectangular blind slot": 1242,
+      "Vertical circular end blind slot": 884,
+      "Horizontal circular end blind slot": 772,
+      "Triangular blind step": 2408,
+      "Circular blind step": 2269,
+      "Rectangular blind step": 3469,
+      "Stock": 20236
+    },
+    "classes_present": 24,
+    "classes_missing": [
+      "Round"
+    ],
+    "class_max_share": 0.22280209193503991,
+    "label": "train"
+  },
+  "mfcad_test_sample": {
+    "graphs": 3000,
+    "faces": 91004,
+    "faces_per_part_mean": 30.334666666666667,
+    "directed_edges_per_face": 5.184936925849414,
+    "fully_axis_aligned_parts": 1630,
+    "fully_axis_aligned_share": 0.5433333333333333,
+    "ambiguous_frame_share": 0.024333333333333332,
+    "class_support": {
+      "Chamfer": 1200,
+      "Through hole": 1377,
+      "Triangular passage": 3896,
+      "Rectangular passage": 5367,
+      "6-sided passage": 8055,
+      "Triangular through slot": 859,
+      "Rectangular through slot": 1426,
+      "Circular through slot": 479,
+      "Rectangular through step": 2415,
+      "2-sided through step": 3614,
+      "Slanted through step": 2312,
+      "O-ring": 3429,
+      "Blind hole": 2371,
+      "Triangular pocket": 4653,
+      "Rectangular pocket": 5914,
+      "6-sided pocket": 7183,
+      "Circular end pocket": 5398,
+      "Rectangular blind slot": 1239,
+      "Vertical circular end blind slot": 961,
+      "Horizontal circular end blind slot": 615,
+      "Triangular blind step": 2327,
+      "Circular blind step": 2184,
+      "Rectangular blind step": 3564,
+      "Round": 13,
+      "Stock": 20153
+    },
+    "classes_present": 25,
+    "classes_missing": [],
+    "class_max_share": 0.2214518043162938,
+    "label": "test"
+  },
+  "mfcad_step_sample": {
+    "parts_checked": 60,
+    "read_failures": 0,
+    "solids_per_part": {
+      "min": 1,
+      "max": 1,
+      "mean": 1.0
+    },
+    "multi_solid_parts": 0
+  },
+  "inrepo_parts": {
+    "parts": 480,
+    "feature_kinds": {
+      "pocket": 650,
+      "hole": 1942
+    },
+    "categories": {
+      "?": 25,
+      "clean": 130,
+      "holecorner": 35,
+      "holefloor": 33,
+      "holewall": 32,
+      "pocketoverlap": 35,
+      "stepped": 33,
+      "threeholes": 50,
+      "twoholes": 42,
+      "twoholes_same": 45,
+      "fourholes": 20
+    }
+  },
+  "shipped_model_train": {
+    "accuracy": 0.9909361531967832,
+    "mean_confidence": 0.9901186998871099,
+    "faces": 45014
+  },
+  "shipped_model_test": {
+    "accuracy": 0.9860030762469787,
+    "mean_confidence": 0.9885551315995712,
+    "faces": 45510
+  },
+  "shipped_model_overfit_gap": 0.0049330769498044935
+}

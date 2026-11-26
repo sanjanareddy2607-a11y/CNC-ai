@@ -1,8 +1,11 @@
 # src/m3_predict.py
 import sys
+
 import torch
-from m1_cad_reader import load_step, get_faces, face_info, SURFACE_NAMES
+
+from m1_cad_reader import SURFACE_NAMES, face_info, get_faces, load_step
 from m2_graph_builder import build_graph, to_pyg
+from m2d_frame import ENCODING_STOCK, ENCODING_WORLD, encode_graph
 from m3_gnn_model import FaceGNN
 
 try:
@@ -12,22 +15,58 @@ except Exception:
 
 
 def load_model(ckpt):
-    m = FaceGNN(n_classes=25)
-    m.load_state_dict(torch.load(ckpt, map_location="cpu"))
-    m.eval()
-    return m
+    """Loads a checkpoint and the information needed to run it correctly.
+
+    Two formats are accepted:
+      * legacy: a plain state_dict (the checkpoint shipped as results/best_gnn.pt)
+      * bundle: {"state_dict", "encoding", "hidden", "classes", "temperature", ...}
+
+    The encoding travels with the weights, so a model trained on the
+    frame-invariant face vector can never be fed the world-coordinate vector by
+    accident.  Legacy checkpoints keep encoding="world" and temperature=1.0,
+    which reproduces the old behaviour exactly.
+    """
+    obj = torch.load(ckpt, map_location="cpu", weights_only=False)
+    if isinstance(obj, dict) and "state_dict" in obj:
+        meta, state = obj, obj["state_dict"]
+    else:
+        meta, state = {}, obj
+    model = FaceGNN(hidden=int(meta.get("hidden", 128)),
+                    n_classes=int(meta.get("classes", 25)))
+    model.load_state_dict(state)
+    model.eval()
+    model.encoding = meta.get("encoding", ENCODING_WORLD)
+    model.temperature = float(meta.get("temperature", 1.0) or 1.0)
+    model.checkpoint_meta = meta
+    return model
+
+
+def model_inputs(model, g):
+    """Graph dict -> PyG data with the encoding this checkpoint was trained on."""
+    encoding = getattr(model, "encoding", ENCODING_WORLD)
+    if encoding == ENCODING_WORLD:
+        return to_pyg(g)
+    return to_pyg(encode_graph(g, encoding=encoding))
+
+
+def predict_probs(model, g, temperature=None):
+    """Softmax probabilities, divided by the checkpoint's calibration temperature."""
+    with torch.no_grad():
+        logits = model(model_inputs(model, g))
+    t = float(getattr(model, "temperature", 1.0) if temperature is None else temperature)
+    return torch.softmax(logits / max(t, 1e-6), 1).numpy()
 
 
 def predict_faces(model, g):
-    data = to_pyg(g)
-    with torch.no_grad():
-        prob = torch.softmax(model(data), 1)
-    return prob.argmax(1).numpy(), prob.max(1).values.numpy()
+    probs = predict_probs(model, g)
+    return probs.argmax(1), probs.max(1)
 
 
 if __name__ == "__main__":
     ckpt, paths = sys.argv[1], sys.argv[2:]
     model = load_model(ckpt)
+    print("checkpoint encoding:", getattr(model, "encoding", ENCODING_WORLD),
+          " temperature:", getattr(model, "temperature", 1.0))
     for path in paths:
         shape = load_step(path)
         _, faces = get_faces(shape)

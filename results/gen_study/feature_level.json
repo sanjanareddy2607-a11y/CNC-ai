@@ -1,0 +1,237 @@
+{
+  "parts": 80,
+  "dirs": [
+    "data\\raw\\heldout",
+    "data\\raw\\fresh3"
+  ],
+  "results": {
+    "production|original": {
+      "ground_truth_features": 517,
+      "detected_features": 517,
+      "true_positives": 517,
+      "true_positives_class_exact": 517,
+      "overall": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "class_exact_recall": 1.0,
+      "per_class_exact": {
+        "hole_blind": {
+          "support": 253,
+          "true_positive": 253,
+          "recall": 1.0
+        },
+        "hole_through": {
+          "support": 145,
+          "true_positive": 145,
+          "recall": 1.0
+        },
+        "pocket_rect": {
+          "support": 119,
+          "true_positive": 119,
+          "recall": 1.0
+        }
+      },
+      "per_class": {
+        "hole": {
+          "support": 398,
+          "detected": 398,
+          "true_positive": 398,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "pocket": {
+          "support": 119,
+          "detected": 119,
+          "true_positive": 119,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "confidence": {
+        "mean": 0.9997715397775749,
+        "below_0.60": 0,
+        "share_below_0.60": 0.0
+      },
+      "refused_by_planner": {},
+      "refused_total": 0
+    },
+    "production|reoriented": {
+      "ground_truth_features": 517,
+      "detected_features": 997,
+      "true_positives": 517,
+      "true_positives_class_exact": 517,
+      "overall": {
+        "precision": 0.518555667001003,
+        "recall": 1.0,
+        "f1": 0.6829590488771466
+      },
+      "class_exact_recall": 1.0,
+      "per_class_exact": {
+        "hole_blind": {
+          "support": 253,
+          "true_positive": 253,
+          "recall": 1.0
+        },
+        "hole_through": {
+          "support": 145,
+          "true_positive": 145,
+          "recall": 1.0
+        },
+        "pocket_rect": {
+          "support": 119,
+          "true_positive": 119,
+          "recall": 1.0
+        }
+      },
+      "per_class": {
+        "hole": {
+          "support": 398,
+          "detected": 398,
+          "true_positive": 398,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "passage": {
+          "support": 0,
+          "detected": 480,
+          "true_positive": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "pocket": {
+          "support": 119,
+          "detected": 119,
+          "true_positive": 119,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "confidence": {
+        "mean": 0.6450703318941677,
+        "below_0.60": 621,
+        "share_below_0.60": 0.6228686058174524
+      },
+      "refused_by_planner": {
+        "no_approach": 997
+      },
+      "refused_total": 997
+    },
+    "canonical_v1|original": {
+      "ground_truth_features": 517,
+      "detected_features": 517,
+      "true_positives": 517,
+      "true_positives_class_exact": 517,
+      "overall": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "class_exact_recall": 1.0,
+      "per_class_exact": {
+        "hole_blind": {
+          "support": 253,
+          "true_positive": 253,
+          "recall": 1.0
+        },
+        "hole_through": {
+          "support": 145,
+          "true_positive": 145,
+          "recall": 1.0
+        },
+        "pocket_rect": {
+          "support": 119,
+          "true_positive": 119,
+          "recall": 1.0
+        }
+      },
+      "per_class": {
+        "hole": {
+          "support": 398,
+          "detected": 398,
+          "true_positive": 398,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "pocket": {
+          "support": 119,
+          "detected": 119,
+          "true_positive": 119,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "confidence": {
+        "mean": 0.999238510426977,
+        "below_0.60": 0,
+        "share_below_0.60": 0.0
+      },
+      "refused_by_planner": {},
+      "refused_total": 0
+    },
+    "canonical_v1|reoriented": {
+      "ground_truth_features": 517,
+      "detected_features": 517,
+      "true_positives": 517,
+      "true_positives_class_exact": 517,
+      "overall": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "class_exact_recall": 1.0,
+      "per_class_exact": {
+        "hole_blind": {
+          "support": 253,
+          "true_positive": 253,
+          "recall": 1.0
+        },
+        "hole_through": {
+          "support": 145,
+          "true_positive": 145,
+          "recall": 1.0
+        },
+        "pocket_rect": {
+          "support": 119,
+          "true_positive": 119,
+          "recall": 1.0
+        }
+      },
+      "per_class": {
+        "hole": {
+          "support": 398,
+          "detected": 398,
+          "true_positive": 398,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "pocket": {
+          "support": 119,
+          "detected": 119,
+          "true_positive": 119,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "confidence": {
+        "mean": 0.9992637245751903,
+        "below_0.60": 0,
+        "share_below_0.60": 0.0
+      },
+      "refused_by_planner": {
+        "no_approach": 517
+      },
+      "refused_total": 517
+    }
+  }
+}
