@@ -38,8 +38,8 @@ os.chdir(str(PROJECT_ROOT))
 # Research pipeline imports
 from m1_cad_reader import (load_step, get_faces, face_info, LAST_STEP_META,
                            StepFileError)
-from m2_graph_builder import build_graph
-from m2c_canonical import canonical_axes
+from m2_graph_builder import build_graph, _bbox_diag
+from m0_preprocess import load_and_measure, build_model_graph
 from m3_predict import load_model, NAMES
 from m4_feature_grouper import predict_probs, extract_features, bbox_of, find_approach
 from m4b_mine_signatures import signature
@@ -179,16 +179,18 @@ def _execute_pipeline(step_file_path: str, tool_change_s: float, job_id: str) ->
     # 1. Load CAD model (the file is translated once; every later stage reuses
     #    this shape and these per-face properties instead of recomputing them)
     t = time.perf_counter()
-    shape = load_step(str(step_file_path))
-    step_meta = dict(LAST_STEP_META)
-    _, faces = get_faces(shape)
+    # One import path for the CLI and the web app: units are normalised to mm
+    # before any geometry-dependent measurement (areas, radii, bboxes, tensors).
+    measured = load_and_measure(str(step_file_path))
+    shape, faces, infos = measured["shape"], measured["faces"], measured["infos"]
+    step_meta = measured["step_meta"]
+    # Whether the part had to be turned into its machining frame (and how much)
+    # travels with the payload so recognition results can never be misread.
+    orientation = measured.get("orientation") or {"applied": False}
     if not faces:
         raise ValueError("No B-Rep faces found in the STEP model.")
     mark("step_load", t)
-
-    t = time.perf_counter()
-    infos = [face_info(f) for f in faces]
-    mark("face_properties", t)
+    timings["face_properties"] = 0.0  # measured together with the import
 
     # 2. Per-solid inventory and feature -> solid mapping (assembly awareness).
     #    Runs before diagnostics so one pass over the B-Rep feeds both.
@@ -207,6 +209,9 @@ def _execute_pipeline(step_file_path: str, tool_change_s: float, job_id: str) ->
     #      trained on single-solid parts. See backend/assembly_inference.py.
     g, probs, per_solid = graph_and_probs(shape, faces, infos, _MODEL,
                                           inv["solid_count"])
+    # The axis-canonicalisation setting is recorded so the payload cannot claim a
+    # preprocessing step that did (or did not) run.
+    per_solid["axis_canonicalised"] = False
     # The helper measures graph construction and inference separately; a combined
     # total is deliberately NOT added, because Research Lab shows each stage's share
     # of the analysis and an overlapping total would double-count them.
@@ -334,6 +339,7 @@ def _execute_pipeline(step_file_path: str, tool_change_s: float, job_id: str) ->
         "mesh": mesh_data,
         "diagnostics": diagnostics,
         "step_meta": step_meta,
+        "orientation": orientation,
         "assembly": assembly,
         "recognition": recognition,
         "infos": infos,
@@ -992,6 +998,10 @@ def _assemble(ctx: Dict[str, Any]) -> Dict[str, Any]:
             "part_key": part_key,
             "model_version": model,
             "step_meta": ctx["step_meta"],
+            # Evidence that the part was turned into its machining frame before
+            # measurement (empty/false for an axis-aligned part, whose result is
+            # unchanged).  Surfaced so a re-orientation is never invisible.
+            "orientation": ctx.get("orientation") or {"applied": False},
             "diagnostics": {
                 "verdict": ctx["diagnostics"].get("verdict"),
                 "schema": ctx["diagnostics"].get("schema"),

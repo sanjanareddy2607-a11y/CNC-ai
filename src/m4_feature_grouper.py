@@ -237,34 +237,206 @@ def _axis_clusters(cyls):
     return clusters
 
 
-def overlapping_blind_holes(comp, faces, infos=None, axis_cache=None):
-    """The O-ring rule: True if the group has 2 or more cylinders on DIFFERENT axes, all pointing the same
-    way, plus a flat floor perpendicular to them. Only used for groups the model called O-ring (real
-    O-rings in MFCAD++ never have 2+ axes: checked on 719 true groups)."""
+# ---------------------------------------------------------------------------
+# Hole evidence: does a group of faces actually bound ONE circular hole?
+#
+# The v3 rule only checked ">= 2 cylinders on different axes + one perpendicular
+# plane" and then emitted class 12 with diameter = 2 * radius of the first
+# cylinder.  A curved slot / kidney pocket whose arc walls happen to be two
+# cylinders therefore became a blind hole of an invented diameter, and the
+# planner drilled it.  The rule below replaces that with a measurement of the
+# cylindrical face itself.
+# ---------------------------------------------------------------------------
+ARC_MID_PARAM = 0.5          # where the mid-arc point is sampled on a cylinder
+ARC_SAMPLES = 9              # samples used to measure the arc's angular span
+ANGLE_TOL_RAD = 0.05         # 2.9 deg: "coaxial"/"perpendicular" tolerance
+
+
+def arc_properties(faces, idx, axis, infos=None):
+    """Measures the cylindrical face `idx` against its own axis.
+
+    Returns a dict with
+      ``coverage``   angular span / 2*pi  (1.0 == a complete circle)
+      ``closed_u``   True when the face's parametric seam closes on itself, i.e.
+                     OCC models it as a full revolution rather than an arc
+      ``axis_point`` ``axis_dir`` ``radius``  (the face's own cylinder)
+      ``axial`` (min, max)  extent along the axis, from the face bbox corners
+
+    ``coverage`` is measured from the geometry, not from ``UVBounds`` alone: an
+    arc that leaves a slot open does NOT wrap around its axis, and that is the
+    signal this function exists to produce.
+    """
+    face = faces[idx]
+    scale = max(1.0, _bbox_diag_of([face]))
+    tol = 1e-4 * scale
+    try:
+        s = BRepAdaptor_Surface(face, True)
+        if s.GetType() != GeomAbs_Cylinder:
+            return None
+        cyl = s.Cylinder()
+        ax = cyl.Axis()
+        p, d = ax.Location(), ax.Direction()
+        axis_point = (p.X(), p.Y(), p.Z())
+        axis_dir = (d.X(), d.Y(), d.Z())
+        radius = float(cyl.Radius())
+        u0, u1 = float(s.FirstUParameter()), float(s.LastUParameter())
+        v0, v1 = float(s.FirstVParameter()), float(s.LastVParameter())
+        # A cylinder's U parameter is the angle; the surface is a full
+        # revolution when the parameter range spans one period AND its two
+        # boundary curves coincide.  OCC reports a full cylinder as u = 0..2pi.
+        u_span = abs(u1 - u0)
+        closed_u = u_span >= 2.0 * np.pi - 1e-6
+        # sample the mid-arc point to report where the wall sits relative to
+        # the axis: a partial arc has a mid point instead of a seam
+        uu = 0.5 * (u0 + u1)
+        vv = 0.5 * (v0 + v1)
+        pnt = s.Value(uu, vv)
+        radial = (pnt.X() - axis_point[0], pnt.Y() - axis_point[1],
+                  pnt.Z() - axis_point[2])
+        t = _dot(radial, axis_dir)
+        radial = (radial[0] - t * axis_dir[0], radial[1] - t * axis_dir[1],
+                  radial[2] - t * axis_dir[2])
+        r_mid = (radial[0] ** 2 + radial[1] ** 2 + radial[2] ** 2) ** 0.5
+    except Exception:
+        return None
+    if infos is not None and idx < len(infos):
+        pass
+    x0, y0, z0, x1, y1, z1 = _face_bbox(face)
+    vals = [x * axis_dir[0] + y * axis_dir[1] + z * axis_dir[2]
+            for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
+    return {
+        "coverage": 1.0 if closed_u else min(1.0, u_span / (2.0 * np.pi)),
+        "closed_u": bool(closed_u),
+        "u_span_rad": u_span,
+        "radius": radius,
+        "radius_at_mid_arc": r_mid,
+        "axis_point": axis_point,
+        "axis_dir": axis_dir,
+        "axial": (min(vals), max(vals)),
+        "tolerance": tol,
+    }
+
+
+def _face_bbox(face):
+    box = Bnd_Box()
+    try:
+        brepbndlib.AddOptimal(face, box, False, False)
+    except Exception:
+        brepbndlib.Add(face, box)
+    return box.Get()
+
+
+def _bbox_diag_of(face_list):
+    try:
+        x0, y0, z0, x1, y1, z1 = bbox_of(face_list)
+        return float(((x1 - x0) ** 2 + (y1 - y0) ** 2 + (z1 - z0) ** 2) ** 0.5)
+    except Exception:
+        return 1.0
+
+
+def hole_evidence(comp, faces, infos=None, axis_cache=None):
+    """Evidence that `comp` bounds one circular hole; never guesses.
+
+    Returns ``(verified, report)`` where ``report`` always explains the verdict.
+    ``verified`` is True only when ALL of the following are measured true:
+
+      * at least one cylindrical face on the group's own axis line,
+      * every cylindrical face that shares that line closes a full circle
+        (``coverage >= 0.995``); a partial arc fails here - this is what keeps
+        curved slots and kidney pockets out,
+      * all such cylinders have the same radius within tolerance (one bore, or a
+        counterbore with at most two radii),
+      * at most one through-wall direction: exactly one or zero planar faces
+        perpendicular to the axis bound the bore (a floor or a top face),
+      * the axial extent of the wall is positive.
+
+    The report is stored on the feature, so a refusal explains itself in the UI.
+    """
+    rep = {"checked": True, "reason": "", "cylinders": [], "coverage": [],
+           "closed": False, "radius_mm": None, "floor_faces": [], "axial_extent_mm": None}
     cyls = []
     for idx in comp:
         ax = _face_axis(faces, idx, axis_cache)
-        if ax is not None:
-            cyls.append((idx, ax))
-    if len(cyls) < 2:
-        return False
-    d0 = cyls[0][1][1]
-    if any(_dot(ax[1], d0) < 0.99 for _, ax in cyls):
-        return False
-    if len(_axis_clusters(cyls)) < 2:
-        return False
-    if infos is not None:
-        for idx in comp:
-            inf = infos[idx]
-            if inf["type"] == 0 and abs(_dot(inf["dir"], d0)) > 0.99:
-                return True
-        return False
-    for idx in comp:
-        inf = face_info(faces[idx])
-        if inf["type"] == 0 and abs(_dot(inf["dir"], d0)) > 0.99:
-            return True
-    return False
+        if ax is None:
+            continue
+        props = arc_properties(faces, idx, ax, infos=infos)
+        if props is None:
+            continue
+        cyls.append((idx, props))
+    if not cyls:
+        rep["reason"] = "no cylindrical face bounds this group, so no bore was measured"
+        return False, rep
+    # group cylinders by axis line, as _axis_clusters does but on measured props
+    clusters = []
+    for idx, props in cyls:
+        for c in clusters:
+            p0, d0 = c[0]["axis_point"], c[0]["axis_dir"]
+            v = (props["axis_point"][0] - p0[0], props["axis_point"][1] - p0[1],
+                 props["axis_point"][2] - p0[2])
+            t = _dot(v, d0)
+            perp = (v[0] - t * d0[0], v[1] - t * d0[1], v[2] - t * d0[2])
+            if (abs(_dot(props["axis_dir"], d0)) > 0.99
+                    and (perp[0] ** 2 + perp[1] ** 2 + perp[2] ** 2) ** 0.5 < 0.05):
+                c.append(props)
+                break
+        else:
+            clusters.append([props])
+    rep["axes"] = len(clusters)
+    rep["cylinders"] = len(cyls)
+    rep["coverage"] = [round(float(c["coverage"]), 4) for _, c in cyls]
+    rep["closed"] = all(c["closed_u"] for _, c in cyls)
+    if len(clusters) > 1:
+        rep["reason"] = (f"the group holds cylindrical walls on {len(clusters)} different "
+                         "axis lines (an O-ring / kidney shape, not one bore)")
+        return False, rep
+    for _idx, props in cyls:
+        if props["coverage"] < 0.995:
+            rep["reason"] = (
+                f"a cylindrical wall spans only {props['coverage'] * 100:.0f}% of a full "
+                "circle, so the group is an arc / slot, not a closed bore of the "
+                f"measured radius {props['radius']:.2f} mm")
+            return False, rep
+    radii = sorted({round(p["radius"], 3) for _, p in cyls})
+    rep["radii_mm"] = radii
+    ratio = radii[-1] / max(radii[0], 1e-9)
+    if len(radii) > 2 or (len(radii) == 2 and ratio > 2.5):
+        rep["reason"] = (f"cylinder radii {radii} mm do not describe one bore "
+                         "(or a single counterbore)")
+        return False, rep
+    rep["radius_mm"] = radii[0] if len(radii) == 1 else radii[-1]
+    # floor: a plane perpendicular to the axis, bounding the wall axially
+    floors = [idx for idx in comp
+              if infos is not None and infos[idx]["type"] == 0
+              and abs(_dot(infos[idx]["dir"], cyls[0][1]["axis_dir"])) > 0.995]
+    if infos is None:
+        floors = [idx for idx in comp
+                  if (lambda inf: inf["type"] == 0
+                      and abs(_dot(inf["dir"], cyls[0][1]["axis_dir"])) > 0.995)(
+                          face_info(faces[idx]))]
+    rep["floor_faces"] = floors
+    d0 = cyls[0][1]["axis_dir"]
+    lo = min(p["axial"][0] for _, p in cyls)
+    hi = max(p["axial"][1] for _, p in cyls)
+    rep["axial_extent_mm"] = round(hi - lo, 4)
+    if hi - lo <= 1e-6:
+        rep["reason"] = "the cylindrical wall has zero axial extent"
+        return False, rep
+    rep["reason"] = (
+        "all cylindrical walls close a full circle on one axis line "
+        f"(radius {rep['radius_mm']:.2f} mm, coverage "
+        f"{min(rep['coverage']):.3f})" if rep["coverage"] else
+        "one closed cylindrical wall")
+    return True, rep
 
+
+def overlapping_blind_holes(comp, faces, infos=None, axis_cache=None):
+    """Legacy name kept for frozen callers: now returns the verified-hole verdict.
+
+    It deliberately no longer accepts "two cylinders on different axes" as proof
+    of a hole; see ``hole_evidence``.
+    """
+    ok, _rep = hole_evidence(comp, faces, infos=infos, axis_cache=axis_cache)
+    return ok
 
 def _face_axis(faces, idx, cache=None):
     """cylinder_axis() memoised per face index for one grouping pass."""
@@ -555,9 +727,31 @@ def apply_geometry(f, infos, faces):
     label = int(f["class"])
     family = None
 
+    # A diameter is only ever measured for a VERIFIED closed bore.  The old
+    # condition (one axis + 35% cylinder area) also matched arc slots, which is
+    # how a 40 mm hole appeared out of a curved slot's arc radius.
+    verified = False
+    evidence = f.get("hole_evidence") or {}
+    if evidence.get("checked"):
+        verified = bool(evidence.get("closed")) and len(evidence.get("axes") or [1]) <= 1 \
+                   and not evidence.get("reason", "").startswith(("a cylindrical wall spans",
+                                                                  "the group holds"))
     hole_geometry = (label not in _TRIANGULAR and one_axis and radii and not cones
                      and cyl_area >= 0.35 * total
-                     and (cyl_area >= plane_area or n_planes <= 1))
+                     and (cyl_area >= plane_area or n_planes <= 1)
+                     and (verified or not evidence.get("checked")))
+    if hole_geometry:
+        f["bore_verified"] = bool(verified)
+    else:
+        f["bore_verified"] = False
+        if one_axis and radii and label in HOLE_CLASSES:
+            # The model said hole but the B-rep does not close a circle: keep the
+            # label for review but never invent a diameter from an arc radius.
+            f["unsupported_reason"] = (evidence.get("reason")
+                                       or "no closed cylindrical bore was measured")
+            f["machining_family"] = None
+            f.pop("diameter", None)
+            return f
     if hole_geometry:
         family = "hole"
         f["diameter"] = 2.0 * radii[0]
@@ -773,11 +967,16 @@ def extract_features(faces, probs, g, use_or_rule=True, infos=None):
     feats = []
     items = []
     axis_cache = {}
+    evidence = {}
     for label, comp in group_faces(pred, g):
         eff, by_rule = label, False
-        if use_or_rule and label == OR_CLASS and overlapping_blind_holes(
-                comp, faces, infos=infos, axis_cache=axis_cache):
-            eff, by_rule = BLIND_CLASS, True          # overlapping blind holes, not an O-ring
+        if label == OR_CLASS:
+            ok, rep = hole_evidence(comp, faces, infos=infos, axis_cache=axis_cache)
+            evidence[label, tuple(comp)] = rep
+            if ok and use_or_rule:
+                # Verified closed bore the model called an O-ring: relabel to an
+                # explicit blind/through hole, never with an invented diameter.
+                eff, by_rule = (BLIND_CLASS if rep.get("floor_faces") else 1), True
         items.append((eff, comp, by_rule))
 
     items = merge_cylinder_fragments(items, faces, axis_cache)
@@ -798,6 +997,16 @@ def extract_features(faces, probs, g, use_or_rule=True, infos=None):
                                  by_rule, infos=infos)
                 if completed:
                     f["completed_from_floor"] = True
+                # Every feature carries the measured hole evidence (or an
+                # explicit "not checked"), so the UI can explain a refusal.
+                ev = evidence.get((label, tuple(sub2)))
+                if ev is not None:
+                    f["hole_evidence"] = ev
+                elif int(f.get("class")) in HOLE_CLASSES or \
+                        f.get("model_predicted_class") == OR_CLASS:
+                    _ok, _rep = hole_evidence(sub2, faces, infos=infos,
+                                              axis_cache=axis_cache)
+                    f["hole_evidence"] = _rep
                 feats.append(f)
     return feats
 

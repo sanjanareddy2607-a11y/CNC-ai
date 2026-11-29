@@ -47,7 +47,6 @@ from OCC.Core.TopTools import TopTools_IndexedMapOfShape
 
 from m1_cad_reader import get_faces
 from m2_graph_builder import build_graph
-from m2c_canonical import canonical_axes
 from m3_predict import model_inputs
 
 
@@ -91,7 +90,7 @@ def per_solid_inference(shape, faces, face_infos, model,
         if not ids:
             continue
         sub_infos = [face_infos[g] for g in ids]
-        gs = canonical_axes(build_graph(solid, face_infos=sub_infos))
+        gs = build_graph(solid, face_infos=sub_infos)
         if gs["x"].shape[0] != len(ids):
             # The solid's face map and its graph disagree; do not guess.
             skipped.append({"solid": si, "reason": "face count mismatch",
@@ -209,7 +208,7 @@ def graph_and_probs(shape, faces, face_infos, model, solid_count: int
     if solid_count <= 1:
         from m3_predict import predict_probs
         t = time.perf_counter()
-        g = canonical_axes(build_graph(shape, face_infos=face_infos))
+        g = build_graph(shape, face_infos=face_infos)
         build_s = round(time.perf_counter() - t, 3)
         t = time.perf_counter()
         probs = predict_probs(model, g)
@@ -226,7 +225,7 @@ def graph_and_probs(shape, faces, face_infos, model, solid_count: int
     if owned != len(faces):
         from m3_predict import predict_probs
         t = time.perf_counter()
-        g = canonical_axes(build_graph(shape, face_infos=face_infos))
+        g = build_graph(shape, face_infos=face_infos)
         build_s = round(time.perf_counter() - t, 3)
         t = time.perf_counter()
         probs = predict_probs(model, g)
