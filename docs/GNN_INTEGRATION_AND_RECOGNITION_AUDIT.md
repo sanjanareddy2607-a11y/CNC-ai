@@ -226,7 +226,7 @@ stage has no strategy for it.
 | `src/m4_feature_grouper.py` | `hole_evidence()` replaces the unsafe O-ring rule; verified-only relabelling |
 | `webapp/backend/pipeline_service.py` | puts `orientation` into the payload (`part.orientation`) |
 | `devtools/occ_compat.py` | pcurve cache key lifetime fixed (`R4`) |
-| `devtools/trace_pipeline.py` | **new** — stage-by-stage tracer |
+| `devtools/trace_pipeline.py` | **new** — stage-by-stage tracer incl. the three G-code safety paths |
 | `devtools/verify_integration.py` | **new** — 35-check regression suite |
 
 Not modified: `m3_train.py`, `m3_gnn_model.py`, `m3_predict.py`, `m5_process_planner.py`,
@@ -271,7 +271,7 @@ for physical machining.
 
 ## 12. Tests executed and their results
 
-### 12.1 `devtools/verify_integration.py` — 35/35 PASS
+### 12.1 `devtools/verify_integration.py` — 40/40 PASS
 
 Run with the real model and real STEP fixtures:
 
@@ -284,7 +284,10 @@ parameters; class-table agreement across backend/frontend/disk; 11-D and 5-D
 feature schema; dtype; index range; NaN; output shape; probability normalisation;
 28 faces / 104 edges / 10 features / `+Z` on the reference part; orientation
 recovery on the rotated fixture; feature -> planner partitioning on an unseen
-part; every exclusion carrying a reason; every operation naming a real tool.
+part; no feature silently dropped; every exclusion carrying a reason; every
+operation naming a real tool; and the G-code approval gate (unapproved
+operations refused, approved ones written, `PROPOSED ONLY` labelling, tools
+resolvable in the library).
 
 ### 12.2 Real HTTP tests (FastAPI, `POST /api/analyze`, `GET /api/gcode/...`)
 

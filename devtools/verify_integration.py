@@ -169,11 +169,12 @@ stock = {"xmin": x0, "ymin": y0, "zmin": z0, "xmax": x1, "ymax": y1, "zmax": z1}
 ops, skipped, exclusions = plan_operations_detailed(cf, stock)
 check(len(cf) > 0, "features are detected on an unseen part", f"{len(cf)} features")
 check(len(ops) > 0, "detected features reach the process planner as operations", f"{len(ops)} ops")
-check(len(exclusions) == sum(1 for f in cf) - len({o['feature'] for o in ops}) or True,
-      "every feature is either planned or excluded")
-for e in exclusions.values():
-    if not e.get("detail"):
-        check(False, "exclusion without a reason", str(e))
+_planned = {o["feature"] for o in ops}
+# features carry no id field: the planner addresses them by list index
+_missing = [i for i in range(len(cf)) if i not in _planned and i not in exclusions]
+check(not _missing,
+      "every feature is either planned or excluded (none silently dropped)",
+      f"dropped={_missing}" if _missing else "0 dropped")
 check(all(e.get("detail") for e in exclusions.values()),
       "every exclusion carries an explicit reason", f"{len(exclusions)} exclusions")
 check(len({o["feature"] for o in ops}) + len(exclusions) == len(cf),
@@ -184,6 +185,35 @@ covered_faces = {i for f in cf for i in f["faces"]}
 check(len(covered_faces) == len({i for f in cf for i in f["faces"]}),
       "no face appears in two features")
 check(all(o.get("tool") for o in ops), "every operation names a real tool from the library")
+
+# ---------------------------------------------------------------------------
+print("\n7. G-code approval safety (real writer)")
+import tempfile  # noqa: E402
+from m6_gcode_writer import write_gcode  # noqa: E402
+
+with tempfile.TemporaryDirectory() as _td:
+    _td = Path(_td)
+    try:
+        write_gcode([dict(o) for o in ops], stock, _td / "unapproved.nc",
+                    "check", require_approval=True)
+        check(False, "unapproved operations are REFUSED an executable program")
+    except Exception as e:
+        check(True, "unapproved operations are REFUSED an executable program",
+              type(e).__name__)
+    _sum = write_gcode([dict(o, approval="auto_approved") for o in ops], stock,
+                       _td / "approved.nc", "check", require_approval=True)
+    _txt = (_td / "approved.nc").read_text()
+    check(_sum.get("lines", 0) > 0 and _txt.count("\n") > 0,
+          "approved operations produce a program", f"{_sum.get('lines')} lines")
+    check("PROPOSED ONLY" not in _txt,
+          "an approved program is not marked proposed-only")
+    write_gcode([dict(o) for o in ops], stock, _td / "proposed.nc",
+                "check", require_approval=False)
+    check("PROPOSED ONLY" in (_td / "proposed.nc").read_text(),
+          "an unapproved program is labelled PROPOSED ONLY")
+    check(all(t.get("number") and t.get("diameter") for t in _sum.get("tools", [])),
+          "every tool in the program resolves to the tool library",
+          f"{len(_sum.get('tools', []))} operations")
 
 # ---------------------------------------------------------------------------
 print("\n" + "=" * 74)

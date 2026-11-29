@@ -143,13 +143,35 @@ def trace(path: str) -> dict:
     if not ops:
         print("  no operations -> no program can be produced")
     else:
-        try:
-            from m6_gcode_writer import write_gcode
-            approved = [dict(o) for o in ops]
-            nc = write_gcode(approved, stock, strategy="A")
-            print(f"  program lines         : {len(nc.splitlines())}")
-        except Exception as e:
-            print(f"  G-code generation failed: {type(e).__name__}: {e}")
+        import tempfile
+        from m6_gcode_writer import write_gcode
+        with tempfile.TemporaryDirectory() as td:
+            # (a) unapproved operations must be refused an executable program
+            try:
+                write_gcode([dict(o) for o in ops], stock, Path(td) / "unapproved.nc",
+                            "Tracer - unapproved", require_approval=True)
+                print("  SAFETY FAIL           : unapproved operations were written")
+            except Exception as e:
+                print(f"  unapproved refused    : {type(e).__name__}"
+                      f" ({str(e).split(':')[0]})")
+
+            # (b) explicitly approved operations produce a program
+            approved = [dict(o, approval="auto_approved") for o in ops]
+            path = Path(td) / "strategy_A.nc"
+            summary = write_gcode(approved, stock, path,
+                                  "Tracer - approved operations", require_approval=True)
+            print(f"  approved ops written  : {summary.get('operation_count')}")
+            print(f"  program lines         : {summary.get('lines')}")
+            print(f"  tools used            : {summary.get('tools')}")
+            print(f"  cutting time min      : {summary.get('cut_min'):.3f}")
+            print(f"  header                : {path.read_text().splitlines()[0][:64]}")
+
+            # (c) the proposed-only path is labelled in the file itself
+            proposed = Path(td) / "proposed.nc"
+            write_gcode([dict(o) for o in ops], stock, proposed,
+                        "Tracer - proposed", require_approval=False)
+            hdr = [l for l in proposed.read_text().splitlines() if "PROPOSED" in l]
+            print(f"  proposed labelled     : {'yes' if hdr else 'NO — SAFETY FAIL'}")
 
     return {"faces": len(faces), "edges": g["edge_index"].shape[1],
             "features": len(feats), "ops": len(ops),
