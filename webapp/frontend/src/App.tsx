@@ -230,7 +230,17 @@ export const App: React.FC = () => {
               <div className="viewer-column">
                 <Viewer3D
                   mesh={result.mesh}
-                  toolpath={result.toolpath}
+                  toolpath={
+                    result.toolpath?.cuts?.length
+                      ? result.toolpath
+                      : result.toolpath_proposed ?? {
+                          rapids: [],
+                          cuts: [],
+                          rapid_count: 0,
+                          cut_count: 0,
+                        }
+                  }
+                  toolpathRole={result.toolpath_source ?? "none"}
                   features={result.features}
                   selectedFeatureId={selectedFeatureId}
                   onSelectFeature={setSelectedFeatureId}
@@ -295,6 +305,7 @@ export const App: React.FC = () => {
                       strategies={result.strategies}
                       toolChangeS={toolChangeS}
                       onToolChangeSChange={handleToolChangeSChange}
+                      setup={result.setup_summary}
                     />
                   )}
                   {activeTab === "gcode" && (

@@ -127,12 +127,20 @@ SAMPLES = [
     },
     {
         "id": "fresh3_fourholes001",
-        "title": "Set 3: Four Disconnected Holes",
+        "title": "Set 3: Four-Hole Chain + Isolated Holes",
         "file": "data/raw/fresh3/fourholes001.step",
-        "description": "Clean part with 4 independent blind holes sharing a single workpiece face.",
-        "expected_features": 4,
-        "difficulty": "Standard",
-        "category": "Generalization",
+        "description": ("A chain of four overlapping blind holes (6-12 mm, adjacent walls cut "
+                        "by their neighbours) plus one isolated blind hole and two through "
+                        "holes: 7 modelled features."),
+        "expected_features": 7,
+        "expected_note": ("The chain is the hard part: an interior hole's wall arrives as two "
+                          "cylindrical faces, a composition absent from the training "
+                          "signatures, so those groups are reported but withheld from the "
+                          "executable program pending review. The feature count is not "
+                          "inflated: every modelled feature maps to exactly one reported "
+                          "group (measured on all 20 parts of this category)."),
+        "difficulty": "Challenging",
+        "category": "Interacting",
     },
     {
         "id": "fresh3_twoholes_same013",
@@ -140,6 +148,10 @@ SAMPLES = [
         "file": "data/raw/fresh3/twoholes_same013.step",
         "description": "Interacting hole features testing the geometric decomposition rules and human review flags.",
         "expected_features": 2,
+        "expected_note": ("Two modelled holes. The pipeline can report more face groups here: "
+                          "the two cavities share a floor, and the model may label one hole's "
+                          "wall and floor as different classes, which splits the group. "
+                          "Extra groups are reported and excluded, never merged silently."),
         "difficulty": "Challenging",
         "category": "Interacting",
     },
@@ -149,6 +161,8 @@ SAMPLES = [
         "file": "data/raw/heldout/twoholes_same001.step",
         "description": "Two blind holes intersecting at the floor, validating the automated O-ring relabelling rule.",
         "expected_features": 2,
+        "expected_note": ("Two modelled holes per pair, and the shared floor is split into one feature "
+                          "per hole axis, so four groups are expected for the two pairs in this file."),
         "difficulty": "Challenging",
         "category": "Interacting",
     },

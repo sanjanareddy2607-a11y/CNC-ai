@@ -5,6 +5,7 @@ from m5_process_planner import (TOOLS_BY_ID, cutting_data, SAFE_CLEAR, R_PLANE, 
 
 TOOL_CHANGE_Z = 20.0     # height above stock top for tool changes
 PECK_CLEAR = 0.5         # after a retract, rapid back down to this far above the last cut depth
+BORE_SEG_TOL = 0.02      # max chord deviation of a circular-interpolation segment (mm)
 
 # States that may appear in an executable program (see webapp/backend/approval_gate.py).
 CUTTABLE_APPROVAL = ("approved", "auto_approved")
@@ -95,6 +96,66 @@ def drill_block(em, op, tool, cd):
         z = target
 
 
+def slot_step_block(em, op, tool, cd):
+    """2.5D milling block for rectangular slots and steps.
+
+    Respects closed walls (keeping radius r inside, plus FINISH_ALLOW during
+    roughing when space permits) and clears up to open boundaries without
+    exceeding the feature's stock envelope.
+    """
+    x0, y0, x1, y1 = op["bbox2d"]
+    D = float(tool["diameter_mm"])
+    r = D / 2.0
+    cx0, cy0, cx1, cy1 = x0 + r, y0 + r, x1 - r, y1 - r
+    if cx0 > cx1 + 1e-6 or cy0 > cy1 + 1e-6:
+        em.comment("SKIPPED: tool too large for this slot/step")
+        return
+    cx0, cx1 = min(cx0, cx1), max(cx0, cx1)
+    cy0, cy1 = min(cy0, cy1), max(cy0, cy1)
+    closed = set(op.get("closed_sides") or [])
+    xa = cx0 + (FINISH_ALLOW if "xmin" in closed else 0.0)
+    xb = cx1 - (FINISH_ALLOW if "xmax" in closed else 0.0)
+    ya = cy0 + (FINISH_ALLOW if "ymin" in closed else 0.0)
+    yb = cy1 - (FINISH_ALLOW if "ymax" in closed else 0.0)
+    can_finish = (xa <= xb + 1e-6 and ya <= yb + 1e-6
+                  and (xa > cx0 + 1e-6 or xb < cx1 - 1e-6
+                       or ya > cy0 + 1e-6 or yb < cy1 - 1e-6))
+    rx0, rx1 = (xa, xb) if can_finish else (cx0, cx1)
+    ry0, ry1 = (ya, yb) if can_finish else (cy0, cy1)
+    depth = op["depth"]
+    ap = max(0.1, min(cd["ap"], depth))
+    ae = max(0.1, cd["ae"])
+    ys, y = [], ry0
+    while y < ry1 - 1e-6:
+        ys.append(y)
+        y += ae
+    ys.append(ry1)
+    levels, z = [], 0.0
+    while z > -depth + 1e-6:
+        z = max(z - ap, -depth)
+        levels.append(z)
+    prev = 0.0
+    for z in levels:
+        em.g0(z=R_PLANE)
+        em.g0(x=rx0, y=ry0)
+        em.g0(z=prev + PECK_CLEAR)
+        em.g1(z=z, f=cd["plunge"])
+        for i, yy in enumerate(ys):
+            if i > 0:
+                em.g1(y=yy, f=cd["feed"])
+            em.g1(x=(rx1 if i % 2 == 0 else rx0), f=cd["feed"])
+        em.g0(z=R_PLANE)
+        prev = z
+    if can_finish:
+        em.comment("finishing pass along closed walls at full depth")
+        em.g0(x=rx0, y=ry0)
+        em.g0(z=-depth + PECK_CLEAR)
+        em.g1(z=-depth, f=cd["plunge"])
+        for px, py in [(cx0, cy0), (cx1, cy0), (cx1, cy1), (cx0, cy1), (cx0, cy0), (rx0, ry0)]:
+            em.g1(x=px, y=py, f=cd["feed"])
+    em.g0(z=SAFE_CLEAR)
+
+
 def pocket_block(em, op, tool, cd):
     x0, y0, x1, y1 = op["bbox2d"]
     D = float(tool["diameter_mm"])
@@ -135,6 +196,61 @@ def pocket_block(em, op, tool, cd):
     cx0, cy0, cx1, cy1 = x0 + r, y0 + r, x1 - r, y1 - r
     for px, py in [(cx0, cy0), (cx1, cy0), (cx1, cy1), (cx0, cy1), (cx0, cy0), (xa, ya)]:
         em.g1(x=px, y=py, f=cd["feed"])
+    em.g0(z=SAFE_CLEAR)
+
+
+def _circle_segments(radius, tol=BORE_SEG_TOL):
+    """Segments needed so a chord approximates the arc within `tol`.
+
+    The bore is written as straight G1 moves (no G2/G3) so the same program runs on
+    any controller and, more importantly, so the independent simulator - which only
+    models G0/G1 - verifies exactly the path that will be cut.
+    """
+    if radius <= tol:
+        return 8
+    ang = 2.0 * math.acos(max(-1.0, 1.0 - tol / radius))
+    return max(8, int(math.ceil(2.0 * math.pi / ang)))
+
+
+def bore_block(em, op, tool, cd):
+    """Circular-interpolation bore: an end mill smaller than the hole orbits the
+    measured hole centre, clearing one depth level at a time from the centre outwards.
+
+    Rings are spaced at most one tool radius apart so consecutive passes overlap and
+    no core or ring of material is left, and the last ring cuts the bore wall at the
+    measured radius. Every move is G0/G1.
+    """
+    x, y, depth = op["x"], op["y"], op["depth"]
+    R = float(op["hole_diameter"]) / 2.0            # measured hole radius
+    r = float(tool["diameter_mm"]) / 2.0            # tool radius
+    rho = R - r                                      # tool-centre radius at the wall
+    if rho <= 1e-6:
+        em.comment("SKIPPED: tool is not smaller than the bore")
+        return
+    ap = max(0.1, min(cd["ap"], depth))
+    step = max(0.1, min(cd["ae"], r))               # ring spacing: >= 50 % overlap
+    rings, rr = [], step
+    while rr < rho - 1e-6:
+        rings.append(rr)
+        rr += step
+    rings.append(rho)                                # final ring on the wall
+    levels, z = [], 0.0
+    while z > -depth + 1e-6:
+        z = max(z - ap, -depth)
+        levels.append(z)
+    prev = 0.0
+    for z in levels:
+        em.g0(z=R_PLANE)
+        em.g0(x=x, y=y)
+        em.g0(z=prev + PECK_CLEAR)                  # rapid down to above the last cut here
+        em.g1(z=z, f=cd["plunge"])                  # plunge at the centre (core removed)
+        for rad in rings:
+            n = _circle_segments(rad)
+            for k in range(n + 1):
+                a = 2.0 * math.pi * k / n
+                em.g1(x=x + rad * math.cos(a), y=y + rad * math.sin(a), f=cd["feed"])
+        em.g0(z=R_PLANE)
+        prev = z
     em.g0(z=SAFE_CLEAR)
 
 
@@ -195,6 +311,12 @@ def write_gcode(seq, stock, path, title, require_approval=True):
             em.comment("REVIEW NOTES: " + op["review"])
         if op["kind"] in ("spot", "drill"):
             drill_block(em, op, tool, cd)
+        elif op["kind"] == "bore":
+            bore_block(em, op, tool, cd)
+        elif op["kind"] in ("slot", "step"):
+            em.g0(z=SAFE_CLEAR)
+            em.g0(x=op["bbox2d"][0], y=op["bbox2d"][1])
+            slot_step_block(em, op, tool, cd)
         else:
             em.g0(z=SAFE_CLEAR)
             em.g0(x=op["bbox2d"][0], y=op["bbox2d"][1])

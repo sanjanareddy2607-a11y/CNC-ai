@@ -32,12 +32,12 @@ def _bbox_diag(shape):
     return math.sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2 + (z1 - z0) ** 2)
 
 
-def _normal_at(face, edge):
+def _normal_at(face, edge, surf=None):
     """Outward surface normal of `face` at the middle of `edge`."""
     pcurve, first, last = BRep_Tool.CurveOnSurface(edge, face)
     mid = 0.5 * (first + last)
     uv = pcurve.Value(mid)
-    surf = BRepAdaptor_Surface(face)
+    surf = surf if surf is not None else BRepAdaptor_Surface(face)
     p, du, dv = gp_Pnt(), gp_Vec(), gp_Vec()
     surf.D1(uv.X(), uv.Y(), p, du, dv)
     n = du.Crossed(dv)
@@ -49,9 +49,35 @@ def _normal_at(face, edge):
     return n, mid
 
 
-def _edge_attr(edge, f1, f2):
-    r1 = _normal_at(f1, edge)
-    r2 = _normal_at(f2, edge)
+def _edge_attr(edge, f1, f2, f1_idx=None, f2_idx=None, edge_idx=None, cache=None):
+    """Attribute of the directed edge f1 -> f2.
+
+    `cache` (optional, shared by one build_graph call) removes the duplicated OCC
+    queries: every face pair is visited once as (i, j) and once as (j, i), which
+    re-evaluated the same surface normals, the same edge length and the same curve
+    derivative. Cached values are the same objects the uncached code recomputed, so
+    the resulting attributes are bit-identical.
+    """
+    def _norm_key(fi):
+        return (edge_idx, fi)
+
+    def _normal(face, fi):
+        if cache is None:
+            return _normal_at(face, edge)
+        ck = _norm_key(fi)
+        hit = cache["normals"].get(ck, "miss")
+        if hit != "miss":
+            return hit
+        s = cache["surfaces"].get(fi)
+        if s is None:
+            s = BRepAdaptor_Surface(face)
+            cache["surfaces"][fi] = s
+        r = _normal_at(face, edge, s)
+        cache["normals"][ck] = r
+        return r
+
+    r1 = _normal(f1, f1_idx)
+    r2 = _normal(f2, f2_idx)
     if r1 is None or r2 is None:
         return None
     n1, mid = r1
@@ -74,12 +100,20 @@ def _edge_attr(edge, f1, f2):
         conv = 0 if val < 0 else 1  # 0 = convex, 1 = concave
         if FLIP_CONVEXITY:
             conv = 1 - conv
-    props = GProp_GProps()
-    brepgprop.LinearProperties(edge, props)
-    return conv, angle, props.Mass()
+    if cache is None:
+        props = GProp_GProps()
+        brepgprop.LinearProperties(edge, props)
+        return conv, angle, props.Mass()
+    length = cache["lengths"].get(edge_idx)
+    if length is None:
+        props = GProp_GProps()
+        brepgprop.LinearProperties(edge, props)
+        length = props.Mass()
+        cache["lengths"][edge_idx] = length
+    return conv, angle, length
 
 
-def _face_solid_ids(shape):
+def _face_solid_ids(shape, faces=None, fmap=None):
     """face index -> solid index, or None when the shape holds one solid.
 
     A compound with N solids used to normalise every face area by the area of
@@ -92,7 +126,8 @@ def _face_solid_ids(shape):
     topexp.MapShapes(shape, TopAbs_SOLID, smap)
     if smap.Extent() <= 1:
         return None
-    fmap, faces = get_faces(shape)
+    if faces is None or fmap is None:
+        fmap, faces = get_faces(shape)
     ids = [0] * len(faces)
     for si in range(1, smap.Extent() + 1):
         solid = topods.Solid(smap.FindKey(si))
@@ -105,13 +140,20 @@ def _face_solid_ids(shape):
     return ids
 
 
-def build_graph(shape):
+def build_graph(shape, face_infos=None):
+    """Builds the B-Rep face adjacency graph.
+
+    `face_infos` lets a caller that already measured the faces pass those dicts in:
+    face_info() runs a surface-property integration per face, and the web pipeline
+    used to pay for it twice (once for its own stage, once here) on every analysis.
+    Passing the same dicts produces an identical graph.
+    """
     fmap, faces = get_faces(shape)
     diag = _bbox_diag(shape)
-    infos = [face_info(f) for f in faces]
+    infos = face_infos if face_infos is not None else [face_info(f) for f in faces]
     total_area = sum(i["area"] for i in infos) or 1.0
 
-    solid_ids = _face_solid_ids(shape)
+    solid_ids = _face_solid_ids(shape, faces, fmap)
     if solid_ids is None:
         area_of = {0: total_area}
         face_solid = [0] * len(faces)
@@ -145,6 +187,7 @@ def build_graph(shape):
 
     # Pass 2: make one graph line for every pair of faces that share an edge
     src, dst, eattr = [], [], []
+    cache = {"normals": {}, "lengths": {}, "surfaces": {}}
     for i, face in enumerate(faces):
         exp = TopExp_Explorer(face, TopAbs_EDGE)
         while exp.More():
@@ -157,7 +200,8 @@ def build_graph(shape):
             if len(others) != 1:
                 continue  # seam edges and unusual edges
             j = others[0]
-            res = _edge_attr(edge, face, faces[j])
+            res = _edge_attr(edge, face, faces[j], f1_idx=i, f2_idx=j,
+                             edge_idx=k, cache=cache)
             if res is None:
                 continue
             conv, angle, length = res

@@ -5,7 +5,9 @@ import torch
 from OCC.Core.Bnd import Bnd_Box
 from OCC.Core.BRepBndLib import brepbndlib
 from OCC.Core.BRepAdaptor import BRepAdaptor_Surface
-from OCC.Core.GeomAbs import GeomAbs_Cylinder
+from OCC.Core.GeomAbs import GeomAbs_Cylinder, GeomAbs_Cone, GeomAbs_Torus
+from OCC.Core.TopAbs import TopAbs_REVERSED
+from OCC.Core.gp import gp_Pnt, gp_Vec
 from m1_cad_reader import load_step, get_faces, face_info
 from m2_graph_builder import build_graph, to_pyg
 from m2c_canonical import canonical_axes
@@ -74,35 +76,134 @@ def bbox_of(face_list):
     return box.Get()                                       # x0,y0,z0,x1,y1,z1
 
 
-def find_approach(infos):
-    """Which direction does the tool come from? The 'floor' faces point along it and
-    every other flat wall must be perpendicular to it."""
+def _opposite_axis(key):
+    return ("-" if key[0] == "+" else "+") + key[1]
+
+
+def _surface_open_sign(face, axis_vec):
+    """+1 if the face outward normal at its UV midpoint points along +axis_vec,
+    -1 if along -axis_vec, 0 if perpendicular or indeterminate."""
+    try:
+        s = BRepAdaptor_Surface(face, True)
+        u = 0.5 * (s.FirstUParameter() + s.LastUParameter())
+        v = 0.5 * (s.FirstVParameter() + s.LastVParameter())
+        p, du, dv = gp_Pnt(), gp_Vec(), gp_Vec()
+        s.D1(u, v, p, du, dv)
+        n = du.Crossed(dv)
+        if n.Magnitude() < 1e-9:
+            return 0
+        n.Normalize()
+        if face.Orientation() == TopAbs_REVERSED:
+            n.Reverse()
+        d = n.X() * axis_vec[0] + n.Y() * axis_vec[1] + n.Z() * axis_vec[2]
+        if d > 0.05:
+            return 1
+        if d < -0.05:
+            return -1
+        return 0
+    except Exception:
+        return 0
+
+
+def find_approach(infos, faces=None):
+    """Which direction does the tool come from?
+
+    Uses planar floors/walls, coaxial cylindrical/conical/toroidal faces, and
+    rejects contradictory overhangs or oblique non-axis-aligned features.
+    """
     planes = [i for i in infos if i["type"] == 0]
     cyls = [i for i in infos if i["type"] == 1]
-    if cyls and not planes:                      # e.g. a through hole: just a cylinder
-        d = cyls[0]["dir"]
-        # A vertical through hole is entered from +Z whatever sign its stored axis
-        # carries: the sign only says how the face was built, not which side of the
-        # part the tool can reach.
-        if abs(_dot(d, (0.0, 0.0, 1.0))) > 0.99:
-            return "+Z"
+    cones = [i for i in infos if i["type"] == 2]
+
+    if cyls:
+        d0 = cyls[0]["dir"]
+        if any(abs(_dot(c["dir"], d0)) < 0.99 for c in cyls):
+            return None
         for key, v in AXES:
-            if key in ("+X", "-X", "+Y", "-Y") and abs(_dot(d, v)) > 0.99:
+            if abs(_dot(d0, v)) <= 0.99:
+                continue
+            floor_pos = [p for p in planes if _dot(p["dir"], v) > 0.99]
+            floor_neg = [p for p in planes if _dot(p["dir"], v) < -0.99]
+            if floor_pos and floor_neg:
+                return None
+            if floor_pos:
+                return key
+            if floor_neg:
+                return _opposite_axis(key)
+            # No floor plane (through hole, or cylinder + side wall / chamfer)
+            if abs(_dot(d0, (0.0, 0.0, 1.0))) > 0.99:
+                return "+Z"
+            if key in ("+X", "-X", "+Y", "-Y"):
                 return key
         return None
-    if cyls:                                     # cylinder plus floor (blind hole etc.)
-        d = cyls[0]["dir"]
+
+    if cones:
+        d0 = cones[0]["dir"]
+        if any(abs(_dot(c["dir"], d0)) < 0.99 for c in cones):
+            return None
         for key, v in AXES:
-            floor = [p for p in planes if _dot(p["dir"], v) > 0.99]
-            if floor and abs(_dot(d, v)) > 0.99:
+            if abs(_dot(d0, v)) <= 0.99:
+                continue
+            floor_pos = [p for p in planes if _dot(p["dir"], v) > 0.99]
+            floor_neg = [p for p in planes if _dot(p["dir"], v) < -0.99]
+            if floor_pos and floor_neg:
+                return None
+            if floor_pos:
+                return key
+            if floor_neg:
+                return _opposite_axis(key)
+            if faces is not None:
+                signs = [_surface_open_sign(f, v) for f, inf in zip(faces, infos) if inf["type"] == 2]
+                pos_s = sum(1 for s in signs if s > 0)
+                neg_s = sum(1 for s in signs if s < 0)
+                if pos_s > 0 and neg_s == 0:
+                    return key
+                if neg_s > 0 and pos_s == 0:
+                    return _opposite_axis(key)
+            if abs(_dot(d0, (0.0, 0.0, 1.0))) > 0.99:
+                return "+Z"
+            if key in ("+X", "-X", "+Y", "-Y"):
                 return key
         return None
-    for key, v in AXES:                          # only flat faces
+
+    if faces is not None and any(i["type"] == 4 for i in infos):
+        tor_axes = [torus_axis(f) for f, inf in zip(faces, infos) if inf["type"] == 4]
+        tor_axes = [ax for ax in tor_axes if ax is not None]
+        if tor_axes:
+            d0 = tor_axes[0][1]
+            if all(abs(_dot(ax[1], d0)) > 0.99 for ax in tor_axes):
+                for key, v in AXES:
+                    if abs(_dot(d0, v)) <= 0.99:
+                        continue
+                    floor_pos = [p for p in planes if _dot(p["dir"], v) > 0.99]
+                    floor_neg = [p for p in planes if _dot(p["dir"], v) < -0.99]
+                    if floor_pos and not floor_neg:
+                        return key
+                    if floor_neg and not floor_pos:
+                        return _opposite_axis(key)
+                    if not floor_pos and not floor_neg:
+                        return "+Z" if abs(_dot(d0, (0.0, 0.0, 1.0))) > 0.99 else key
+
+    for key, v in AXES:                          # planar faces (with optional upward chamfers)
         floor = [p for p in planes if _dot(p["dir"], v) > 0.99]
         others = [p for p in planes if _dot(p["dir"], v) <= 0.99]
-        if floor and all(abs(_dot(p["dir"], v)) < 0.05 for p in others):
+        if floor and all(_dot(p["dir"], v) >= -0.05 for p in others):
             return key
     return None
+
+
+def torus_axis(face):
+    """(point on the axis, axis direction, major radius) of a toroidal face, or None."""
+    try:
+        s = BRepAdaptor_Surface(face, True)
+        if s.GetType() != GeomAbs_Torus:
+            return None
+        tor = s.Torus()
+        ax = tor.Axis()
+        p, d = ax.Location(), ax.Direction()
+        return (p.X(), p.Y(), p.Z()), (d.X(), d.Y(), d.Z()), tor.MajorRadius()
+    except Exception:
+        return None
 
 
 def cylinder_axis(face):
@@ -136,13 +237,13 @@ def _axis_clusters(cyls):
     return clusters
 
 
-def overlapping_blind_holes(comp, faces):
+def overlapping_blind_holes(comp, faces, infos=None, axis_cache=None):
     """The O-ring rule: True if the group has 2 or more cylinders on DIFFERENT axes, all pointing the same
     way, plus a flat floor perpendicular to them. Only used for groups the model called O-ring (real
     O-rings in MFCAD++ never have 2+ axes: checked on 719 true groups)."""
     cyls = []
     for idx in comp:
-        ax = cylinder_axis(faces[idx])
+        ax = _face_axis(faces, idx, axis_cache)
         if ax is not None:
             cyls.append((idx, ax))
     if len(cyls) < 2:
@@ -152,6 +253,12 @@ def overlapping_blind_holes(comp, faces):
         return False
     if len(_axis_clusters(cyls)) < 2:
         return False
+    if infos is not None:
+        for idx in comp:
+            inf = infos[idx]
+            if inf["type"] == 0 and abs(_dot(inf["dir"], d0)) > 0.99:
+                return True
+        return False
     for idx in comp:
         inf = face_info(faces[idx])
         if inf["type"] == 0 and abs(_dot(inf["dir"], d0)) > 0.99:
@@ -159,7 +266,18 @@ def overlapping_blind_holes(comp, faces):
     return False
 
 
-def split_shared_floor(label, comp, faces):
+def _face_axis(faces, idx, cache=None):
+    """cylinder_axis() memoised per face index for one grouping pass."""
+    if cache is None:
+        return cylinder_axis(faces[idx])
+    if idx in cache:
+        return cache[idx]
+    ax = cylinder_axis(faces[idx])
+    cache[idx] = ax
+    return ax
+
+
+def split_shared_floor(label, comp, faces, axis_cache=None):
     """Two overlapping blind holes of equal depth share ONE floor face, so group_faces glues them
     into one feature. Split such a hole group into one sub-group per distinct hole axis.
     Returns a list of (face list, cylinders_only_for_bbox)."""
@@ -167,7 +285,7 @@ def split_shared_floor(label, comp, faces):
         return [(comp, False)]
     cyls = []
     for idx in comp:
-        ax = cylinder_axis(faces[idx])
+        ax = _face_axis(faces, idx, axis_cache)
         if ax is not None:
             cyls.append((idx, ax))
     clusters = _axis_clusters(cyls)
@@ -178,38 +296,509 @@ def split_shared_floor(label, comp, faces):
     return [(sorted(c[2] + others), True) for c in clusters]
 
 
-def make_feature(label, sub, cyl_only, faces, probs, by_rule=False):
-    infos = [face_info(faces[i]) for i in sub]
+def make_feature(label, sub, cyl_only, faces, probs, by_rule=False, infos=None):
+    infos = ([infos[i] for i in sub] if infos is not None
+             else [face_info(faces[i]) for i in sub])
     box_ids = [i for i, inf in zip(sub, infos) if inf["type"] == 1] if cyl_only else sub
     x0, y0, z0, x1, y1, z1 = bbox_of([faces[i] for i in box_ids])
     ext = [x1 - x0, y1 - y0, z1 - z0]
     centre = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]
-    approach = find_approach(infos)
+    sub_faces = [faces[i] for i in sub]
+    approach = find_approach(infos, faces=sub_faces)
+    single_planar = (len(sub) == 1 and infos[0]["type"] == 0)
+
+    # Two different questions, kept apart (they used to be conflated):
+    #   confidence                   - how sure the MODEL is about its own top-1
+    #                                  class, averaged over the feature's faces.
+    #   assigned_class_probability   - the model's probability for the class this
+    #                                  feature was finally given, which can be a
+    #                                  different class when a geometry rule
+    #                                  relabelled or split the group.
+    # Reporting only the second number made a rule-relabelled hole show
+    # "confidence 0.25" while the model was in fact 0.75-certain of its own
+    # prediction; that produced a contradictory "ambiguous" review flag.
+    sub_arr = np.asarray(sub, dtype=int)
+    face_probs = probs[sub_arr, :]
+    model_pred = face_probs.argmax(1)
+    model_confidence = float(face_probs.max(1).mean())
+    assigned_probability = float(face_probs[:, int(label)].mean())
+    model_class = int(np.bincount(model_pred, minlength=probs.shape[1]).argmax())
+
     f = {"class": label, "name": NAMES[label], "faces": sub,
          "approach": approach, "top_reachable": approach == "+Z",
-         "confidence": float(np.mean(probs[sub, label])),
+         "confidence": model_confidence,
+         "confidence_kind": "mean softmax probability of the model's own top-1 class",
+         "assigned_class_probability": assigned_probability,
+         "model_predicted_class": model_class,
+         "label_source": "geometry_rule" if (by_rule or cyl_only) else "model",
          "bbox": (x0, y0, z0, x1, y1, z1), "centre": centre,
          "split_from_shared_floor": bool(cyl_only),
          "relabelled_by_rule": bool(by_rule)}
     if approach is not None:
         k = AXIS_INDEX[approach]
-        f["depth"] = ext[k]
+        if not single_planar and ext[k] > 1e-6:
+            f["depth"] = ext[k]
         f["size"] = tuple(ext[i] for i in range(3) if i != k)
+    elif not single_planar:
+        axial = [inf["dir"] for inf in infos if inf["type"] in (1, 2)]
+        if axial and all(abs(_dot(d, axial[0])) > 0.99 for d in axial):
+            lo, hi = _axial_span(sub, faces, axial[0])
+            if hi - lo > 1e-6:
+                f["depth"] = hi - lo
     cyl_r = [i["radius"] for i in infos if i["type"] == 1]
     if label in HOLE_CLASSES and cyl_r:
         f["diameter"] = 2 * cyl_r[0]
+    return apply_geometry(f, infos, faces)
+
+
+def _adjacent_concave(g):
+    """{(a, b)} of face pairs joined by a non-convex edge (concave or smooth)."""
+    out = set()
+    ei, ea = g["edge_index"], g["edge_attr"]
+    if ei is None or len(ea) == 0:
+        return out
+    conv = ea[:, :3].argmax(1)
+    for e in range(ei.shape[1]):
+        if conv[e] != 0:
+            a, b = int(ei[0, e]), int(ei[1, e])
+            out.add((a, b))
+            out.add((b, a))
+    return out
+
+
+_SKIP_MERGE = {0, 2, 4, 5, 13, 15, 20, 23, 24}
+_TRIANGULAR = {2, 4, 5, 13, 15, 20}
+_SLOT_LABELS = {3, 6, 17}
+_STEP_LABELS = {8, 9, 22}
+_ROUND_SLOT_LABELS = {7, 16, 18, 19}
+_LATERAL = {
+    "+Z": ("xmin", "xmax", "ymin", "ymax"),
+    "-Z": ("xmin", "xmax", "ymin", "ymax"),
+    "+X": ("ymin", "ymax", "zmin", "zmax"),
+    "-X": ("ymin", "ymax", "zmin", "zmax"),
+    "+Y": ("xmin", "xmax", "zmin", "zmax"),
+    "-Y": ("xmin", "xmax", "zmin", "zmax"),
+}
+
+
+def _canon_dir(d):
+    if (d[2] < -1e-9 or (abs(d[2]) <= 1e-9 and d[1] < -1e-9)
+            or (abs(d[2]) <= 1e-9 and abs(d[1]) <= 1e-9 and d[0] < 0)):
+        return (-d[0], -d[1], -d[2])
+    return (d[0], d[1], d[2])
+
+
+def _axis_identity(p, d):
+    """Identity of an axis line, independent of radius and of direction sign."""
+    d = _canon_dir(d)
+    t = -_dot(p, d)
+    q = (p[0] + t * d[0], p[1] + t * d[1], p[2] + t * d[2])
+    return (round(q[0], 1), round(q[1], 1), round(q[2], 1),
+            round(d[0], 2), round(d[1], 2), round(d[2], 2))
+
+
+def _axial_span(ids, faces, direction):
+    x0, y0, z0, x1, y1, z1 = bbox_of([faces[i] for i in ids])
+    vals = [x * direction[0] + y * direction[1] + z * direction[2]
+            for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
+    return min(vals), max(vals)
+
+
+def _component_axis(comp, faces, axis_cache):
+    """(identity, canonical direction, [axes]) when every cylinder shares one line."""
+    axes = []
+    for idx in comp:
+        ax = _face_axis(faces, idx, axis_cache)
+        if ax is not None:
+            axes.append(ax)
+    if not axes:
+        return None
+    clusters = _axis_clusters([(n, ax) for n, ax in enumerate(axes)])
+    if len(clusters) != 1:
+        return None
+    p, d, _r = axes[0]
+    return _axis_identity(p, d), _canon_dir(d), axes
+
+
+def merge_cylinder_fragments(items, faces, axis_cache):
+    """Join fragments of one cylindrical feature that the classifier split apart.
+
+    Faces are merged only when they lie on the same axis line and their extents
+    along that line meet or overlap. Parallel holes stay separate because their
+    axis lines do not coincide. A gap along the line is a different feature.
+    """
+    meta = []
+    for label, comp, _by_rule in items:
+        if label in _SKIP_MERGE:
+            meta.append(None)
+            continue
+        meta.append(_component_axis(comp, faces, axis_cache))
+
+    parent = list(range(len(items)))
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    by_axis = {}
+    for i, info in enumerate(meta):
+        if info is None:
+            continue
+        by_axis.setdefault(info[0], []).append(i)
+    for idxs in by_axis.values():
+        direction = meta[idxs[0]][1]
+        spans = []
+        for i in idxs:
+            radii_i = {round(ax[2], 1) for ax in meta[i][2]}
+            spans.append((i, _axial_span(items[i][1], faces, direction), radii_i))
+        spans.sort(key=lambda t: t[1][0])
+        for a in range(len(spans)):
+            ia, (a0, a1), ra = spans[a]
+            for b in range(a + 1, len(spans)):
+                ib, (b0, b1), rb = spans[b]
+                if b0 > a1 + 1.0:
+                    break
+                same_r = (len(ra) == 1 and len(rb) == 1
+                          and abs(next(iter(ra)) - next(iter(rb))) <= 0.1)
+                counterbore_pair = (len(ra | rb) <= 2
+                                    and len(items[ia][1]) + len(items[ib][1]) <= 12)
+                if same_r or counterbore_pair:
+                    union(ia, ib)
+
+    buckets = {}
+    for i in range(len(items)):
+        buckets.setdefault(find(i), []).append(i)
+    if all(len(v) == 1 for v in buckets.values()):
+        return items
+    out = []
+    for members in buckets.values():
+        if len(members) == 1:
+            out.append(items[members[0]])
+            continue
+        face_ids = sorted({fi for i in members for fi in items[i][1]})
+        labels = [items[i][0] for i in members]
+        if 12 in labels:
+            label = 12
+        elif 1 in labels:
+            label = 1
+        else:
+            label = labels[0]
+        out.append((label, face_ids, True))
+    return out
+
+
+def _closed_lateral_sides(infos, approach):
+    """Names of axis-aligned walls ('xmin', 'xmax', ...). None if a wall is oblique."""
+    if approach not in AXIS_INDEX:
+        return None
+    axis = dict(AXES)[approach]
+    sides = set()
+    for inf in infos:
+        if inf["type"] != 0:
+            continue
+        n = inf["dir"]
+        if abs(_dot(n, axis)) > 0.5:
+            continue
+        comps = (abs(n[0]), abs(n[1]), abs(n[2]))
+        i = max(range(3), key=lambda k: comps[k])
+        if comps[i] < 0.7:
+            return None
+        sides.add(("x", "y", "z")[i] + ("max" if n[i] > 0 else "min"))
+    return sides
+
+
+def _counterbore_depth(axes, big_r, approach, faces):
+    ids = [i for i, ax in axes if abs(ax[2] - big_r) <= 0.25]
+    if not ids or approach not in AXIS_INDEX:
+        return None
+    k = AXIS_INDEX[approach]
+    x0, y0, z0, x1, y1, z1 = bbox_of([faces[i] for i in ids])
+    return (x1 - x0, y1 - y0, z1 - z0)[k]
+
+
+def apply_geometry(f, infos, faces):
+    """Fill measured geometry and, where the B-rep is unambiguous, the family.
+
+    The GNN label is kept when the surfaces do not agree. A single shared axis
+    line with cylindrical area and at most a floor becomes a hole. A cavity of
+    axis-aligned walls becomes a pocket, slot, or step from how many sides are
+    closed. Oblique walls are left unclassified rather than forced into a rectangle.
+    """
+    sub = f["faces"]
+    if len(sub) == 1 and infos[0]["type"] == 0:
+        f["machining_family"] = None
+        return f
+    cones = [inf for inf in infos if inf["type"] == 2]
+    axes = []
+    for i, inf in zip(sub, infos):
+        if inf["type"] != 1:
+            continue
+        ax = cylinder_axis(faces[i])
+        if ax is not None:
+            axes.append((i, ax))
+    one_axis = bool(axes) and len(_axis_clusters(axes)) == 1
+    radii = sorted({round(ax[2], 3) for _, ax in axes}) if one_axis else []
+    cyl_area = sum(inf["area"] for inf in infos if inf["type"] == 1)
+    plane_area = sum(inf["area"] for inf in infos if inf["type"] == 0)
+    total = cyl_area + plane_area + sum(inf["area"] for inf in cones)
+    total = total or 1.0
+    n_planes = sum(1 for inf in infos if inf["type"] == 0)
+    approach = f.get("approach")
+    sides = _closed_lateral_sides(infos, approach)
+    label = int(f["class"])
+    family = None
+
+    hole_geometry = (label not in _TRIANGULAR and one_axis and radii and not cones
+                     and cyl_area >= 0.35 * total
+                     and (cyl_area >= plane_area or n_planes <= 1))
+    if hole_geometry:
+        family = "hole"
+        f["diameter"] = 2.0 * radii[0]
+        if radii[-1] - radii[0] > 0.3:
+            f["counterbore_diameter"] = 2.0 * radii[-1]
+            depth = _counterbore_depth([(i, ax) for i, ax in axes], radii[-1],
+                                       approach, faces)
+            if depth is not None and depth > 0.2:
+                f["counterbore_depth"] = depth
+        if label not in HOLE_CLASSES:
+            new_label = 12 if n_planes >= 1 else 1
+            f["class"] = new_label
+            f["name"] = NAMES[new_label]
+            f["label_source"] = "geometry"
+            f["relabelled_by_rule"] = True
+    elif label not in _TRIANGULAR and sides is not None and approach in _LATERAL:
+        fs = frozenset(sides)
+        pairs = {frozenset(("xmin", "xmax")), frozenset(("ymin", "ymax")),
+                 frozenset(("zmin", "zmax"))}
+        n = len(sides)
+        if n >= 4:
+            family = "pocket"
+        elif n == 2 and fs in pairs:
+            family = "slot"
+        elif label in _STEP_LABELS:
+            family = "step"
+        elif label in _SLOT_LABELS:
+            family = "slot"
+        elif label in {14}:
+            family = "pocket"
+        elif label in _ROUND_SLOT_LABELS:
+            family = "round_slot"
+        elif n <= 3 and n >= 1 and not cones and len(sub) >= 3:
+            family = "step"
+        if family == "pocket" and label not in {14} and n >= 4 and len(sub) >= 4 and not cones:
+            f["class"] = 14
+            f["name"] = NAMES[14]
+            f["label_source"] = "geometry"
+            f["relabelled_by_rule"] = True
+        elif family == "slot" and label not in _SLOT_LABELS | _ROUND_SLOT_LABELS:
+            new_label = 17 if n_planes else 6
+            f["class"] = new_label
+            f["name"] = NAMES[new_label]
+            f["label_source"] = "geometry"
+            f["relabelled_by_rule"] = True
+        elif family == "step" and label not in _STEP_LABELS:
+            f["class"] = 22
+            f["name"] = NAMES[22]
+            f["label_source"] = "geometry"
+            f["relabelled_by_rule"] = True
+        if family == "slot":
+            if label in {3, 6, 7} or f["class"] in {3, 6}:
+                f["slot_ends"] = "open"
+            elif label in {16, 17, 18, 19} or f["class"] == 17:
+                f["slot_ends"] = "closed"
+            else:
+                f["slot_ends"] = "open" if n <= 2 else "closed"
+        if family in ("slot", "step", "pocket", "round_slot"):
+            lateral = set(_LATERAL[approach])
+            f["open_sides"] = sorted(lateral - set(sides))
+    elif label in HOLE_CLASSES and radii:
+        family = "hole"
+        f["diameter"] = 2.0 * radii[0]
+
+    if family == "round_slot":
+        f["slot_ends"] = "open" if label == 7 else "closed"
+        if approach in _LATERAL and sides is not None:
+            f["open_sides"] = sorted(set(_LATERAL[approach]) - set(sides))
+    if int(f["class"]) in HOLE_CLASSES and "diameter" not in f and radii:
+        f["diameter"] = 2.0 * min(radii)
+        family = family or "hole"
+    f["machining_family"] = family
+    if sides is not None:
+        f["closed_sides"] = sorted(sides)
     return f
 
 
-def extract_features(faces, probs, g, use_or_rule=True):
+def complete_bare_floors(items, faces, g, infos=None):
+    """Reattach a hole wall that grouping left as a separate cylinder group.
+
+    Failure mode this repairs: the model labels one hole's cylindrical wall as
+    O-ring (11) and its planar floor as blind hole (12), so `group_faces` cannot
+    join them. The result was an unmeasurable "blind hole" with depth 0 plus
+    single-face O-ring groups that the planner has no strategy for - a valid
+    feature reported as three skipped ones.
+
+    The repair is evidence-driven and deliberately narrow: it only fires when a
+    one-face planar group of class 12 (a bare floor) is joined by a concave edge
+    to a one-face cylindrical group whose axis is normal to that floor and whose
+    centre projects inside the floor's outline. Nothing is relabelled without
+    that geometric evidence; ambiguous cases are left for review.
+    """
+    if infos is not None:
+        info = {i: infos[i] for _, comp in items for i in comp}
+    else:
+        info = {i: face_info(faces[i]) for _, comp in items for i in comp}
+
+    floors = []
+    walls = []
+    for idx, (label, comp) in enumerate(items):
+        if label not in (OR_CLASS, BLIND_CLASS, 1):
+            continue
+        if len(comp) == 1 and info[comp[0]]["type"] == 0 and label == BLIND_CLASS:
+            floors.append((idx, comp[0]))
+        elif any(info[i]["type"] == 1 for i in comp):
+            walls.append((idx, comp))
+    if not floors or not walls:
+        return [(label, comp, False) for label, comp in items]
+
+    adj = _adjacent_concave(g)
+    consumed, completed = set(), {}
+    for widx, wfaces in walls:
+        ax = None
+        for w in wfaces:
+            ax = cylinder_axis(faces[w])
+            if ax is not None:
+                break
+        if ax is None:
+            continue
+        p, d, _r = ax
+        for fidx, fl in floors:
+            if not any((w, fl) in adj for w in wfaces):
+                continue
+            n = info[fl]["dir"]
+            if abs(_dot(d, n)) <= 0.99:
+                continue                      # wall not normal to this floor
+            fb = bbox_of([faces[fl]])
+            wb = bbox_of([faces[w] for w in wfaces])
+            dominant = max(range(3), key=lambda i: abs(n[i]))
+            others = [i for i in range(3) if i != dominant]
+            centre = ((wb[0] + wb[3]) / 2, (wb[1] + wb[4]) / 2, (wb[2] + wb[5]) / 2)
+            tol = 0.05 * max(fb[3] - fb[0], fb[4] - fb[1], fb[5] - fb[2], 1.0)
+            inside = True
+            for u in others:
+                if not (fb[u] - tol <= centre[u] <= fb[u + 3] + tol):
+                    inside = False
+            if not inside:
+                continue
+            # The floor outward normal points toward the tool. The wall must
+            # extend on that side of the floor, not on the material side.
+            w_lo, w_hi = _axial_span(wfaces, faces, n)
+            f_lo, _f_hi = _axial_span([fl], faces, n)
+            if w_hi < f_lo - tol:
+                continue
+            completed[widx] = sorted(set(wfaces + [fl]))
+            consumed.add(fidx)
+            break
+
+    out = []
+    for idx, (label, comp) in enumerate(items):
+        if idx in consumed and idx not in completed:
+            continue                          # floor folded into a completed hole
+        if idx in completed:
+            out.append((BLIND_CLASS, completed[idx], True))
+            continue
+        out.append((label, comp, False))
+    return out
+
+
+def split_multi_radius_group(label, comp, faces, adj=None, axis_cache=None):
+    """Split a large coaxial group with >= 4 distinct cylinder radii (>= 12 faces,
+    e.g. a fastener stack or multi-stepped weldment) into per-radius sub-groups
+    so unrelated concentric faces are not merged into one giant blind hole.
+
+    Normal single-radius holes and 2-3 radius counterbored/stepped holes are untouched.
+    """
+    if label not in (HOLE_CLASSES | {OR_CLASS}) or len(comp) < 12:
+        return [(comp, False)]
+    cyls = []
+    for idx in comp:
+        ax = _face_axis(faces, idx, axis_cache)
+        if ax is not None:
+            cyls.append((idx, ax))
+    if len(cyls) < 6 or len(_axis_clusters(cyls)) != 1:
+        return [(comp, False)]
+    radii_buckets = {}
+    for idx, ax in cyls:
+        radii_buckets.setdefault(round(ax[2], 1), []).append(idx)
+    if len(radii_buckets) < 4:
+        return [(comp, False)]
+
+    d0 = cyls[0][1][1]
+    bucket_keys = sorted(radii_buckets.keys())
+    bucket_spans = {k: _axial_span(radii_buckets[k], faces, d0) for k in bucket_keys}
+    bucket_sets = {k: set(radii_buckets[k]) for k in bucket_keys}
+    cyl_ids = {idx for idx, _ in cyls}
+    for idx in comp:
+        if idx in cyl_ids:
+            continue
+        chosen = None
+        if adj is not None:
+            for k in bucket_keys:
+                if any((idx, c) in adj for c in bucket_sets[k]):
+                    chosen = k
+                    break
+        if chosen is None:
+            f_lo, f_hi = _axial_span([idx], faces, d0)
+            f_mid = 0.5 * (f_lo + f_hi)
+            chosen = min(bucket_keys,
+                         key=lambda k: max(0.0, bucket_spans[k][0] - f_mid, f_mid - bucket_spans[k][1]))
+        radii_buckets[chosen].append(idx)
+    return [(sorted(radii_buckets[k]), True) for k in bucket_keys]
+
+
+def extract_features(faces, probs, g, use_or_rule=True, infos=None):
+    """Groups faces into features.
+
+    `infos` may be the caller's already-measured per-face properties (indexed like
+    `faces`); the web pipeline computes them once for its own stages and passing
+    them here removes three more full face_info() sweeps over the part.
+    """
     pred = probs.argmax(1)
     feats = []
+    items = []
+    axis_cache = {}
     for label, comp in group_faces(pred, g):
         eff, by_rule = label, False
-        if use_or_rule and label == OR_CLASS and overlapping_blind_holes(comp, faces):
+        if use_or_rule and label == OR_CLASS and overlapping_blind_holes(
+                comp, faces, infos=infos, axis_cache=axis_cache):
             eff, by_rule = BLIND_CLASS, True          # overlapping blind holes, not an O-ring
-        for sub, cyl_only in split_shared_floor(eff, comp, faces):
-            feats.append(make_feature(eff, sub, cyl_only, faces, probs, by_rule))
+        items.append((eff, comp, by_rule))
+
+    items = merge_cylinder_fragments(items, faces, axis_cache)
+
+    # Fold a bare floor back into the wall group it belongs to (see above).
+    repaired = complete_bare_floors([(l, c) for l, c, _ in items], faces, g,
+                                    infos=infos)
+    by_rule_of = {(l, tuple(c)): b for l, c, b in items}
+    adj = _adjacent_concave(g)
+    for (label, comp, completed) in repaired:
+        by_rule = by_rule_of.get((label, tuple(comp)), False)
+        for sub, cyl_only in split_shared_floor(label, comp, faces,
+                                                axis_cache=axis_cache):
+            for sub2, split_r in split_multi_radius_group(label, sub, faces,
+                                                          adj=adj,
+                                                          axis_cache=axis_cache):
+                f = make_feature(label, sub2, cyl_only or split_r, faces, probs,
+                                 by_rule, infos=infos)
+                if completed:
+                    f["completed_from_floor"] = True
+                feats.append(f)
     return feats
 
 

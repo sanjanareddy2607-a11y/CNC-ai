@@ -1,0 +1,25 @@
+# CNC-AI backend dependencies
+# PyTorch CPU is installed separately by render-build.sh.
+# OpenCASCADE is installed through conda-forge by render-build.sh.
+
+fastapi==0.143.1
+uvicorn[standard]==0.54.0
+python-multipart==0.0.32
+python-dotenv==1.2.4
+
+numpy==2.2.6
+scipy==1.15.3
+scikit-learn==1.7.2
+pandas==2.3.3
+networkx==3.4.2
+trimesh==5.1.1
+
+torch-geometric==2.8.0.post1
+ortools==9.15.6755
+
+matplotlib==3.10.9
+reportlab==5.1.0
+requests==2.34.2
+PyYAML==6.0.3
+psutil==7.2.2
+tqdm==4.70.1

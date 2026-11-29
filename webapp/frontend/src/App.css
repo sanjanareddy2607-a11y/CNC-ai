@@ -182,3 +182,15 @@
     border-right-color: var(--border);
   }
 }
+
+/* Confidence semantics: the label is a raw softmax mean, and a rule-assigned
+   class is reported separately from the model's own top-1 probability. */
+.conf-sub { color: var(--text-muted); font-size: 0.78em; font-weight: 400; }
+.conf-note {
+  margin-top: 6px;
+  font-size: 0.82rem;
+  color: var(--accent-amber);
+  line-height: 1.35;
+}
+/* Playback of a proposed (unapproved) program is flagged next to the controls. */
+.anim-note-warning { color: var(--accent-amber); }

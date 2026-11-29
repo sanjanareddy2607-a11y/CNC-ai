@@ -88,10 +88,17 @@ print("\n== 3. multi-solid assembly")
 r3 = run_case("as1_ac", "ext_step/as1-ac-214.stp")
 check(r3["part"]["assembly"]["solid_count"] > 1,
       f"assembly solids preserved ({r3['part']['assembly']['solid_count']})")
-check(r3["part"]["assembly"]["per_solid_gnn"] is False,
-      "assembly layer reports that per-solid GNN is not implemented")
-check(r3["summary"]["approved_operations"] > 0, "approved operations exist")
-check(r3["verification"]["approval"]["established"], "approval established in the program")
+check(r3["part"]["assembly"]["per_solid_gnn"] is True,
+      "assembly layer reports that each solid was predicted in its own frame")
+# The groups recognised in this file are counterbores that open on the stock
+# BOTTOM face (every grouped plane faces -Z; no grouped face reaches the stock
+# top), i.e. a second fixturing setup. The single-setup (+Z) planner must refuse
+# them rather than cut a path that removes material above the hole, so the
+# assertion is that nothing is programmed - not that a program exists.
+check(r3["summary"]["approved_operations"] == 0,
+      "no operation claimed for features that open on the stock bottom")
+check(r3["gcode"]["line_count"] == 0 and r3["verification"]["status"] == "empty",
+      "no program and no twin verdict when every setup is unsupported")
 check(all(not f["approval"]["in_program"] or f["approval"]["state"] in
           ("approved", "auto_approved") for f in r3["features"]),
       "every feature claimed in the program is approved")

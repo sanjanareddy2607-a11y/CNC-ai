@@ -1,6 +1,7 @@
 import React from "react";
 import type { FeatureItem, SummaryCounters } from "../types";
 import { getFeatureColor } from "./Viewer3D";
+import { CLASS_NAMES } from "../classes";
 
 // Approval badge text. Deliberately distinct from the machinability pill: the
 // geometry can be machinable while the operation is still waiting for a human.
@@ -18,6 +19,41 @@ const APPROVAL_COLOUR: Record<string, string> = {
   pending_review: "var(--accent-amber)",
   rejected: "var(--accent-vermilion)",
   excluded: "var(--text-muted)",
+};
+
+// Recognition states: why the system is (not) willing to accept a label. Geometry
+// evidence outranks the uncalibrated softmax here, so "unseen geometry" can appear
+// even at high confidence.
+const RECOGNITION_PILL: Record<string, string> = {
+  ambiguous: "AMBIGUOUS PREDICTION",
+  low_confidence: "LOW CONFIDENCE",
+  unseen_geometry: "UNSEEN GEOMETRY",
+  unsupported_class: "CLASS NOT MACHINABLE",
+  unrecognised_geometry: "GEOMETRY UNMEASURABLE",
+};
+
+// Grammar-safe phrases for the abstention summary ("2 features withheld for unseen
+// geometry" rather than "2 unseen geometrys").
+const ABSTENTION_PHRASE: Record<string, [string, string]> = {
+  ambiguous: ["ambiguous prediction", "ambiguous predictions"],
+  low_confidence: ["low-confidence prediction", "low-confidence predictions"],
+  unseen_geometry: [
+    "feature withheld for unseen geometry",
+    "features withheld for unseen geometry",
+  ],
+  unsupported_class: [
+    "feature of an unsupported class",
+    "features of an unsupported class",
+  ],
+  unrecognised_geometry: ["unmeasurable feature", "unmeasurable features"],
+};
+
+const RECOGNITION_COLOUR: Record<string, string> = {
+  ambiguous: "var(--accent-amber)",
+  low_confidence: "var(--accent-vermilion)",
+  unseen_geometry: "var(--accent-amber)",
+  unsupported_class: "var(--text-muted)",
+  unrecognised_geometry: "var(--accent-vermilion)",
 };
 
 // Short, unambiguous feasibility labels. These describe whether the part can be
@@ -56,6 +92,12 @@ export const FeaturesTab: React.FC<FeaturesTabProps> = ({
   approvalError = null,
 }) => {
   const awaiting = summary.awaiting_approval ?? summary.approval?.pending_review ?? 0;
+  const abstentionCounts: Record<string, number> = {};
+  for (const f of features) {
+    const st = f.recognition?.state;
+    if (st && st !== "recognised") abstentionCounts[st] = (abstentionCounts[st] ?? 0) + 1;
+  }
+  const abstained = Object.values(abstentionCounts).reduce((a, b) => a + b, 0);
   return (
     <div className="tab-pane features-tab">
       {/* Summary KPI Counters */}
@@ -86,6 +128,22 @@ export const FeaturesTab: React.FC<FeaturesTabProps> = ({
         library. A 100% prediction can still be unmanufacturable, and a skipped feature
         is not necessarily a misprediction.
       </p>
+
+      {abstained > 0 && (
+        <p className="feasibility-note">
+          <strong>{abstained} of {features.length} feature(s) were not accepted outright:</strong>{" "}
+          {Object.entries(abstentionCounts)
+            .map(([state, n]) => {
+              const [one, many] =
+                ABSTENTION_PHRASE[state] ?? ["withheld feature", "withheld features"];
+              return `${n} ${n > 1 ? many : one}`;
+            })
+            .join(", ")}
+          . Each one keeps its reason on its card below. Geometry evidence (a face pattern
+          absent from the training signatures) can withhold acceptance even when the
+          softmax is high, because the softmax is uncalibrated.
+        </p>
+      )}
 
       <p className="feasibility-note">
         <strong>Approval is a third, separate step.</strong> Only approved operations are
@@ -155,7 +213,17 @@ export const FeaturesTab: React.FC<FeaturesTabProps> = ({
                       ? "MACHINABLE"
                       : "SKIPPED"}
                   </span>
-                  {feat.explanation &&
+                  {feat.recognition && feat.recognition.state !== "recognised" ? (
+                    <span
+                      className="rule-pill"
+                      style={{ color: RECOGNITION_COLOUR[feat.recognition.state] }}
+                      title={(feat.recognition.evidence ?? []).join(" | ")}
+                    >
+                      {RECOGNITION_PILL[feat.recognition.state] ?? feat.recognition.state}
+                    </span>
+                  ) : (
+                    !feat.recognition &&
+                    feat.explanation &&
                     (feat.explanation.decision === "abstain" ||
                       feat.explanation.decision === "ambiguous") && (
                       <span
@@ -164,7 +232,8 @@ export const FeaturesTab: React.FC<FeaturesTabProps> = ({
                       >
                         PREDICTION UNCERTAIN
                       </span>
-                    )}
+                    )
+                  )}
                   {feat.approval && (
                     <span
                       className="rule-pill"
@@ -212,9 +281,16 @@ export const FeaturesTab: React.FC<FeaturesTabProps> = ({
                 </div>
               </div>
 
-              {/* Confidence Bar */}
+              {/* Confidence Bar. This is the model's own top-1 probability, not a
+                  verified accuracy, and not the probability of a rule-assigned class. */}
               <div className="confidence-row">
-                <span className="conf-lbl">AI Confidence: {(feat.confidence * 100).toFixed(0)}%</span>
+                <span className="conf-lbl">
+                  Model confidence:{" "}
+                  {feat.confidence >= 0.995
+                    ? "≥99.5"
+                    : (feat.confidence * 100).toFixed(0)}
+                  %<span className="conf-sub"> (mean softmax, uncalibrated)</span>
+                </span>
                 <div className="conf-bar-bg">
                   <div
                     className="conf-bar-fill"
@@ -225,6 +301,18 @@ export const FeaturesTab: React.FC<FeaturesTabProps> = ({
                   />
                 </div>
               </div>
+
+              {feat.label_source === "geometry_rule" &&
+                feat.assigned_class_probability !== undefined && (
+                  <div className="conf-note">
+                    🔧 Class assigned by a geometry rule, not by the model's top-1: the
+                    model's probability for <strong>{feat.name}</strong> is{" "}
+                    {(feat.assigned_class_probability * 100).toFixed(0)}%
+                    {feat.model_predicted_class !== undefined &&
+                      ` (it preferred ${CLASS_NAMES[feat.model_predicted_class] ?? `class ${feat.model_predicted_class}`})`}
+                    . Confidence above refers to the model's own preference.
+                  </div>
+                )}
 
               {/* Explainable-AI evidence (research feature 2) */}
               {feat.explanation && (feat.explanation.evidence?.length ?? 0) > 0 && (
@@ -254,6 +342,27 @@ export const FeaturesTab: React.FC<FeaturesTabProps> = ({
                     {feat.explanation.model?.probability_margin?.toFixed(3)} —{" "}
                     {feat.explanation.model?.calibration}
                   </div>
+                                    {feat.recognition?.signature?.checked && (
+                    <div className="xai-alts">
+                      <strong>Training-signature check:</strong>{" "}
+                      {feat.recognition.signature.seen
+                        ? "this face pattern appears in the signatures mined from the training graphs for this class"
+                        : "this face pattern does NOT appear in the signatures mined from the training graphs for this class"}{" "}
+                      (results/signatures.json).
+                      {feat.recognition.signature.composition && (
+                        <>
+                          {" "}
+                          This feature: {feat.recognition.signature.composition.faces} face(s) —{" "}
+                          {feat.recognition.signature.composition.planes} plane(s),{" "}
+                          {feat.recognition.signature.composition.cylinders} cylinder(s),{" "}
+                          {feat.recognition.signature.composition.other} other, approach{" "}
+                          {feat.recognition.signature.composition.approach};{" "}
+                          {feat.recognition.signature.table_size ?? 0} distinct signature(s){" "}
+                          mined for this class.
+                        </>
+                      )}
+                    </div>
+                  )}
                 </details>
               )}
 

@@ -78,6 +78,26 @@ def op_metrics(op) -> Dict[str, float]:
                 "cut_min": cut_mm / max(1.0, cd["feed"]),
                 "rapid_min": rapid_mm / rapid}
 
+    if op["kind"] == "bore":
+        # circular interpolation: concentric rings per depth level, matching
+        # m6_gcode_writer.bore_block (ring spacing <= tool radius, ap from the table)
+        R = float(op.get("hole_diameter") or 0.0) / 2.0
+        r = float(tool["diameter_mm"]) / 2.0
+        rho = max(0.0, R - r)
+        ap = max(0.1, min(cd["ap"], depth))
+        step = max(0.1, min(cd["ae"], r))
+        ring_mm, rr = 0.0, step
+        while rr < rho - 1e-6:
+            ring_mm += 2.0 * math.pi * rr
+            rr += step
+        ring_mm += 2.0 * math.pi * rho
+        levels = max(1, int(math.ceil(depth / ap)))
+        cut_mm = levels * (ring_mm + depth / levels)      # rings + one plunge per level
+        rapid_mm = levels * (2.0 * m5.R_PLANE + depth / levels)
+        return {"rapid_mm": rapid_mm, "cut_mm": cut_mm,
+                "cut_min": cut_mm / max(1.0, cd["feed"]),
+                "rapid_min": rapid_mm / rapid}
+
     # pocket
     x0, y0, x1, y1 = op["bbox2d"]
     D = float(tool["diameter_mm"])

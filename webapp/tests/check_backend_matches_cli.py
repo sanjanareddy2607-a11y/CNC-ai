@@ -82,6 +82,22 @@ def test_file(step_file: Path):
     cli_code_moves = [l for l in cli_gcode_lines if not l.startswith("(")]
     backend_code_moves = [l for l in backend_gcode_lines if not l.startswith("(")]
 
+    # The backend writes only APPROVED operations; the research CLI has no approval
+    # gate and writes every planned operation. Comparing the two programs is only
+    # meaningful when nothing awaits review, so say so explicitly instead of
+    # treating a correct approval exclusion as a G-code mismatch.
+    proposed_n = service_res["summary"]["proposed_operations"]
+    approved_n = service_res["summary"]["approved_operations"]
+    if approved_n != proposed_n:
+        seq = service_res["strategies"]["D"].get("sequence") or []
+        assert len(seq) == approved_n, (
+            f"backend program holds {len(seq)} operations, {approved_n} are approved")
+        print(f"[SKIP] G-code equality not applicable: {proposed_n} operations planned, "
+              f"{proposed_n - approved_n} await expert approval and are correctly "
+              f"absent from the backend program (CLI has no approval gate).")
+        print(f"[OK] Feature count: {len(service_res['features'])}")
+        return
+
     assert len(cli_code_moves) == len(backend_code_moves), (
         f"G-code move count mismatch: CLI={len(cli_code_moves)}, Backend={len(backend_code_moves)}"
     )
