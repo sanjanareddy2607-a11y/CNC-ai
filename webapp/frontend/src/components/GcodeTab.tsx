@@ -14,14 +14,21 @@ export const GcodeTab: React.FC<GcodeTabProps> = ({ gcode, strategies, verificat
 
   const downloadUrl = getGcodeDownloadUrl(gcode.job_id, selectedStrat);
 
+  // When nothing is approved there is no executable program, but the proposed
+  // program is still shown here (labelled) so the review has something concrete
+  // to read instead of an empty pane.
+  const shownText =
+    gcode.line_count > 0 ? gcode.text : gcode.proposed_text ?? "";
+  const showingProposed = gcode.line_count === 0 && shownText.length > 0;
+
   const handleCopy = () => {
-    navigator.clipboard.writeText(gcode.text).then(() => {
+    navigator.clipboard.writeText(shownText).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });
   };
 
-  const lines = gcode.text.split("\n");
+  const lines = shownText.length ? shownText.split("\n") : [];
 
   return (
     <div className="tab-pane gcode-tab">
@@ -36,6 +43,15 @@ export const GcodeTab: React.FC<GcodeTabProps> = ({ gcode, strategies, verificat
             {gcode.reason ||
               "No G-code was generated for this part: no detected feature was machinable."}
           </span>
+        </div>
+      )}
+
+      {showingProposed && (
+        <div className="gcode-warning-banner">
+          ⚠️ <strong>PROPOSED PROGRAM — NOT APPROVED FOR CUTTING.</strong> Every
+          operation below is awaiting an expert decision, so this file exists for review
+          only. It is not executable and the digital-twin verdict covers the proposed
+          program, not an approved one.
         </div>
       )}
 
@@ -54,7 +70,10 @@ export const GcodeTab: React.FC<GcodeTabProps> = ({ gcode, strategies, verificat
             )}
             .
           </span>
-          {gcode.proposed_download_url && (
+          {/* Only offer the review copy when there is no executable program: with an
+              approved program present it holds the same operation set, and a
+              "not for cutting" download beside a runnable one reads as a contradiction. */}
+          {!gcode.available && gcode.proposed_download_url && (
             <a
               href={getProposedGcodeUrl(gcode.job_id, selectedStrat)}
               download={`${gcode.job_id}_strategy_${selectedStrat}_PROPOSED.nc`}
@@ -131,7 +150,12 @@ export const GcodeTab: React.FC<GcodeTabProps> = ({ gcode, strategies, verificat
       {/* G-code metadata */}
       <div className="gcode-meta">
         <span>Job ID: <code>{gcode.job_id}</code></span>
-        <span>Showing preview (first {Math.min(lines.length, 400)} lines of {gcode.line_count} total)</span>
+        <span>
+          {showingProposed ? "Proposed program" : "Approved program"} — showing preview
+          (first {Math.min(lines.length, 400)} lines of{" "}
+          {showingProposed ? gcode.proposed_line_count ?? lines.length : gcode.line_count}{" "}
+          total)
+        </span>
       </div>
 
       {/* Syntax Highlighted G-code Viewer */}

@@ -1,16 +1,65 @@
 import React from "react";
-import type { StrategyData } from "../types";
+import type { SetupSummary, StrategyData } from "../types";
 
 interface PlanTabProps {
   strategies: Record<string, StrategyData>;
   toolChangeS: number;
   onToolChangeSChange: (s: number) => void;
+  setup?: SetupSummary;
 }
+
+// Setup analysis. Approach directions are measured, so the number of setups the
+// part needs is known even though only +Z is sequenced. Nothing is invented for
+// the other orientations.
+const SetupCard: React.FC<{ setup?: SetupSummary }> = ({ setup }) => {
+  if (!setup || !setup.required_setups?.length) return null;
+  const extra = setup.additional_setups_required ?? 0;
+  return (
+    <div className="engineering-insights-card">
+      <h4>
+        Machining setups: {setup.setup_count ?? 1}
+        {extra > 0 ? ` (${extra} beyond the +Z setup)` : " (+Z only)"}
+      </h4>
+      <div className="spec-table">
+        {setup.required_setups.map((r) => (
+          <div className="spec-row" key={r.approach}>
+            <span className="spec-name">
+              {r.approach} —{" "}
+              {r.status === "planned"
+                ? "sequenced"
+                : r.status === "not_planned"
+                ? "needs another setup"
+                : "approach unknown"}
+            </span>
+            <span className="spec-val">
+              {r.feature_count} feature(s)
+              {r.approved_operation_features > 0
+                ? `, ${r.approved_operation_features} approved`
+                : ""}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="table-caption">{setup.note}</p>
+      {(setup.what_a_second_setup_would_need?.length ?? 0) > 0 && (
+        <details className="xai-block">
+          <summary>What a second setup would require</summary>
+          <ul className="xai-evidence">
+            {setup.what_a_second_setup_would_need!.map((s, i) => (
+              <li key={i}>{s}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+};
 
 export const PlanTab: React.FC<PlanTabProps> = ({
   strategies,
   toolChangeS,
   onToolChangeSChange,
+  setup,
 }) => {
   const stratKeys = ["A", "B", "C", "D"];
   const allStrats = stratKeys.map((k) => strategies[k]).filter(Boolean);
@@ -20,20 +69,60 @@ export const PlanTab: React.FC<PlanTabProps> = ({
   // No machinable operations means no programs to compare. Showing 0 changes /
   // 0.0 mm / 0.00 min would read as a genuine zero-length machining plan.
   if (stratList.length === 0) {
+    // No executable program. If operations were proposed, their measured plan is
+    // still shown - clearly labelled as a proposal - instead of an empty tab.
+    const proposed = allStrats.find((s) => (s.proposed_operations ?? 0) > 0);
+    const fmt = (v: number | null | undefined, digits = 1) =>
+      typeof v === "number" ? v.toFixed(digits) : "—";
     return (
       <div className="tab-pane plan-tab">
+        <SetupCard setup={setup} />
         <div className="engineering-insights-card">
-          <h4>Strategy comparison unavailable</h4>
+          <h4>No executable plan yet</h4>
           <p>
-            <strong>No machining operations were generated for this part</strong>, so
-            strategies A–D have no program to compare. This is not a zero-minute
-            machining result: nothing was machinable in the single +Z setup with the
-            tools in the library.
+            <strong>Nothing is approved for cutting</strong>, so strategies A–D have no
+            executable program to compare. This is not a zero-minute machining result.
           </p>
           {unavailable[0]?.reason && <p>{unavailable[0].reason}</p>}
           {typeof unavailable[0]?.excluded_features === "number" && (
-            <p>Features excluded before sequencing: {unavailable[0]?.excluded_features}.</p>
+            <p>
+              Features excluded by geometry (no valid operation exists):{" "}
+              {unavailable[0]?.excluded_features}.
+              {typeof unavailable[0]?.not_in_program_features === "number" &&
+                ` ${unavailable[0].not_in_program_features} feature(s) are absent from the program because they are pending or rejected.`}
+            </p>
           )}
+
+          {proposed && (proposed.proposed_operations ?? 0) > 0 && (
+            <>
+              <h4>Measured on the proposed program (not for cutting)</h4>
+              <div className="spec-table">
+                <div className="spec-row">
+                  <span className="spec-name">Proposed operations:</span>
+                  <span className="spec-val">{proposed.proposed_operations}</span>
+                </div>
+                <div className="spec-row">
+                  <span className="spec-name">Tool changes:</span>
+                  <span className="spec-val">{fmt(proposed.proposed_tool_changes, 0)}</span>
+                </div>
+                <div className="spec-row">
+                  <span className="spec-name">Table travel:</span>
+                  <span className="spec-val">{fmt(proposed.proposed_travel_mm)} mm</span>
+                </div>
+                <div className="spec-row">
+                  <span className="spec-name">Estimated cycle time:</span>
+                  <span className="spec-val">{fmt(proposed.proposed_est_minutes, 2)} min</span>
+                </div>
+              </div>
+              <p className="table-caption">
+                These numbers come from the G-code writer running on the proposed
+                operation set. They describe a program that is <strong>not approved</strong>{" "}
+                and can only be downloaded from the G-Code tab as a review file. Approve
+                the operations on the Features tab to compare executable strategies.
+              </p>
+            </>
+          )}
+
           <p>
             Open the <strong>Features</strong> tab for the per-feature reason:
             unsupported setup, tool incompatibility, unsupported feature type, or
@@ -83,6 +172,7 @@ export const PlanTab: React.FC<PlanTabProps> = ({
 
   return (
     <div className="tab-pane plan-tab">
+      <SetupCard setup={setup} />
       {/* Tool-Change Time Slider */}
       <div className="slider-container-card">
         <div className="slider-header">

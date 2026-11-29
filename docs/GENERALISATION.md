@@ -146,8 +146,10 @@ confidence, which the encoding fixes at the source.
 ### 3.5 Unchanged
 
 Frontend, grouping rules, planner, G-code writer, approval gate and digital twin
-are untouched. The class set is unchanged: nothing was merged to hide errors and
-no confidence was rescaled upward.
+are untouched by this study. The class set is unchanged: nothing was merged to
+hide errors and no confidence was rescaled upward. (A later, separate change gave
+the planner an interpolated-bore strategy for hole diameters no library drill
+matches, covered by `webapp/tests/test_interpolated_bore.py`.)
 
 ## 4. Controlled before/after experiment
 

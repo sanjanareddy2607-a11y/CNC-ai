@@ -171,6 +171,16 @@ def inspect_step(path, shape=None, meta: Optional[Dict[str, Any]] = None,
             f"{report['face_count']} faces is a very large B-Rep; the 120 s analysis "
             "timeout may be reached and the 3D payload will be large."
         )
+    if len(infos) >= 100:
+        micro_planar = sum(1 for i in infos if i["type"] == 0 and i["area"] < 0.05)
+        micro_frac = micro_planar / len(infos)
+        if micro_frac >= 0.50:
+            report["warnings"].append(
+                f"{micro_planar} of {len(infos)} faces ({100 * micro_frac:.0f}%) are tiny planar "
+                "facets (< 0.05 mm^2). This B-Rep appears faceted/tessellated or from a "
+                "non-prismatic domain outside the MFCAD++ machining training set; "
+                "recognition confidence and feature groupings will not be reliable."
+            )
     unit = str(report.get("unit") or "")
     report["unit_applied_by_opencascade"] = True
     if unit.startswith("unknown"):

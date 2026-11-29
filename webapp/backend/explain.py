@@ -255,10 +255,14 @@ def review_flags_from_explanation(feature, explanation) -> List[str]:
             f"{AMBIGUOUS_TOP1:.2f} acceptance floor"
         )
     elif explanation["decision"] == "ambiguous":
+        # Report the quantity that actually failed the policy. The old message quoted
+        # the top-1/top-2 margin even when that margin was large (0.49), which read as
+        # "the classes are close" when the real reason was top-1 < 0.90.
         flags.append(
-            "ambiguous prediction: margin "
-            f"{explanation['model']['probability_margin']:.2f} between the two most "
-            "likely classes"
+            f"model top-1 probability {explanation['model']['top1_probability']:.2f} is "
+            f"below the {ACCEPT_TOP1:.2f} acceptance threshold (top-2 gap "
+            f"{explanation['model']['probability_margin']:.2f}); plausible but not "
+            "acceptance-grade"
         )
     if explanation["geometry"]["face_count"] == 0:
         flags.append("feature has no associated faces")

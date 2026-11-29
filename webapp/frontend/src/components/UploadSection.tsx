@@ -169,13 +169,19 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
               <h4>{s.title}</h4>
               <p className="sample-desc">{s.description}</p>
               <div className="sample-card-bottom">
-                <span className="sample-feat-count">
+                <span
+                  className="sample-feat-count"
+                  title={s.expected_note ?? undefined}
+                >
                   🎯 ~{s.expected_features} features
                 </span>
                 <button className="btn-sample-run" disabled={isLoading}>
                   Analyze Part →
                 </button>
               </div>
+              {s.expected_note && (
+                <p className="sample-note">{s.expected_note}</p>
+              )}
             </div>
           ))}
         </div>

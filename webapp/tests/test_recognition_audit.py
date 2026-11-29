@@ -84,8 +84,16 @@ def audit_part(path, label):
               "multi-solid file is reported as outside the training distribution")
         check(asm["interpretation"]["uncertain"] is True,
               "workpiece interpretation is reported as uncertain for an assembly")
-    check(asm["per_solid_gnn"] is False,
-          "per-solid GNN is declared as not implemented rather than implied")
+    # Per-solid inference is now the default for a multi-solid file; the flag must
+    # say so and the report must show that no edge crosses a body boundary.
+    if asm["solid_count"] > 1:
+        check(asm["per_solid_gnn"] is True,
+              "per-solid GNN is applied and reported for a multi-solid file")
+        check((asm.get("per_solid_inference") or {}).get("cross_solid_edges") == 0,
+              "no merged graph edge crosses a solid boundary")
+    else:
+        check(asm["per_solid_gnn"] is False,
+              "a single-solid file keeps the single-graph inference path")
 
     # the count must not have been reduced to look better
     check(audit["unique_features"] <= audit["raw_candidates"] + audit["split_subfeatures"],

@@ -123,8 +123,12 @@ contract(run(str(ROOT / "ext_step/as1-oc-214.stp")), "external as1-oc-214", Fals
 # 3. Small external part with non-library drill sizes.
 contract(run(str(ROOT / "ext_step/valve.stp")), "external valve", False)
 
-# 4. A part that does machine: external AP214 with real +Z holes/pockets.
-contract(run(str(ROOT / "ext_step/as1-ac-214.stp")), "external as1-ac-214", True)
+# 4. External AP214 whose recognised groups are counterbores that open on the
+#    stock BOTTOM face: every grouped plane in those features faces -Z and no
+#    grouped face reaches the stock top (feature z max 33 mm, stock z max 80 mm).
+#    That is a second-setup part, so it must be reported as unsupported setup
+#    rather than cut with a +Z path that would remove material above the hole.
+contract(run(str(ROOT / "ext_step/as1-ac-214.stp")), "external as1-ac-214", False)
 
 print("\n" + "=" * 60)
 if failures:

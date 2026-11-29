@@ -160,10 +160,26 @@ export interface Machinability {
   detail: string;
 }
 
+export interface SetupRequirement {
+  approach: string;
+  feature_ids: number[];
+  feature_count: number;
+  proposed_operation_features: number;
+  approved_operation_features: number;
+  /** planned (+Z) | not_planned (other face) | unknown (no approach found) */
+  status: "planned" | "not_planned" | "unknown";
+  note: string;
+}
+
 export interface SetupSummary {
   by_approach: Record<string, number>;
   machinable_now: number;
   single_setup: string;
+  setup_count?: number;
+  additional_setups_required?: number;
+  required_setups?: SetupRequirement[];
+  multi_setup_supported?: boolean;
+  what_a_second_setup_would_need?: string[];
   note: string;
 }
 
@@ -193,12 +209,68 @@ export interface FeatureExplanation {
   error?: string;
 }
 
+/** What the system knows about a feature, kept as separate evidence rather than
+ *  one blended score. `probability_kind` says the softmax is uncalibrated. */
+export type RecognitionState =
+  | "recognised"
+  | "ambiguous"
+  | "low_confidence"
+  | "unseen_geometry"
+  | "unsupported_class"
+  | "unrecognised_geometry";
+
+export interface RecognitionAssessment {
+  state: RecognitionState;
+  abstained: boolean;
+  probability_kind: string;
+  top1_probability: number | null;
+  probability_margin: number | null;
+  normalised_entropy: number | null;
+  assigned_class_probability: number;
+  signature: {
+    checked: boolean;
+    seen: boolean | null;
+    class_in_training_table?: boolean;
+    composition?: {
+      faces: number;
+      planes: number;
+      cylinders: number;
+      other: number;
+      approach: string;
+    };
+    table_size?: number;
+    note?: string;
+  };
+  geometry_measurable: boolean;
+  missing_measurements: string[];
+  thresholds: Record<string, number>;
+  evidence: string[];
+  note: string;
+}
+
+export interface UncertaintySummary {
+  by_state: Record<string, number>;
+  abstained: number;
+  total: number;
+  probability_kind: string;
+  calibration_available: boolean;
+  calibration_note: string;
+  states: Record<string, string>;
+}
+
 export interface FeatureItem {
   id: number;
   name: string;
   class: number;
   faces: number[];
+  /** Mean softmax probability of the model's own top-1 class (uncalibrated). */
   confidence: number;
+  confidence_kind?: string;
+  /** Probability of the class the feature was finally assigned. Differs from
+   *  `confidence` when a geometry rule relabelled or split the group. */
+  assigned_class_probability?: number;
+  model_predicted_class?: number;
+  label_source?: "model" | "geometry_rule";
   approach: string;
   status: "machined" | "skipped";
   skip_reason?: string;
@@ -213,6 +285,8 @@ export interface FeatureItem {
   depth?: number;
   size?: number[];
   centre?: number[];
+  /** Evidence-based recognition state (recognised / ambiguous / unseen ...). */
+  recognition?: RecognitionAssessment;
   explanation?: FeatureExplanation | null;
 }
 
@@ -221,12 +295,21 @@ export interface StrategyData {
   label: string;
   /** false means no program was generated (no machinable operations). */
   available?: boolean;
+  /** Measured on the PROPOSED program only; present when nothing is approved yet. */
+  proposed_tool_changes?: number | null;
+  proposed_travel_mm?: number | null;
+  proposed_est_minutes?: number | null;
+  experimental?: boolean;
+  metrics_source?: string | null;
   tool_changes: number | null;
   travel_mm: number | null;
   est_minutes: number | null;
   times_at: Record<string, number>;
   line_count: number;
+  /** Features with no geometrically valid operation (geometry exclusions only). */
   excluded_features?: number;
+  /** Features absent from the program because they are pending or rejected. */
+  not_in_program_features?: number;
   proposed_operations?: number;
   approved_operations?: number;
   proposed_download_url?: string;
@@ -246,6 +329,8 @@ export interface GcodeData {
   awaiting_approval?: number;
   proposed_download_url?: string;
   proposed_label?: string;
+  proposed_text?: string;
+  proposed_line_count?: number;
 }
 
 export interface ToolpathData {
@@ -335,6 +420,19 @@ export interface VerificationReport {
       detail: string;
     }[];
     cutting_moves_without_marker: number;
+    note?: string;
+  };
+  /** Present only when no executable program exists: the twin result for the
+   *  proposed program, which is NOT approved for cutting. */
+  proposed_program?: {
+    scope: "proposed_only_not_approved";
+    status: string;
+    error?: string;
+    cutting_moves?: number;
+    violations?: number;
+    potential_collisions?: number;
+    unmachined_features?: number;
+    removed_volume_mm3?: number;
     note?: string;
   };
   approval_gate?: {
@@ -439,14 +537,23 @@ export interface AnalysisResponse {
   features: FeatureItem[];
   skipped: string[];
   strategies: Record<string, StrategyData>;
+  /** Setup analysis: which tool approaches the recognised features need. Top-level
+   *  in the API payload (the planner sequences the +Z setup only). */
+  setup_summary?: SetupSummary;
   chosen_strategy: string;
   gcode: GcodeData;
   toolpath: ToolpathData;
+  /** Parsed toolpath of the PROPOSED program when no approved program exists. */
+  toolpath_proposed?: ToolpathData | null;
+  toolpath_source?: "approved" | "proposed" | "none";
   mesh: MeshData;
   assumptions: string[];
   disclaimers: string[];
   verification?: VerificationReport;
   optimizer?: OptimizerResult;
+  /** Counts by recognition state + the honest statement that no calibration
+   *  split exists, so no accuracy figure is claimed. */
+  uncertainty?: UncertaintySummary;
 }
 
 export interface SamplePart {
@@ -455,6 +562,8 @@ export interface SamplePart {
   file: string;
   description: string;
   expected_features: number;
+  /** Explains a designed-vs-reported feature-count difference (shared floors, splits). */
+  expected_note?: string;
   difficulty: string;
   category: string;
 }

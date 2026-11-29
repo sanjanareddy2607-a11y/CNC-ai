@@ -1,39 +1,11 @@
 import React, { useEffect, useState } from "react";
 import type { AnalysisResponse, FeedbackSummary } from "../types";
 import { fetchFeedbackSummary, submitFeedback } from "../api";
+import { CLASS_NAMES } from "../classes";
 
 interface ResearchTabProps {
   result: AnalysisResponse;
 }
-
-// Class names from tables/classes.txt (MFCAD++ label set).
-const CLASS_NAMES: string[] = [
-  "Chamfer",
-  "Through hole",
-  "Triangular passage",
-  "Rectangular passage",
-  "6-sided passage",
-  "Triangular through slot",
-  "Rectangular through slot",
-  "Circular through slot",
-  "Rectangular through step",
-  "2-sided through step",
-  "Slanted through step",
-  "O-ring",
-  "Blind hole",
-  "Triangular pocket",
-  "Rectangular pocket",
-  "6-sided pocket",
-  "Circular end pocket",
-  "Rectangular blind slot",
-  "Vertical circular end blind slot",
-  "Horizontal circular end blind slot",
-  "Triangular blind step",
-  "Circular blind step",
-  "Rectangular blind step",
-  "Round",
-  "Stock",
-];
 
 const STATUS_LABEL: Record<string, string> = {
   pass: "PASS",
@@ -200,8 +172,8 @@ export const ResearchTab: React.FC<ResearchTabProps> = ({ result }) => {
             <div className="spec-row">
               <span className="spec-name">Twin: approval markers in program:</span>
               <span className="spec-val">
-                {ver.approval.operation_markers}{" "}
-                {ver.approval.established ? "(approval established)" : "(not established)"}
+                {ver.approval?.operation_markers ?? 0}{" "}
+                {ver.approval?.established ? "(approval established)" : "(not established)"}
               </span>
             </div>
           )}
@@ -373,11 +345,14 @@ export const ResearchTab: React.FC<ResearchTabProps> = ({ result }) => {
               <tbody>
                 {(() => {
                   const t = result.part.stage_timings || {};
+                  // assemble_total is the SUM of the stages below it, so including
+                  // it in the denominator made the shares add up to ~200%.
+                  const { assemble_total, ...stages } = t as Record<string, number>;
                   const total = Math.max(
-                    Object.values(t).reduce((a, b) => a + b, 0),
+                    Object.values(stages).reduce((a, b) => a + b, 0),
                     1e-6
                   );
-                  return Object.entries(t)
+                  const rows = Object.entries(stages)
                     .sort((a, b) => b[1] - a[1])
                     .map(([k, v]) => (
                       <tr key={k}>
@@ -386,6 +361,16 @@ export const ResearchTab: React.FC<ResearchTabProps> = ({ result }) => {
                         <td>{((v / total) * 100).toFixed(0)}%</td>
                       </tr>
                     ));
+                  if (typeof assemble_total === "number") {
+                    rows.push(
+                      <tr key="assemble_total">
+                        <td className="table-caption">assemble_total (sum of the stages above)</td>
+                        <td className="table-caption">{assemble_total.toFixed(3)}</td>
+                        <td className="table-caption">—</td>
+                      </tr>
+                    );
+                  }
+                  return rows;
                 })()}
               </tbody>
             </table>
@@ -562,6 +547,20 @@ export const ResearchTab: React.FC<ResearchTabProps> = ({ result }) => {
                 {ver.reason ||
                   "The program contains no cutting moves, so zero material removal is the expected result of an empty program, not evidence that a cut succeeded."}
               </p>
+            )}
+
+            {ver.proposed_program && (
+              <div className="research-warning-list">
+                <div className="research-warning-item">
+                  ⏳ Proposed program (not approved): status{" "}
+                  <strong>{String(ver.proposed_program.status).toUpperCase()}</strong>,{" "}
+                  {ver.proposed_program.cutting_moves ?? 0} cutting moves,{" "}
+                  {ver.proposed_program.violations ?? 0} violations
+                  {ver.proposed_program.removed_volume_mm3 !== undefined &&
+                    `, ${Number(ver.proposed_program.removed_volume_mm3).toFixed(0)} mm³ removed`}
+                  . {ver.proposed_program.note}
+                </div>
+              </div>
             )}
 
             {(ver.violations?.length || ver.potential_collisions?.length) ? (

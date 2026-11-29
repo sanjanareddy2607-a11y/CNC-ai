@@ -95,13 +95,15 @@ def main():
     ]
     results = []
     for label, seq in strategies:
-        st = write_gcode(seq, stock, os.devnull, label)
+        # This CLI has no approval gate: it measures and writes PROPOSED programs
+        # (the writer marks them "PROPOSED ONLY - NOT APPROVED FOR CUTTING").
+        st = write_gcode(seq, stock, os.devnull, label, require_approval=False)
         results.append((label, sequence_metrics(seq), st))
 
     opt = strategies[3][1]
-    s_opt = write_gcode(opt, stock, out, name + " (optimized order)")
+    s_opt = write_gcode(opt, stock, out, name + " (optimized order)", require_approval=False)
     naive_path = out.replace(".nc", "_naive.nc")
-    write_gcode(ops, stock, naive_path, name + " (naive order)")
+    write_gcode(ops, stock, naive_path, name + " (naive order)", require_approval=False)
 
     machined = {o["feature"] for o in ops}
     print(f"\nPART: {name}   faces: {len(faces)}   features found: {len(feats)}")

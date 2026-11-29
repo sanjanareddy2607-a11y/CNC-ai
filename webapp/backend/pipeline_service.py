@@ -46,7 +46,8 @@ from m4b_mine_signatures import signature
 from m4c_validate import load_allowed
 from m5_process_planner import (
     plan_operations_detailed, optimize_sequence, sequence_metrics,
-    order_points, RAPID_MM_MIN, TOOLS_BY_ID
+    order_points, RAPID_MM_MIN, TOOLS_BY_ID, MACHINABLE_CLASSES,
+    HOLE_CLASSES, POCKET_CLASSES, SLOT_CLASSES, STEP_CLASSES,
 )
 from m6_gcode_writer import write_gcode, UnapprovedOperationError
 
@@ -62,6 +63,8 @@ from .approval_gate import (AUTO_APPROVED, APPROVED, PENDING, REJECTED, EXCLUDED
                             CUTTABLE, can_approve, record_decision)
 from .recognition_audit import audit as audit_recognition
 from .solids import solid_inventory, feature_solids, interpretation
+from .assembly_inference import graph_and_probs
+from .uncertainty import assess as assess_uncertainty, summarise as summarise_uncertainty
 
 TOOL_CHANGE_TESTS = (1.2, 3.0, 8.0, 15.0)
 
@@ -98,8 +101,19 @@ def init_service():
 def review_reasons(f, infos, allowed):
     """Exact logic from src/run_pipeline.py lines 20-29."""
     reasons = []
-    if f.get("confidence", 1.0) < 0.90:
-        reasons.append(f"low AI confidence {f['confidence']:.2f}")
+    conf = float(f.get("confidence", 1.0))
+    if conf < 0.90:
+        reasons.append(
+            f"model confidence {conf:.2f} (mean softmax of its own top-1 class) is "
+            "below the 0.90 acceptance threshold; this probability is uncalibrated")
+    # A single cylindrical face the model calls an O-ring is the signature of a
+    # split feature: the wall and its floor were labelled as different classes, so
+    # connected grouping could not join them. Report it; do not relabel it.
+    if len(f.get("faces") or []) == 1 and int(f.get("class", -1)) == 11:
+        reasons.append(
+            "single-face O-ring group: the model may have labelled one hole wall and "
+            "its floor as different classes, so one physical feature may be split in "
+            "two; the planner has no O-ring strategy")
     if allowed is not None and "faces" in f and "class" in f:
         gi = [infos[i] for i in f["faces"]]
         sig = signature(gi, find_approach(gi))
@@ -187,19 +201,21 @@ def _execute_pipeline(step_file_path: str, tool_change_s: float, job_id: str) ->
                                face_infos=infos, solid_reports=inv["solids"])
     mark("step_diagnostics", t)
 
-    # 3. Build graph with canonical axes
-    t = time.perf_counter()
-    g = canonical_axes(build_graph(shape))
-    mark("graph_build", t)
-
-    # 4. GNN feature prediction
-    t = time.perf_counter()
-    probs = predict_probs(_MODEL, g)
-    mark("gnn_inference", t)
+    # 3+4. Graph construction and GNN prediction. A single-solid file keeps the
+    #      original single-graph path; a multi-solid file is encoded and predicted
+    #      solid by solid (own frame, own bounding-box scale), because the model was
+    #      trained on single-solid parts. See backend/assembly_inference.py.
+    g, probs, per_solid = graph_and_probs(shape, faces, infos, _MODEL,
+                                          inv["solid_count"])
+    # The helper measures graph construction and inference separately; a combined
+    # total is deliberately NOT added, because Research Lab shows each stage's share
+    # of the analysis and an overlapping total would double-count them.
+    for k, v in (per_solid.get("timings") or {}).items():
+        timings[k] = v
 
     # 5. Face grouping into features
     t = time.perf_counter()
-    feats = extract_features(faces, probs, g)
+    feats = extract_features(faces, probs, g, infos=infos)
     mark("feature_grouping", t)
 
     # 6. Review reasons (original rule) + XAI-driven review reasons
@@ -216,6 +232,11 @@ def _execute_pipeline(step_file_path: str, tool_change_s: float, job_id: str) ->
                   "model": {}, "geometry": {}}
         explanations.append(ex)
         for extra in review_flags_from_explanation(f, ex):
+            # One confidence statement is enough: the XAI decision and the
+            # confidence threshold express the same fact from two modules.
+            if extra.startswith("model top-1") and any(
+                    r.startswith("model confidence") for r in f["review"]):
+                continue
             if extra not in f["review"]:
                 f["review"].append(extra)
     mark("review_and_xai", t)
@@ -251,11 +272,17 @@ def _execute_pipeline(step_file_path: str, tool_change_s: float, job_id: str) ->
         "interpretation": interpretation(inv["solids"], fsmap),
         "inventory_truncated": inv["inventory_truncated"],
         "inventory_cap": inv["inventory_cap"],
-        "per_solid_gnn": False,
-        "note": ("Solid identity, volume, area and face ownership are preserved and "
-                 "each feature is mapped to the solid that owns most of its faces. The "
-                 "GNN still predicts on one merged B-Rep graph, so feature grouping "
-                 "across solids remains possible; see docs/ASSEMBLY_PLAN.md."),
+        "per_solid_gnn": bool(per_solid.get("applied")),
+        "per_solid_inference": per_solid,
+        "note": (("Each solid was encoded and predicted in its own canonical frame and "
+                  "bounding-box scale (the model was trained on single-solid parts), then "
+                  "merged into one disjoint graph: no message passes between solids. "
+                  "Features are mapped to the solid that owns most of their faces.")
+                 if per_solid.get("applied") else
+                 ("Solid identity, volume, area and face ownership are preserved and "
+                  "each feature is mapped to the solid that owns most of its faces. "
+                  "This file was predicted on one merged B-Rep graph: "
+                  + str(per_solid.get("reason") or "single solid") + ".")),
     }
     mark("feature_solid_mapping", t)
 
@@ -353,6 +380,7 @@ def _assemble(ctx: Dict[str, Any]) -> Dict[str, Any]:
     feats, ops, stock = ctx["feats"], ctx["ops"], ctx["stock"]
     exclusions, explanations = ctx["exclusions"], ctx["explanations"]
     part_key, model = ctx["part_key"], ctx["model_version"]
+    infos = ctx["infos"]
     tool_change_s = ctx["tool_change_s"]
     seqs = ctx["seqs"]
 
@@ -379,6 +407,7 @@ def _assemble(ctx: Dict[str, Any]) -> Dict[str, Any]:
     gcode_files: Dict[str, Path] = {}
     approved_seqs: Dict[str, List[Dict[str, Any]]] = {}
     proposed_files: Dict[str, Path] = {}
+    proposed_stats: Dict[str, Dict[str, Any]] = {}
 
     for strat_key, strat_label in strategies_defs:
         seq = seqs[strat_key]
@@ -390,8 +419,9 @@ def _assemble(ctx: Dict[str, Any]) -> Dict[str, Any]:
         if proposed_available:
             try:
                 p_file = RUNTIME_DIR / f"{job_id}_{strat_key}_proposed.nc"
-                write_gcode(seq, stock, str(p_file), strat_label + " (proposed)",
-                            require_approval=False)
+                proposed_stats[strat_key] = write_gcode(
+                    seq, stock, str(p_file), strat_label + " (proposed)",
+                    require_approval=False)
                 proposed_files[strat_key] = p_file
             except Exception:
                 pass
@@ -420,12 +450,25 @@ def _assemble(ctx: Dict[str, Any]) -> Dict[str, Any]:
                 "est_minutes": None,
                 "times_at": {},
                 "line_count": 0,
-                "excluded_features": len(feats) - len({o["feature"] for o in approved_seq}),
+                # Geometry exclusions only: a pending or rejected feature was not
+                # "excluded before sequencing", and reporting it as such hid the
+                # difference between "cannot be machined" and "not approved yet".
+                "excluded_features": len(exclusions),
+                "not_in_program_features": len(feats) - len({o["feature"] for o in approved_seq}),
                 "proposed_operations": len(seq),
                 "approved_operations": 0,
                 "proposed_download_url": (f"/api/proposed/{job_id}/{strat_key}.nc"
                                           if strat_key in proposed_files else ""),
                 "sequence": [],
+                # The proposal is measured even when it is not executable, so the
+                # plan is not blank for a part that is merely awaiting approval.
+                # These numbers describe the PROPOSED program only.
+                "proposed_tool_changes": (sequence_metrics(seq)["tool_changes"] if seq else None),
+                "proposed_travel_mm": (sequence_metrics(seq)["travel_mm"] if seq else None),
+                "proposed_est_minutes": (round(time_at(proposed_stats[strat_key], tool_change_s), 2)
+                                         if strat_key in proposed_stats and seq else None),
+                "experimental": True,
+                "metrics_source": ("proposed_gcode_writer" if strat_key in proposed_stats else None),
                 "reason": reason,
             }
             continue
@@ -444,7 +487,8 @@ def _assemble(ctx: Dict[str, Any]) -> Dict[str, Any]:
             "est_minutes": round(time_at(st, tool_change_s), 2),
             "times_at": times_map,
             "line_count": st["lines"],
-            "excluded_features": len(feats) - len({o["feature"] for o in approved_seq}),
+            "excluded_features": len(exclusions),
+            "not_in_program_features": len(feats) - len({o["feature"] for o in approved_seq}),
             "proposed_operations": len(seq),
             "approved_operations": len(approved_seq),
             "proposed_download_url": (f"/api/proposed/{job_id}/{strat_key}.nc"
@@ -469,14 +513,33 @@ def _assemble(ctx: Dict[str, Any]) -> Dict[str, Any]:
     preview_text = "\n".join(gcode_lines[:400])
 
     # --- toolpath for the 3D viewer (Play is gated on this being non-empty) --
+    # The proposed program is parsed too. Without it, a part whose operations are
+    # all awaiting approval had no toolpath at all, so the viewer's Play control
+    # disappeared for imported files while bundled parts (whose features happen to
+    # be auto-approved) kept it. Playback now always uses the same viewer code and
+    # says which program it is animating.
     t = time.perf_counter()
     toolpath = parse_gcode_toolpath(gcode_full_text)
+    proposed_text = ""
+    if not plan_available and "D" in proposed_files:
+        try:
+            proposed_text = proposed_files["D"].read_text(encoding="utf-8")
+        except OSError:
+            proposed_text = ""
+    toolpath_proposed = parse_gcode_toolpath(proposed_text) if proposed_text else None
+    if toolpath.get("cuts"):
+        toolpath_source = "approved"
+    elif toolpath_proposed and toolpath_proposed.get("cuts"):
+        toolpath_source = "proposed"
+    else:
+        toolpath_source = "none"
     timings["toolpath_parse"] = round(time.perf_counter() - t, 3)
 
     # --- feature payload ---------------------------------------------------
     features_out: List[Dict[str, Any]] = []
     flagged_count = machined_count = skipped_count = review_required_count = 0
     category_counts: Dict[str, int] = {}
+    assessments: List[Dict[str, Any]] = []
     solid_map = ctx["assembly"].get("features", {})
 
     for idx, f in enumerate(feats):
@@ -529,17 +592,31 @@ def _assemble(ctx: Dict[str, Any]) -> Dict[str, Any]:
             if not skip_reason:
                 skip_reason = g_rec["reason"]
 
+        # What the system knows about this feature, as evidence rather than one
+        # blended number: geometry completeness, training-signature membership, the
+        # (uncalibrated) probability evidence, and the resulting abstention state.
+        assessment = assess_uncertainty(
+            f, explanations[idx] if idx < len(explanations) else {},
+            _ALLOWED, infos, MACHINABLE_CLASSES)
+        assessments.append(assessment)
+
         feat_dict = {
             "id": idx,
             "name": f.get("name", f"Feature {idx}"),
             "class": int(f.get("class", -1)),
             "faces": list(f.get("faces", [])),
-            "confidence": round(float(f.get("confidence", 0.0)), 2),
+            "confidence": round(float(f.get("confidence", 0.0)), 3),
+            "confidence_kind": f.get("confidence_kind", "mean softmax probability"),
+            "assigned_class_probability": round(
+                float(f.get("assigned_class_probability", f.get("confidence", 0.0))), 3),
+            "model_predicted_class": f.get("model_predicted_class", int(f.get("class", -1))),
+            "label_source": f.get("label_source", "model"),
             "approach": f.get("approach") or "undetermined",
             "status": "machined" if in_program else "skipped",
             "skip_reason": skip_reason,
             "review_flags": review_list,
             "relabelled_by_rule": bool(f.get("relabelled_by_rule", False)),
+            "completed_from_floor": bool(f.get("completed_from_floor", False)),
             "machinability": machinability,
             "approval": {
                 "state": g_rec["state"],
@@ -556,6 +633,7 @@ def _assemble(ctx: Dict[str, Any]) -> Dict[str, Any]:
             "shares_face_with_other_features": any(
                 fi in ctx["recognition"]["shared_faces"] for fi in f.get("faces", [])),
             "bbox": [round(float(v), 2) for v in f.get("bbox", [])],
+            "recognition": assessment,
             "explanation": explanations[idx] if idx < len(explanations) else None,
         }
         if "diameter" in f:
@@ -624,6 +702,40 @@ def _assemble(ctx: Dict[str, Any]) -> Dict[str, Any]:
         except Exception as e:
             verification = {"status": "error", "error": str(e)}
     timings["digital_twin"] = round(time.perf_counter() - t, 3)
+
+    # When no executable program exists, the twin has nothing to certify - but the
+    # proposed program can still be inspected, clearly labelled as a proposal, so a
+    # reviewer has something concrete before approving anything.
+    if verification.get("status") == "empty" and proposed_text:
+        try:
+            vp = verify_gcode(
+                proposed_text, stock,
+                {k: {"diameter": float(v["diameter_mm"]), "type": v["type"]}
+                 for k, v in TOOLS_BY_ID.items()},
+                features=features_out,
+            )
+            vp.pop("height", None)
+            # "Not approved" is the definition of a proposed program, so the
+            # approval-marker violations are excluded from this check; otherwise
+            # every proposal would be reported as FAIL for the wrong reason.
+            geom_viol = [v for v in (vp.get("violations") or [])
+                         if "approv" not in str(v.get("type", "")).lower()]
+            verification["proposed_program"] = {
+                "scope": "proposed_only_not_approved",
+                "status": ("pass" if not geom_viol and not vp.get("potential_collisions")
+                           else "review"),
+                "cutting_moves": vp.get("cutting_moves", 0),
+                "violations": len(geom_viol),
+                "potential_collisions": len(vp.get("potential_collisions") or []),
+                "unmachined_features": len(vp.get("unmachined_features") or []),
+                "removed_volume_mm3": (vp.get("simulation") or {}).get("removed_volume_mm3"),
+                "note": ("This verdict describes the PROPOSED program, which is not "
+                         "approved for cutting. It is not an executable-program result "
+                         "and does not replace approval."),
+            }
+        except Exception as e:  # noqa: BLE001
+            verification["proposed_program"] = {"scope": "proposed_only_not_approved",
+                                                "status": "error", "error": str(e)}
 
     # --- approval findings on the twin + no unconditional PASS -------------
     unapproved_ops = [o for o in ops if o["approval"] not in CUTTABLE]
@@ -694,13 +806,69 @@ def _assemble(ctx: Dict[str, Any]) -> Dict[str, Any]:
     for f in feats:
         key = f.get("approach") or "undetermined"
         approach_counts[key] = approach_counts.get(key, 0) + 1
+    # --- setup analysis (which orientations the part would need) ------------
+    # This is an analysis of the recognised geometry, not a second program: the
+    # planner still produces toolpaths for the +Z setup only. Grouping the features
+    # by tool-approach direction is what tells an operator whether the part needs
+    # re-fixturing, and it is reported per setup rather than as one flat count.
+    proposed_ids = {o["feature"] for o in ops}
+    approved_ids = {o["feature"] for o in approved_ops}
+    groups: Dict[str, List[int]] = {}
+    for idx, f in enumerate(feats):
+        groups.setdefault(f.get("approach") or "undetermined", []).append(idx)
+    required_setups = []
+    for axis in sorted(groups, key=lambda a: (a != "+Z", a == "undetermined", a)):
+        ids = groups[axis]
+        planned = [i for i in ids if i in approved_ids]
+        proposed_here = [i for i in ids if i in proposed_ids]
+        if axis == "+Z":
+            status = "planned"
+            note = ("Sequenced toolpaths exist for this setup: the tool comes from +Z, "
+                    "which is the only orientation the planner generates G-code for.")
+        elif axis == "undetermined":
+            status = "unknown"
+            note = ("No tool-approach direction could be derived from the face normals, "
+                    "so this feature cannot be assigned to any setup.")
+        else:
+            status = "not_planned"
+            note = (f"Reaching these features needs the part re-fixtured so the tool can "
+                    f"approach from {axis}. No toolpath is generated for that "
+                    "orientation, and none is implied: the feature is excluded rather "
+                    "than machined from the wrong direction.")
+        required_setups.append({
+            "approach": axis,
+            "feature_ids": ids,
+            "feature_count": len(ids),
+            "proposed_operation_features": len(proposed_here),
+            "approved_operation_features": len(planned),
+            "status": status,
+            "note": note,
+        })
+    additional = [s for s in required_setups
+                  if s["approach"] not in ("+Z", "undetermined") and s["feature_count"]]
     setup_summary = {
         "by_approach": approach_counts,
-        "machinable_now": len({o["feature"] for o in approved_ops}),
+        "machinable_now": len(approved_ids),
         "single_setup": "+Z",
-        "note": ("This prototype machines one setup only (tool from +Z). Features whose "
-                 "approach lies on another face are reported as needing another setup "
-                 "instead of being machined from the wrong direction."),
+        "setup_count": 1 + len(additional),
+        "additional_setups_required": len(additional),
+        "required_setups": required_setups,
+        "multi_setup_supported": False,
+        "what_a_second_setup_would_need": [
+            "a machining frame per approach direction (rotate the stock box, feature "
+            "centres and depths into the new tool axis) - not implemented",
+            "a fixture/datum model and work-offset (WCS) handling - not implemented",
+            "tool and holder accessibility plus collision checks from the new "
+            "direction - only the +Z ray is checked today",
+            "a digital-twin discretisation for the re-oriented stock - the twin "
+            "rasterises one +Z grid",
+            "operation ordering that respects which features must be cut before the "
+            "part is turned over - not implemented",
+        ],
+        "note": ("Feature approach directions are measured from the face normals, so the "
+                 "number of setups the part needs is known even though only the +Z setup "
+                 "is sequenced. Features on other faces are reported per setup and "
+                 "excluded from the program; no setup plan is invented for them."),
     }
 
     assumptions = [
@@ -723,6 +891,91 @@ def _assemble(ctx: Dict[str, Any]) -> Dict[str, Any]:
 
     timings["assemble_total"] = round(time.perf_counter() - t_assemble, 3)
     elapsed_s = round(ctx["geometry_elapsed_s"] + timings["assemble_total"], 2)
+
+    unc_summary = summarise_uncertainty(assessments)
+    recognised_count = unc_summary["by_state"].get("recognised", 0)
+    abstained_count = unc_summary["abstained"]
+    measurable_count = 0
+    for f in feats:
+        d_val = f.get("depth")
+        if d_val is None or float(d_val) <= 1e-6:
+            continue
+        cls_id = int(f.get("class", -1))
+        if cls_id in HOLE_CLASSES and "diameter" not in f:
+            continue
+        if cls_id in (POCKET_CLASSES | SLOT_CLASSES | STEP_CLASSES):
+            sz = f.get("size")
+            if not sz or min(sz) <= 1e-6:
+                continue
+        measurable_count += 1
+
+    machinable_count = category_counts.get("machinable", 0)
+    planner_excluded_count = len(exclusions)
+    proposed_features_count = len(proposed_ids)
+    auto_approved_count = gate["counts"].get(AUTO_APPROVED, 0)
+    human_approved_count = gate["counts"].get(APPROVED, 0)
+    approved_features_count = auto_approved_count + human_approved_count
+    pending_features_count = gate["counts"].get(PENDING, 0)
+    rejected_features_count = gate["counts"].get(REJECTED, 0)
+    excluded_features_count = gate["counts"].get(EXCLUDED, 0)
+    awaiting_ops_count = sum(1 for o in ops if o.get("approval") == PENDING)
+    rejected_ops_count = sum(1 for o in ops if o.get("approval") == REJECTED)
+
+    accounting = {
+        "units": {
+            "feature_counts": "detected B-Rep feature groups (partitioned without double-counting)",
+            "operation_counts": "planned machining operations (one feature may produce multiple operations, e.g. spot + drill)",
+        },
+        "detected_features": len(feats),
+        "recognition": {
+            "recognised_features": recognised_count,
+            "abstained_features": abstained_count,
+            "by_state": unc_summary["by_state"],
+            "note": "Recognition abstentions reflect model uncertainty, unseen signatures, or unmeasurable/unsupported classes.",
+        },
+        "measurement": {
+            "measurable_features": measurable_count,
+            "unmeasurable_features": len(feats) - measurable_count,
+        },
+        "planning": {
+            "machinable_features": machinable_count,
+            "planner_excluded_features": planner_excluded_count,
+            "exclusions_by_category": {k: v for k, v in category_counts.items() if k != "machinable"},
+            "note": "Planner exclusions are geometric, setup (+Z), or tool-library constraints; they are independent of AI abstention.",
+        },
+        "approval": {
+            "proposed_features": proposed_features_count,
+            "approved_features": approved_features_count,
+            "pending_review_features": pending_features_count,
+            "rejected_features": rejected_features_count,
+            "excluded_features": excluded_features_count,
+            "auto_approved_features": auto_approved_count,
+            "human_approved_features": human_approved_count,
+        },
+        "operations": {
+            "proposed_operations": len(ops),
+            "approved_operations": len(approved_ops),
+            "awaiting_approval_operations": awaiting_ops_count,
+            "rejected_operations": rejected_ops_count,
+        },
+        "reconciliation": {
+            "flagged_features": flagged_count,
+            "abstained_features": abstained_count,
+            "planner_excluded_features": planner_excluded_count,
+            "skipped_features": skipped_count,
+            "skipped_breakdown": {
+                "planner_excluded_features": excluded_features_count,
+                "pending_review_features": pending_features_count,
+                "rejected_features": rejected_features_count,
+            },
+            "invariants_ok": (
+                recognised_count + abstained_count == len(feats)
+                and machinable_count + planner_excluded_count == len(feats)
+                and approved_features_count + pending_features_count + rejected_features_count + excluded_features_count == len(feats)
+                and skipped_count == excluded_features_count + pending_features_count + rejected_features_count
+            ),
+        },
+    }
 
     return {
         "part": {
@@ -766,6 +1019,7 @@ def _assemble(ctx: Dict[str, Any]) -> Dict[str, Any]:
             "proposed_operations": len(ops),
             "approved_operations": len(approved_ops),
             "awaiting_approval": pending_n,
+            "accounting": accounting,
         },
         "features": features_out,
         "skipped": ctx["skipped"],
@@ -784,6 +1038,8 @@ def _assemble(ctx: Dict[str, Any]) -> Dict[str, Any]:
             "proposed_download_url": (f"/api/proposed/{job_id}/D.nc"
                                       if "D" in proposed_files else ""),
             "proposed_label": ("PROPOSED ONLY - NOT APPROVED FOR CUTTING" if ops else ""),
+            "proposed_text": "\n".join(proposed_text.splitlines()[:400]),
+            "proposed_line_count": len(proposed_text.splitlines()),
             "reason": "" if plan_available else (
                 "No executable G-code was generated: "
                 + (f"{pending_n} proposed operation(s) await expert approval."
@@ -792,9 +1048,12 @@ def _assemble(ctx: Dict[str, Any]) -> Dict[str, Any]:
                    "the available tools.")),
         },
         "toolpath": toolpath,
+        "toolpath_proposed": toolpath_proposed,
+        "toolpath_source": toolpath_source,
         "mesh": ctx["mesh"],
         "verification": verification,
         "optimizer": pareto,
+        "uncertainty": summarise_uncertainty(assessments),
         "assumptions": assumptions,
         "disclaimers": [
             "Simulation-verified research prototype only. Has not been cut on a physical machine.",

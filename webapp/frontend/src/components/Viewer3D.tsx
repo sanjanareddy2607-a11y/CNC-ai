@@ -6,6 +6,9 @@ import type { MeshData, ToolpathData, FeatureItem } from "../types";
 interface Viewer3DProps {
   mesh: MeshData;
   toolpath: ToolpathData;
+  /** Which program the animated toolpath came from. "proposed" means the
+   *  operations are not approved for cutting; the viewer says so on screen. */
+  toolpathRole?: "approved" | "proposed" | "none";
   features: FeatureItem[];
   selectedFeatureId: number | null;
   onSelectFeature: (id: number | null) => void;
@@ -35,6 +38,7 @@ export function getFeatureColor(classId: number, isFlagged: boolean): string {
 export const Viewer3D: React.FC<Viewer3DProps> = ({
   mesh,
   toolpath,
+  toolpathRole = "approved",
   features,
   selectedFeatureId,
   onSelectFeature,
@@ -405,6 +409,12 @@ export const Viewer3D: React.FC<Viewer3DProps> = ({
         </div>
 
         {/* Toolpath Animation Play/Scrub Controls */}
+        {showToolpath && hasToolpath && toolpathRole === "proposed" && (
+          <span className="anim-note anim-note-warning">
+            ▶️ Animating the <strong>PROPOSED</strong> program (not approved for cutting).
+            Approve operations to animate the executable program instead.
+          </span>
+        )}
         {showToolpath && hasToolpath && (
           <div className="anim-control-group">
             <button
@@ -460,7 +470,7 @@ export const Viewer3D: React.FC<Viewer3DProps> = ({
           <span className="anim-note">
             {!showToolpath
               ? "Toolpath overlay hidden."
-              : "No toolpath to animate: Strategy D generated no cutting moves for this part, so playback is disabled rather than animating an invented path."}
+              : "No toolpath to animate: neither the executable program nor a proposed program contains cutting moves for this part, so playback is disabled rather than animating an invented path."}
           </span>
         )}
       </div>
