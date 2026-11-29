@@ -187,7 +187,27 @@ check(len(covered_faces) == len({i for f in cf for i in f["faces"]}),
 check(all(o.get("tool") for o in ops), "every operation names a real tool from the library")
 
 # ---------------------------------------------------------------------------
-print("\n7. G-code approval safety (real writer)")
+print("\n7. a part with no machinable feature explains itself (synthetic fixture)")
+from backend.recognition_audit import audit as audit_recognition  # noqa: E402
+
+_box = load_and_measure(str(ROOT / "devtools" / "fixtures" / "SYNTHETIC_plain_box.step"))
+check(len(_box["faces"]) == 6, "plain box fixture has 6 planar faces",
+      str(len(_box["faces"])))
+_bg = build_model_graph(_box["shape"], _box["faces"], _box["infos"])["graph"]
+_bp = predict_probs(model, _bg)
+_bf = extract_features(_box["faces"], _bp, _bg, infos=_box["infos"])
+check(len(_bf) == 0, "a plain box yields no feature (nothing is invented)", str(len(_bf)))
+_bx = bbox_of(_box["faces"])
+_bstock = dict(zip(("xmin", "ymin", "zmin", "xmax", "ymax", "zmax"), _bx))
+_bops, _bsk, _bex = plan_operations_detailed(_bf, _bstock)
+check(len(_bops) == 0, "and therefore no operations", str(len(_bops)))
+_baudit = audit_recognition(_bf, _bp, _bg, _box["infos"], _bex, [], _bstock)
+_find = " ".join(_baudit.get("findings", []))
+check("classified as stock" in _find,
+      "the empty plan is explained instead of being silent", _find[:70] + "...")
+
+# ---------------------------------------------------------------------------
+print("\n8. G-code approval safety (real writer)")
 import tempfile  # noqa: E402
 from m6_gcode_writer import write_gcode  # noqa: E402
 

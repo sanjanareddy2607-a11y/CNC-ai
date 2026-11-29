@@ -173,13 +173,19 @@ geometry rule in `m4_feature_grouper` repaired it and the report says so
 
 ### 6.1 Full 480-fixture sweep (every curated STEP in `data/raw/`)
 
-| | before this session's orientation step | after |
-|---|---|---|
-| files processed | 480 | 480 |
-| features detected | 3,354 | 3,352 (one wrong extra split removed) |
-| operations planned | 4,330 | 4,332 |
-| files with features but **zero** operations | 0 | 0 |
-| exclusion categories | `unmeasurable` 834, `unsupported_feature_type` 30 | 827 / 34 |
+Final sweep over all 489 STEP files in the repository (480 curated fixtures +
+5 alternative exports of the reference part + the synthetic plain box, with
+overlap):
+
+| | value |
+|---|---|
+| files processed | 489 |
+| features detected | 3,392 |
+| operations planned | 4,401 |
+| files with features but **zero** operations | **0** |
+| files with zero features | 1 (the plain box — correct, and now explained) |
+| exclusions | `unmeasurable` 834, `unsupported_feature_type` 28 |
+| repeat runs | **3 of 3 bit-identical** |
 
 Only **one** of the 480 files changed result: `bench02.step`
 (confidence 0.9898 -> 0.9999, operations 17 -> 19).
@@ -202,9 +208,14 @@ cylindrical face they belong to. They are model errors, not pipeline losses, and
 the grouping layer refuses to turn a plane into a drillable hole. This is the
 honest behaviour; relabelling them as holes would fabricate geometry.
 
-The remaining 34 are `unsupported_feature_type` (28 O-ring, 5 circular blind
-step, 1 chamfer), each reported with its class name and the reason the G-code
-stage has no strategy for it.
+The remaining 28 are `unsupported_feature_type` (O-ring, circular blind step,
+chamfer), each reported with its class name and the reason the G-code stage has
+no strategy for it.
+
+A file with **no** feature at all is also explained (this was silent before):
+for the synthetic plain box the response carries
+*"All 6 faces were classified as stock, so the file holds no machining feature
+the model recognises."*
 
 ## 7. Root causes identified
 
@@ -225,6 +236,7 @@ stage has no strategy for it.
 | `src/m1_cad_reader.py` | measured unit factor instead of trusting `SystemLengthUnit()` |
 | `src/m4_feature_grouper.py` | `hole_evidence()` replaces the unsafe O-ring rule; verified-only relabelling |
 | `webapp/backend/pipeline_service.py` | puts `orientation` into the payload (`part.orientation`) |
+| `webapp/backend/recognition_audit.py` | explains a zero-feature result instead of returning silently |
 | `devtools/occ_compat.py` | pcurve cache key lifetime fixed (`R4`) |
 | `devtools/trace_pipeline.py` | **new** — stage-by-stage tracer incl. the three G-code safety paths |
 | `devtools/verify_integration.py` | **new** — 35-check regression suite |
@@ -241,6 +253,8 @@ Not modified: `m3_train.py`, `m3_gnn_model.py`, `m3_predict.py`, `m5_process_pla
 | 37/23 deg rotation of the same part | 16 features, 0 machined, 0 lines, mean confidence 0.806 | 10 / 18 / 284 lines, mean confidence 0.9998 |
 | 480-fixture sweep | — | 0 files with an empty plan; 1 file improved, 0 regressed |
 | graph determinism (part6, 10 processes) | 64/40 and 60/44 convex/concave | **10/10 identical** (64/40) |
+| full corpus determinism (489 STEP files, 3 runs) | totals drifted every run | **3/3 bit-identical**: 3,392 features / 4,401 operations, identical exclusion counts |
+| a part with no feature (plain box) | silent: 0 features, 0 ops, no reason | explained: "All 6 faces were classified as stock…" |
 
 ## 10. Remaining limitations
 
@@ -271,7 +285,7 @@ for physical machining.
 
 ## 12. Tests executed and their results
 
-### 12.1 `devtools/verify_integration.py` — 40/40 PASS
+### 12.1 `devtools/verify_integration.py` — 44/44 PASS
 
 Run with the real model and real STEP fixtures:
 
