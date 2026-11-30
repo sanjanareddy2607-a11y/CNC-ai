@@ -1,8 +1,7 @@
 # src/run_pipeline.py
 import os, argparse
-from m1_cad_reader import load_step, get_faces, face_info
-from m2_graph_builder import build_graph
-from m2c_canonical import canonical_axes
+from m1_cad_reader import face_info
+from m0_preprocess import load_and_measure, build_model_graph
 from m3_predict import load_model
 from m4_feature_grouper import predict_probs, extract_features, bbox_of, find_approach
 from m4b_mine_signatures import signature
@@ -74,12 +73,12 @@ def main():
 
     model = load_model(a.ckpt)
     allowed = load_allowed(a.sigs, 0.005) if os.path.exists(a.sigs) else None
-    shape = load_step(a.step)
-    _, faces = get_faces(shape)
-    g = canonical_axes(build_graph(shape))
+    measured = load_and_measure(a.step)
+    shape, faces, infos = measured["shape"], measured["faces"], measured["infos"]
+    # Same graph the web application builds: no untested axis flip.
+    g = build_model_graph(shape, faces, infos)["graph"]
     probs = predict_probs(model, g)
-    feats = extract_features(faces, probs, g)
-    infos = [face_info(f) for f in faces]
+    feats = extract_features(faces, probs, g, infos=infos)
     for f in feats:
         f["review"] = review_reasons(f, infos, allowed)
 

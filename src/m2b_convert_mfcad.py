@@ -12,7 +12,12 @@ def work(path):
     try:
         text_labels = labels_from_text(path)
         labels = labels_from_occ(path)   # read through each face itself: always the right order
-        g = build_graph(load_step(path))
+        # normalize_units=True is required for train/inference parity: the web
+        # pipeline measures every part in millimetres (m0_preprocess), so the
+        # training graphs must be in millimetres too.  A re-read of an
+        # incompatible export would otherwise produce a graph the deployed
+        # model never saw during training.
+        g = build_graph(load_step(path, normalize_units=True))
         if len(labels) != g["n_faces"]:
             return path, None, False, "label count %d != faces %d" % (len(labels), g["n_faces"])
         g["y"] = np.array(labels, dtype=np.int64)
