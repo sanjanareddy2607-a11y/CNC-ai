@@ -70,7 +70,18 @@ def load_gt(json_path: str) -> list[dict]:
     return meta.get("features", [])
 
 
-def detections(feats, stock) -> list[dict]:
+COUNTABLE_STATES = ("verified",)
+
+
+def detections(feats, stock, states=COUNTABLE_STATES) -> list[dict]:
+    """Detections that count towards precision/recall.
+
+    A candidate the evidence layer REJECTED is not a detection: its geometry
+    contradicts the class the model gave it. Counting it as one would keep the
+    wrong answer in the precision figure, which is the opposite of what the
+    evidence layer is for. Rejected and uncertain candidates are reported
+    separately by `layer_counts()` so nothing is hidden.
+    """
     out = []
     for f in feats:
         bb = f.get("bbox")
@@ -78,6 +89,9 @@ def detections(feats, stock) -> list[dict]:
             continue
         bx0, by0, _, bx1, by1, _ = bb
         cls = int(f.get("class", -1))
+        st = f.get("recognition_state")
+        if states is not None and st is not None and st not in states:
+            continue
         out.append({
             "family": FAMILY.get(cls, "other"),
             "cls": cls,
@@ -86,6 +100,7 @@ def detections(feats, stock) -> list[dict]:
             "y": (by0 + by1) / 2 - stock["ymin"],
             "flagged": bool(f.get("needs_review") or f.get("review_required")),
             "state": f.get("recognition_state"),
+            "reason_code": (f.get("evidence") or {}).get("reason_code"),
         })
     return out
 
@@ -179,6 +194,19 @@ def _prf(c):
     return {"recall": round(rec, 4), "precision": round(pre, 4)}
 
 
+def layer_counts(feats) -> dict:
+    """The five layers the application must keep separate."""
+    import collections as _c
+    states = _c.Counter(f.get("recognition_state") for f in feats)
+    return {
+        "candidates": len(feats),
+        "verified": states.get("verified", 0),
+        "uncertain": states.get("uncertain", 0),
+        "rejected": states.get("rejected", 0),
+        "unassessed": states.get(None, 0),
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default=str(ROOT / "data" / "raw"))
@@ -187,6 +215,9 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--json", default="")
     ap.add_argument("--verbose", action="store_true", help="list every failure")
+    ap.add_argument("--count-states", default="verified",
+                    help="comma list of recognition states that count as detections "
+                         "(default: verified). Use 'all' to ignore the evidence layer.")
     a = ap.parse_args()
 
     from m0_preprocess import load_and_measure, build_model_graph
@@ -224,11 +255,17 @@ def main() -> int:
         for i, f in enumerate(feats):
             f["_planned"] = i in planned
             f["_excluded"] = i in excl
-        dets = detections(feats, stock)
+        if a.count_states == "all":
+            dets = detections(feats, stock, states=None)
+        else:
+            dets = detections(feats, stock,
+                              states=tuple(a.count_states.split(",")))
         m, u = match(gt, dets)
         rows.append({"part": Path(step).stem, "gt": gt, "dets": dets,
                      "matched": m, "used": u, "exclusions": len(excl),
-                     "features": len(feats), "planned": len(ops)})
+                     "features": len(feats), "planned": len(ops),
+                     "layers": layer_counts(feats),
+                     "raw_features": len(feats)})
         fn = [gt[i] for i in range(len(gt)) if i not in m]
         fp = [dets[i] for i in range(len(dets)) if i not in u]
         if fn or fp:
@@ -250,6 +287,11 @@ def main() -> int:
     print(f"  false negatives       : {s['false_negatives']}")
     print(f"  recall / precision / F1: {s['recall']:.4f} / {s['precision']:.4f} / {s['f1']:.4f}")
     print(f"  class-aware recall    : {s['class_aware_recall']:.4f}")
+    lay = collections.Counter()
+    for r in rows:
+        for k, v in r["layers"].items():
+            lay[k] += v
+    print(f"  layers (all candidates kept visible): {dict(lay)}")
     print("\n  per family:")
     for k, v in s["per_family"].items():
         print(f"    {k:9s} gt={v['gt']:5d} tp={v['tp']:5d} "

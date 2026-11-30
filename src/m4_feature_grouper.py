@@ -12,8 +12,17 @@ from m1_cad_reader import load_step, get_faces, face_info
 from m2_graph_builder import build_graph, to_pyg
 from m2c_canonical import canonical_axes
 from m3_predict import load_model, NAMES, predict_probs as _predict_probs
+import m4e_evidence as ev_mod
 
 STOCK = 24
+
+# Wire the Phase-2 evidence module to this module's measured geometry helpers.
+# Done here rather than inside m4e_evidence so that module stays importable
+# without OCC for unit tests.
+def _bind_evidence():
+    ev_mod.bind_occ(arc_properties, cylinder_axis, _face_bbox)
+
+
 OR_CLASS = 11                   # O-ring
 BLIND_CLASS = 12                # blind hole
 HOLE_CLASSES = {1, 12}          # through hole, blind hole
@@ -981,10 +990,40 @@ def extract_features(faces, probs, g, use_or_rule=True, infos=None):
 
     items = merge_cylinder_fragments(items, faces, axis_cache)
 
+    # Phase 4: un-merge components that hold cylinders on several axis lines.
+    # group_faces() joins same-class neighbours across non-convex edges, so holes
+    # that intersect each other collapse into one component. hole_evidence then
+    # rejects it as "multiple axis lines" and the real holes are lost. Splitting
+    # by axis line recovers them. The report is attached to every product so a
+    # split is never invisible, and an un-split component is untouched.
+    split_items = []
+    for label, comp, by_rule in items:
+        groups, rep = ev_mod.split_by_axis_line(comp, faces, infos, label)
+        # A group that came out of a multi-axis component is the survivor of an
+        # intersection: its wall was cut by a sibling bore. Only a genuine split
+        # sets this, so an ordinary open arc is never mistaken for an occluded one.
+        rep["occluded"] = bool(rep.get("applied") and len(groups) > 1)
+        if rep.get("applied") and len(groups) > 1:
+            # NOTE: the loop variable must not be `g` - `g` is the graph dict
+            # this function receives, and rebinding it here broke every
+            # subsequent stage (measurable: 25 parts raised TypeError).
+            for sub_group in groups:
+                split_items.append((label, sub_group, by_rule, rep))
+        else:
+            split_items.append((label, comp, by_rule, rep))
+    items = split_items
+
     # Fold a bare floor back into the wall group it belongs to (see above).
-    repaired = complete_bare_floors([(l, c) for l, c, _ in items], faces, g,
+    split_report = {(l, tuple(c)): r for l, c, _b, r in items}
+    repaired = complete_bare_floors([(l, c) for l, c, _b, _r in items], faces, g,
                                     infos=infos)
-    by_rule_of = {(l, tuple(c)): b for l, c, b in items}
+    # complete_bare_floors works on (label, comp) pairs and returns 3-tuples;
+    # anything it did not touch comes back unchanged.
+    by_rule_of = {(l, tuple(c)): b for l, c, b, _r in items}
+    # Measured once per part: does this part hold bores on more than one axis
+    # line? Only then can an open arc be explained by a sibling bore. A slot end
+    # in a part whose cylinders share one axis stays rejected.
+    part_occluded = ev_mod.part_has_multiple_bore_axes([], faces, infos)
     adj = _adjacent_concave(g)
     for (label, comp, completed) in repaired:
         by_rule = by_rule_of.get((label, tuple(comp)), False)
@@ -997,6 +1036,9 @@ def extract_features(faces, probs, g, use_or_rule=True, infos=None):
                                  by_rule, infos=infos)
                 if completed:
                     f["completed_from_floor"] = True
+                rep = split_report.get((label, tuple(comp)))
+                if rep and rep.get("applied"):
+                    f["split_by_axis_line"] = rep
                 # Every feature carries the measured hole evidence (or an
                 # explicit "not checked"), so the UI can explain a refusal.
                 ev = evidence.get((label, tuple(sub2)))
@@ -1007,7 +1049,81 @@ def extract_features(faces, probs, g, use_or_rule=True, infos=None):
                     _ok, _rep = hole_evidence(sub2, faces, infos=infos,
                                               axis_cache=axis_cache)
                     f["hole_evidence"] = _rep
+                # Phase 2: geometric evidence for the class this group claims.
+                _rep = split_report.get((label, tuple(comp))) or {}
+                f["evidence"] = ev_mod.assess(
+                    sub2, faces, infos, int(f.get("class")),
+                    float(f.get("confidence", 0.0)),
+                    occluded=(bool(_rep.get("occluded")) or part_occluded))
+                f["recognition_state"] = f["evidence"]["verdict"]
+                _e = f["evidence"]
+                # A verified bore that the model called an O-ring is a hole. The
+                # evidence layer measured a closed cylindrical wall on one axis
+                # (or an arc a sibling bore cut), so the class follows the
+                # geometry; the model's original verdict is kept in
+                # model_predicted_class and never overwritten.
+                # A groove (class 11) is ANNULAR: it needs an inner and an outer
+                # cylindrical wall, i.e. two distinct radii on one axis line. A
+                # verified "O-ring" group with a single radius is geometrically
+                # a plain bore, so the class follows the measurement. Where two
+                # radii are present the model's O-ring is kept untouched.
+                if (_e.get("verdict") == "verified"
+                        and int(f.get("class")) == OR_CLASS
+                        and len(_e.get("radii_mm") or []) == 1):
+                    _new = BLIND_CLASS if _e.get("floor_faces") else 1
+                    f["class"] = _new
+                    f["name"] = NAMES[_new]
+                    f["label_source"] = "geometry_evidence"
+                    f["relabelled_by_rule"] = True
+                # A verified bore's through/blind state is a geometric fact:
+                # a perpendicular cap plane at the end of the wall means blind.
+                # The model's own class is preserved in model_predicted_class.
+                if (_e.get("verdict") == "verified"
+                        and int(f.get("class")) in HOLE_CLASSES
+                        and _e.get("radius_mm") and _e.get("floor_faces")
+                        # An O-ring group that also carries a cap plane is not a
+                        # blind hole: the plane is a groove wall, not a drill
+                        # floor. Measured: fourholes005 has a diameter-8 hole with
+                        # a diameter-10 O-ring groove around it; blaming the
+                        # groove's plane turned a real hole into a false positive.
+                        and int(f.get("model_predicted_class")) != OR_CLASS):
+                    # Positive evidence only. A floor face found INSIDE this
+                    # group proves the bore is blind. Its absence does not prove
+                    # through: group_faces() separates faces by predicted class,
+                    # so a floor is often grouped with the *other* hole class
+                    # (measured: 979 GT-blind holes reported as through when the
+                    # absence was treated as evidence). A known limitation,
+                    # documented in docs/HYBRID_RECOGNITION.md.
+                    _new = BLIND_CLASS
+                    if _new != int(f.get("class")):
+                        f["class"] = _new
+                        f["name"] = NAMES[_new]
+                        f["label_source"] = "geometry_evidence"
+                if (_e.get("verdict") == "verified" and _e.get("axis_point")
+                        and _e.get("radius_mm")):
+                    # A verified bore's centre is its axis, not the bbox centre
+                    # of whatever arc survived occlusion. Measured error of the
+                    # bbox centre on an occluded bore: 3.4-5.1 mm.
+                    ax_p, ax_d = _e["axis_point"], _e["axis_dir"]
+                    r = float(_e["radius_mm"])
+                    # project the axis point onto the plane of the feature bbox
+                    bx0, by0, bz0, bx1, by1, bz1 = f["bbox"]
+                    k = max(range(3), key=lambda i: abs(ax_d[i]))
+                    c = list(ax_p)
+                    lo, hi = (bx0, bx1) if k == 0 else ((by0, by1) if k == 1 else (bz0, bz1))
+                    c[k] = min(max(ax_p[k], lo), hi)
+                    f["centre_bbox"] = list(f["centre"])
+                    f["centre"] = c
+                    f["centre_source"] = "cylinder_axis"
+                    if k == 2:
+                        f["bbox"] = (c[0] - r, c[1] - r, bx0 * 0 + bz0,
+                                     c[0] + r, c[1] + r, bz1)
+                    elif k == 0:
+                        f["bbox"] = (bx0, c[1] - r, c[2] - r, bx1, c[1] + r, c[2] + r)
+                    else:
+                        f["bbox"] = (c[0] - r, by0, c[2] - r, c[0] + r, by1, c[2] + r)
                 feats.append(f)
+    _bind_evidence()
     return feats
 
 
@@ -1026,6 +1142,9 @@ def print_features(feats):
             info.append("size=%.2f x %.2f" % f["size"])
         info.append("centre=(%.2f, %.2f, %.2f)" % tuple(f["centre"]))
         print("             " + "  ".join(info))
+
+
+_bind_evidence()
 
 
 if __name__ == "__main__":
