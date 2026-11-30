@@ -641,6 +641,17 @@ def _assemble(ctx: Dict[str, Any]) -> Dict[str, Any]:
             "bbox": [round(float(v), 2) for v in f.get("bbox", [])],
             "recognition": assessment,
             "explanation": explanations[idx] if idx < len(explanations) else None,
+            # --- Phase 2 hybrid evidence, kept separate from the model's guess --
+            # is_machining_feature is the distinction the payload must make
+            # explicit: a face the GNN called a feature is a *candidate*; only a
+            # candidate whose geometry satisfies its class is a machining feature.
+            "recognition_state": f.get("recognition_state"),
+            "is_machining_feature": bool(f.get("is_machining_feature", False)),
+            "claimed_class": f.get("claimed_class"),
+            "claimed_class_name": f.get("claimed_class_name"),
+            "evidence": f.get("evidence"),
+            "centre_source": f.get("centre_source", "bbox"),
+            "split_by_axis_line": f.get("split_by_axis_line"),
         }
         if "diameter" in f:
             feat_dict["diameter"] = round(float(f["diameter"]), 2)

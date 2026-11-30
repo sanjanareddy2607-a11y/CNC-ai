@@ -1057,6 +1057,16 @@ def extract_features(faces, probs, g, use_or_rule=True, infos=None):
                     occluded=(bool(_rep.get("occluded")) or part_occluded))
                 f["recognition_state"] = f["evidence"]["verdict"]
                 _e = f["evidence"]
+                # A rejected candidate is NOT a machining feature. Its class field
+                # keeps the model's claim for audit, but `is_machining_feature`
+                # is false and the verifier never reads the claimed class as a
+                # finding. This is the "predicted faces vs actual features"
+                # distinction the pipeline has to make visible.
+                f["is_machining_feature"] = _e.get("verdict") == "verified"
+                if _e.get("verdict") == "rejected":
+                    f["claimed_class"] = int(f.get("class"))
+                    f["claimed_class_name"] = NAMES[int(f.get("class"))]
+                    f["machining_family"] = None
                 # A verified bore that the model called an O-ring is a hole. The
                 # evidence layer measured a closed cylindrical wall on one axis
                 # (or an arc a sibling bore cut), so the class follows the
