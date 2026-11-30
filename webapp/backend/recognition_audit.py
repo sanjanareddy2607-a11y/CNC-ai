@@ -119,6 +119,28 @@ def audit(feats: List[Dict[str, Any]],
                 by_solid[key]["duplicates"] += 1
 
     findings: List[str] = []
+    # A plan with no operations must always say why. "Zero features" is not a
+    # silent result: the reason is derived from the predictions themselves.
+    if not feats:
+        if pred is None:
+            findings.append("No face probabilities were available, so no feature could "
+                            "be recognised.")
+        else:
+            n_faces = len(pred)
+            n_stock = int((pred == stock_class).sum())
+            if n_stock == n_faces:
+                findings.append(
+                    f"All {n_faces} faces were classified as stock, so the file holds "
+                    "no machining feature the model recognises. A part with no pockets, "
+                    "holes, slots or steps looks exactly like this."
+                )
+            else:
+                findings.append(
+                    f"No machining feature could be assembled: {n_faces - n_stock} face(s) "
+                    f"were classified as features (not stock) but formed no connected group "
+                    "the grouping rules could measure. Nothing is machined rather than "
+                    "guessing a feature from an incomplete group."
+                )
     if raw_groups and len(feats) > max(10, 3 * len(raw_groups)):
         findings.append(
             f"{len(feats)} features were produced from {len(raw_groups)} connected face "

@@ -14,6 +14,8 @@ from OCC.Core.GeomAbs import (GeomAbs_Plane, GeomAbs_Cylinder,
 from OCC.Core.GProp import GProp_GProps
 from OCC.Core.BRepGProp import brepgprop
 from OCC.Core.BRepBuilderAPI import BRepBuilderAPI_Transform
+from OCC.Core.Bnd import Bnd_Box
+from OCC.Core.BRepBndLib import brepbndlib
 from OCC.Core.gp import gp_Trsf, gp_Pnt
 
 SURFACE_NAMES = ["plane", "cylinder", "cone", "sphere", "torus", "other"]
@@ -144,15 +146,101 @@ def _scale_shape(shape, factor):
     return BRepBuilderAPI_Transform(shape, trsf, True).Shape()
 
 
+_CARTESIAN_RE = re.compile(r"CARTESIAN_POINT\s*\([^,]*,\s*\(([^)]*)\)", re.IGNORECASE)
+
+
+def _file_coordinate_extent(text):
+    """Largest axis extent of the raw CARTESIAN_POINTs in the file text.
+
+    Independent of any library: it is the geometry as written.  Used only to find
+    out what factor the STEP reader applied, never for modelling.
+    """
+    xs = ys = zs = None
+    lo = [float("inf")] * 3
+    hi = [float("-inf")] * 3
+    n = 0
+    for m in _CARTESIAN_RE.finditer(text):
+        parts = [p.strip() for p in m.group(1).split(",") if p.strip()]
+        if len(parts) != 3:
+            continue
+        try:
+            x, y, z = (float(p) for p in parts)
+        except ValueError:
+            continue
+        lo = [min(lo[0], x), min(lo[1], y), min(lo[2], z)]
+        hi = [max(hi[0], x), max(hi[1], y), max(hi[2], z)]
+        n += 1
+        if n >= 200000:
+            break
+    if n < 2:
+        return None
+    return tuple(hi[k] - lo[k] for k in range(3))
+
+
+def _shape_extent(shape):
+    """Largest axis extent of the imported shape, in the reader's working unit."""
+    box = Bnd_Box()
+    try:
+        brepbndlib.AddOptimal(shape, box, False, False)
+    except Exception:
+        brepbndlib.Add(shape, box)
+    x0, y0, z0, x1, y1, z1 = box.Get()
+    return (x1 - x0, y1 - y0, z1 - z0)
+
+
+def _applied_unit_factor(shape, text, declared_factor):
+    """How many model units per *file* unit the STEP reader actually applied.
+
+    Measured, not assumed: the ratio between the imported extent and the extent of
+    the CARTESIAN_POINTs in the text.  OCCT's ``SystemLengthUnit`` cannot be used
+    for this: it reports the unit the reader was *asked to produce* (always 1.0 =
+    millimetres here), not the conversion it performed.  A file written in inches
+    therefore came back 25.4x too large while that accessor still said 1.0.
+
+    Fallback when the measurement is not decisive (e.g. the text holds many unrelated
+    points): assume the reader behaved as declared, which is the historical
+    behaviour this function preserves for millimetre files.
+    """
+    extent_file = _file_coordinate_extent(text)
+    extent_model = _shape_extent(shape)
+    tol = 1e-6
+    candidates = {"mm": 1.0, "cm": 10.0, "m": 1000.0, "inch": 25.4, "foot": 304.8}
+    if not extent_file or not extent_model:
+        return float(declared_factor), "declared (no coordinate extent to measure)"
+    ratios = sorted(a / b for a, b in zip(extent_model, extent_file)
+                    if b > 1e-9 and a > 1e-9)
+    if not ratios:
+        return float(declared_factor), "declared (no coordinate extent to measure)"
+    measured = ratios[len(ratios) // 2]
+    nearest = min(candidates.items(), key=lambda kv: abs(kv[1] - measured))
+    if abs(nearest[1] - measured) / nearest[1] <= 0.02:
+        return float(nearest[1]), f"measured {measured:.4g} ({nearest[0]} coordinates)"
+
+    # A ratio far from any single unit means the reader applied the declared
+    # conversion on top of coordinates that were already converted - the classic
+    # double-scaling defect (an inch-declared file holding millimetre numbers).
+    # Undo it by the declared factor and report the residual as the model factor.
+    residual = measured / float(declared_factor) if declared_factor else measured
+    return (residual,
+            f"measured {measured:.4g}: the file declares x{declared_factor:g}, so the "
+            f"reader's result is x{measured:.4g}; corrected by dividing by "
+            f"{declared_factor:g} (residual x{residual:.4g})")
+
+
 def load_step(path, normalize_units=False):
     """Reads a STEP file and returns the OCC shape in millimetres.
 
     Unit handling: STEPControl_Reader applies the file's declared length unit
-    during translation. Measured on this build rather than assumed: a file that
-    declares INCH and carries the coordinate value 200 comes back as 5080 mm
-    (200 x 25.4), so scaling here would apply the factor twice. The declared
-    unit is still detected and recorded in LAST_STEP_META; normalize_units=True
-    exists only for callers whose OCC is configured to keep the file's numbers.
+    during translation *when the schema and the exporter agree with it*.  The
+    declared unit is therefore measured after translation instead of assumed
+    (see ``_model_scale``), and ``normalize_units=True`` removes whatever
+    factor is still outstanding so that every later stage - face areas,
+    centroids, bounding boxes, radii, edge lengths and graph tensors - works in
+    millimetres.
+
+    The pipeline calls this with ``normalize_units=True``.  The default stays
+    ``False`` so frozen research scripts that record the historical behaviour
+    keep producing the same numbers.
     """
     text = validate_step_file(path)
     unit_label, factor = detect_units(text)
@@ -170,6 +258,10 @@ def load_step(path, normalize_units=False):
     if shape is None or shape.IsNull():
         raise StepFileError("The STEP file contains no translatable geometry.")
 
+    applied, applied_source = _applied_unit_factor(shape, text, factor)
+    # millimetres per model unit after translation
+    remaining = 1.0 / applied if applied > 1e-12 else float(factor)
+    system_unit_mm = applied
     solids, shells, faces = count_subshapes(shape)
     if faces == 0:
         raise StepFileError(
@@ -181,6 +273,9 @@ def load_step(path, normalize_units=False):
         "schema": detect_schema(text),
         "unit": unit_label,
         "scale_to_mm": factor,
+        "reader_applied_model_units_per_file_unit": round(float(applied), 6),
+        "reader_unit_source": applied_source,
+        "model_units_to_mm": round(remaining, 9),
         "unit_applied_by_opencascade": True,
         "unit_scale_applied": 1.0,
         "solids": solids,
@@ -188,10 +283,10 @@ def load_step(path, normalize_units=False):
         "faces": faces,
         "file_bytes": Path(path).stat().st_size,
     }
-    if normalize_units and abs(factor - 1.0) > 1e-9:
-        shape = _scale_shape(shape, factor)
+    if normalize_units and abs(remaining - 1.0) > 1e-9:
+        shape = _scale_shape(shape, remaining)
         meta["units_normalised"] = True
-        meta["unit_scale_applied"] = factor
+        meta["unit_scale_applied"] = round(remaining, 9)
     else:
         meta["units_normalised"] = False
     # Mutated in place (not rebound) so `from m1_cad_reader import LAST_STEP_META`
